@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+
+\title{An \texorpdfstring{\(N+1\)}{N+1}-dimensional ceiling for the terminal objective of gradient descent}
+\author{Logan Bell}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We consider the worst possible terminal function-value gap after \(N\) steps
+of gradient descent on a convex function with \(1\)-Lipschitz gradient. We
+show that replacing the ambient dimension \(d\) by \(\min\{d,N+1\}\) leaves
+the worst-case value unchanged. Consequently the unrestricted worst case
+equals the worst case in dimension \(N+1\). We prove this by restricting each
+instance to the span of the initial displacement and the \(N\) gradients that
+drive the updates. This reduces by one the familiar \(N+2\) dimension bound
+supplied by the natural performance-estimation Gram representation.
+\end{abstract}
+
+\section{The terminal-objective problem}
+
+Let \(\mathcal F_d\) be the class of differentiable convex functions
+\(f:\R^d\to\R\) whose gradients are \(1\)-Lipschitz and which have at least
+one minimizer.  Fix an integer \(N\geq0\) and a real step schedule
+\(h=(h_1,\ldots,h_N)\in\R^N\).  Starting from \(x_0\), gradient descent forms
+\begin{equation}
+  x_{k+1}=x_k-h_{k+1}\nabla f(x_k),
+  \qquad 0\leq k<N.
+  \label{eq:gradient-descent-recurrence}
+\end{equation}
+No sign restriction on the steps is needed below.
+
+Performance estimation represents the sampled geometry by a positive
+semidefinite Gram matrix, whose rank is the dimension needed to realize the
+sampled data~\cite{taylor-hendrickx-glineur}. The natural representation for
+\(N\) gradient steps uses \(N+2\) vectors. Our question is whether the
+terminal function-value objective requires all of them.
+
+For each \(d\geq1\), define
+\[
+  W_d(h)=\sup\left\{
+    f(x_N)-f(x_\star):
+    \begin{array}{l}
+      f\in\mathcal F_d,\quad
+      x_\star\in\operatorname*{argmin} f,\quad
+      \norm{x_0-x_\star}\leq1,\\
+      x_0,\ldots,x_N\text{ obey \eqref{eq:gradient-descent-recurrence}}
+    \end{array}
+  \right\},
+\]
+and let
+\[
+  W(h)=\sup_{d\geq1}W_d(h).
+\]
+Adding coordinates on which a function is constant shows that \(W_d(h)\) is
+nondecreasing in \(d\).  The question is where this hierarchy must stop.
+Section~\ref{sec:trajectory-span} proves the dimension reduction,
+Section~\ref{sec:natural-gram} relates it to the natural
+performance-estimation Gram representation, and Section~\ref{sec:scope}
+records the limits of the argument.
+
+\section{Restriction to the trajectory span}
+\label{sec:trajectory-span}
+
+\begin{theorem}
+\label{thm:terminal-dimension-ceiling}
+For every \(N\geq0\), every \(h\in\R^N\), and every \(d\geq1\),
+\begin{equation}
+  W_d(h)=W_{\min\{d,N+1\}}(h),
+  \qquad
+  W(h)=W_{N+1}(h).
+  \label{eq:terminal-dimension-ceiling}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take any admissible \(d\)-dimensional instance, and abbreviate
+\(g_k=\nabla f(x_k)\).  Consider the linear subspace
+\begin{equation}
+  S=\operatorname{span}\{x_0-x_\star,g_0,\ldots,g_{N-1}\}.
+  \label{eq:preterminal-trajectory-span}
+\end{equation}
+It has dimension at most \(N+1\).  The recurrence
+\eqref{eq:gradient-descent-recurrence} shows inductively that
+\(x_k-x_\star\in S\) for every \(0\leq k\leq N\).
+
+Restrict \(f\) to the affine subspace \(x_\star+S\), and identify that
+subspace with \(S\) by writing
+\[
+  \widehat f(s)=f(x_\star+s)-f(x_\star),
+  \qquad s\in S.
+\]
+If \(P_S\) denotes orthogonal projection onto \(S\), then the intrinsic
+gradient of the restriction is
+\[
+  \nabla\widehat f(s)=P_S\nabla f(x_\star+s).
+\]
+Restriction preserves convexity, and contractivity of projection shows that
+\(\widehat f\) has \(1\)-Lipschitz gradient on \(S\).  Moreover, the origin
+minimizes \(\widehat f\).  At every preterminal iterate \(k<N\), the gradient
+\(g_k\) belongs to \(S\) by construction.  Hence
+\[
+  \nabla\widehat f(x_k-x_\star)=g_k,
+  \qquad 0\leq k<N.
+\]
+The restricted instance therefore follows exactly the same recurrence
+through \(x_N-x_\star\), has the same initial distance, and has the same
+terminal gap \(f(x_N)-f(x_\star)\).
+
+Write \(r=\dim S\).  After identifying \(S\) with \(\R^r\), one may add
+inactive coordinates by defining
+\(\widetilde f(u,v)=\widehat f(u)\).  This realizes the same instance in
+every dimension at least \(r\), including dimension \(N+1\); when \(r=0\),
+use the constant function.  Thus, if \(d>N+1\), every admissible value in
+dimension \(d\) also occurs in dimension \(N+1\), and
+\(W_d(h)\leq W_{N+1}(h)\).  The reverse inequality follows by embedding an
+\((N+1)\)-dimensional instance into \(\R^d\).  This proves the first equality
+in \eqref{eq:terminal-dimension-ceiling}; for \(d\leq N+1\), that equality is
+immediate.  Taking the supremum over \(d\) proves the second equality.
+\end{proof}
+
+The argument does not require the supremum to be attained.  It reproduces the
+terminal value of every admissible instance before taking the supremum.
+
+\section{Why the natural Gram matrix has size \texorpdfstring{\(N+2\)}{N+2}}
+\label{sec:natural-gram}
+
+Finite-dimensional performance estimation records the sampled geometry in a
+Gram matrix.  For \(N\) gradient steps, the natural list of generators is
+\begin{equation}
+  x_0-x_\star,\quad g_0,\ldots,g_N.
+  \label{eq:natural-pep-generators}
+\end{equation}
+There are \(N+2\) vectors in \eqref{eq:natural-pep-generators}.  Taylor,
+Hendrickx, and Glineur use this representation to formulate the exact
+finite smooth-convex performance-estimation problem; the rank of its Gram
+matrix is the dimension required to realize the sampled data
+\cite[Section~3]{taylor-hendrickx-glineur}.  Since an \((N+2)\)-by-\((N+2)\)
+positive semidefinite matrix has rank at most \(N+2\), this gives the valid
+dimension ceiling \(N+2\).
+
+The same sufficient large-scale assumption appears in performance-estimation
+formulations that optimize the gradient-descent schedule itself
+\cite{das-gupta-van-parys-ryu}. Those formulations use the natural
+\(N+2\) Gram representation and do not require a sharper rank bound.
+
+An \(N+1\)-dimensional count also appears in Drori's exact
+information-based lower bound for smooth convex minimization
+\cite{drori-information-complexity}. There it is the dimension of a hard
+instance constructed against an arbitrary first-order method. The two results
+are complementary: that lower bound constructs a difficult instance, whereas
+the restriction theorem here reproduces every admissible value of one
+prescribed method in a smaller space.
+
+Theorem~\ref{thm:terminal-dimension-ceiling} shows why that ceiling is not
+sharp for the terminal function-value objective.  The terminal gradient
+\(g_N\) drives no update, and the objective uses \(f(x_N)\), not \(g_N\).
+After restriction to the space in
+\eqref{eq:preterminal-trajectory-span}, the terminal gradient becomes
+\(P_Sg_N\), which lies in a space generated by only \(N+1\) vectors.  The
+natural Gram matrix may still retain all \(N+2\) rows and columns---in
+particular, \(g_N\) still appears in the interpolation constraints---but it
+has a realization of rank at most \(N+1\).  Thus matrix size and required
+realization dimension are different quantities.  The elementary restriction
+sharpens the standard representation for this particular objective without
+changing the performance-estimation formulation itself.
+
+This conclusion makes no claim that \(N+1\) dimensions are necessary for a
+given schedule.  Particular worst cases may occur in substantially smaller
+dimension.
+
+\section{Scope of the reduction}
+\label{sec:scope}
+
+The proof preserves the terminal point and its function value, but it need
+not preserve the full terminal gradient.  Indeed, restriction replaces
+\(g_N\) by \(P_Sg_N\), and \(g_N\) need not belong to the space
+\eqref{eq:preterminal-trajectory-span}.  A criterion involving
+\(\nabla f(x_N)\), including its norm, therefore requires a separate
+argument; even the norm can decrease under projection.
+
+The same qualification applies to algorithms or criteria involving an
+external ambient-space operator.  For example, projection onto a prescribed
+feasible set, a proximal map, a constraint oracle, or a linear operator need
+not leave \(x_\star+S\) invariant or commute with restriction to \(S\).  In such a
+problem, projecting the objective function alone may fail to reproduce the
+iterates.  An analogous dimension reduction is valid only after the relevant
+operator and recurrence have been shown to preserve an appropriate span.
+
+\begin{thebibliography}{9}
+
+\bibitem{taylor-hendrickx-glineur}
+A.~B. Taylor, J.~M. Hendrickx, and F. Glineur,
+\emph{Smooth strongly convex interpolation and exact worst-case performance
+of first-order methods},
+Mathematical Programming 161 (2017), 307--345.
+\href{https://doi.org/10.1007/s10107-016-1009-3}
+{doi:10.1007/s10107-016-1009-3}.
+
+\bibitem{das-gupta-van-parys-ryu}
+S. Das Gupta, B.~P.~G. Van Parys, and E.~K. Ryu,
+\emph{Branch-and-bound performance estimation programming: a unified
+methodology for constructing optimal optimization methods},
+Mathematical Programming 204 (2024), 567--639.
+\href{https://doi.org/10.1007/s10107-023-01973-1}
+{doi:10.1007/s10107-023-01973-1}.
+
+\bibitem{drori-information-complexity}
+Y. Drori,
+\emph{The exact information-based complexity of smooth convex minimization},
+arXiv preprint
+\href{https://arxiv.org/abs/1606.01424}{1606.01424} (2016).
+
+\end{thebibliography}
+
+\end{document}

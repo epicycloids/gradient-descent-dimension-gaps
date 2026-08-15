@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: >-
+  Please cite the individual note used, together with this collection's
+  version.
+title: Gradient-descent schedule notes
+version: 0.1.0
+authors:
+  - family-names: Bell
+    given-names: Logan
+repository-code: >-
+  https://github.com/epicycloids/gradient-descent-dimension-gaps
+keywords:
+  - gradient descent
+  - performance estimation
+  - smooth convex optimization
+  - dimension gap
+  - exact verification

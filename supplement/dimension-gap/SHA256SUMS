@@ -1,0 +1,9 @@
+49aac210b9a13067b3756ce2a167a46d422933654e57f6538de1bf32b02afff4  ../../pyproject.toml
+2f400948db7e4725c4dbddf44375268512c7d95ca901dd6c71cae4f6f83e5295  ../../uv.lock
+9102f961184500fc4756d37a0fc3807e2c5628638cfe5c59813b3f985e483774  ../../notes/three-step-dimension-gaps/three-step-dimension-gaps.tex
+82834233ded9860339b762afeed081c2e2f6cec1bb6180444d4d60ecc02d67f5  README.md
+b6b5f412ba3ae871ef54603d430cf27331722dc90eaad72f5fe90f01e08d286c  CHECKER-EVIDENCE.md
+f7240d6199b2de0e72606cab69a7c9e3308a4a2ac25298618257162cc9d80fe8  compute/path-cover.json
+dc382d2072c451ec275794884ce148b8a78221b12774ae25c870b47356eefe6b  compute/path_cover.py
+0eb95c3a0469249d543a953875c80f0daa20a0b8ac582c428904347c000285ed  compute/test_path_cover.py
+92d889b112d35cbf7590b0f5be431e538fa901d88aa873ed49cbdd97e22e0d92  compute/verify_path_certificate.py
