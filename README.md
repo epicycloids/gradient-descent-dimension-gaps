@@ -1,6 +1,12 @@
 # Gradient-descent schedule notes
 
-Version 0.1.0 (August 2026). Author: Logan Bell.
+Current tagged release: version 0.1.0 (August 2026).
+
+This repository is a work-in-progress research collection, not a closed
+monograph. As the investigation continues, further results, notes, examples,
+and verification supplements may be added, and the organization of the
+collection may evolve. Each tagged release is a stable snapshot: its claims
+and supporting artifacts are those contained in that tag.
 
 These are companion notes on gradient descent with a prescribed finite step
 schedule, centered on one certified phenomenon: for a fixed schedule, the
@@ -118,8 +124,12 @@ versions are expected to work.
 
 ## Building a note
 
-The notes use standard LaTeX packages. From a note directory, run `pdflatex`
-three times so that internal references settle. For example:
+The notes use standard LaTeX packages and can be built with either TeX Live or
+Tectonic. These are system tools and are separate from the uv-managed Python
+environment used by the verification supplements.
+
+With TeX Live, run `pdflatex` three times from a note directory so that
+internal references settle. For example:
 
 ```sh
 cd notes/three-step-dimension-gaps
@@ -127,6 +137,19 @@ pdflatex three-step-dimension-gaps.tex
 pdflatex three-step-dimension-gaps.tex
 pdflatex three-step-dimension-gaps.tex
 ```
+
+Alternatively, [Tectonic](https://tectonic-typesetting.github.io/) manages the
+required reruns automatically:
+
+```sh
+cd notes/three-step-dimension-gaps
+tectonic -X compile three-step-dimension-gaps.tex
+```
+
+The Tectonic command has been exercised with version 0.15.0. On its first run,
+Tectonic may download its TeX resource bundle to its user cache. Both build
+methods write a PDF beside the source by default; generated PDFs and auxiliary
+files are ignored by Git.
 
 The versioned release provides PDFs as release assets. The LaTeX sources and
 exact verification supplements in the tagged source tree remain the
