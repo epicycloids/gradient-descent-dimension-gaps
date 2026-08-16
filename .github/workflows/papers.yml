@@ -1,0 +1,102 @@
+name: Papers
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify and build papers
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.11.32"
+
+      - name: Install Tectonic 0.15.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/tectonic.tar.gz"
+          curl --fail --location --silent --show-error \
+            --output "${archive}" \
+            https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-x86_64-unknown-linux-gnu.tar.gz
+          echo "875fbbc9ab48560d7776088c608e0beee49197b57ab4a2f6c5385b2c661c842f  ${archive}" \
+            | sha256sum --check --strict -
+          tar --extract --gzip --file "${archive}" --directory "${RUNNER_TEMP}"
+          sudo install --mode=0755 "${RUNNER_TEMP}/tectonic" /usr/local/bin/tectonic
+          tectonic --version
+
+      - name: Run exact verification
+        run: ./verify.sh --no-latex
+
+      - name: Build papers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir --parents dist
+          papers=(
+            notes/three-step-dimension-gaps/three-step-dimension-gaps.tex
+            notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex
+            notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex
+          )
+          for paper in "${papers[@]}"; do
+            tectonic -X compile --outdir dist "${paper}"
+          done
+
+      - name: Upload papers
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: papers
+          path: |
+            dist/three-step-dimension-gaps.pdf
+            dist/all-horizon-dimension-gaps.pdf
+            dist/terminal-dimension-ceiling.pdf
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish tagged release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download papers
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: papers
+          path: dist
+
+      - name: Publish papers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          assets=(
+            dist/three-step-dimension-gaps.pdf
+            dist/all-horizon-dimension-gaps.pdf
+            dist/terminal-dimension-ceiling.pdf
+          )
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" "${assets[@]}" --clobber
+          else
+            gh release create "${TAG_NAME}" "${assets[@]}" \
+              --generate-notes --title "${TAG_NAME}" --verify-tag
+          fi

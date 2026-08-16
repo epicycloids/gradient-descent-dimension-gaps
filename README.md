@@ -1,5 +1,7 @@
 # Gradient-descent schedule notes
 
+[![Papers](https://github.com/epicycloids/gradient-descent-dimension-gaps/actions/workflows/papers.yml/badge.svg)](https://github.com/epicycloids/gradient-descent-dimension-gaps/actions/workflows/papers.yml)
+
 Current tagged release: version 0.1.0 (August 2026).
 
 ## Read the papers
@@ -160,9 +162,11 @@ Tectonic may download its TeX resource bundle to its user cache. Both build
 methods write a PDF beside the source by default; generated PDFs and auxiliary
 files are ignored by Git.
 
-The versioned release provides PDFs as release assets. The LaTeX sources and
-exact verification supplements in the tagged source tree remain the
-authoritative artifact.
+Pushes to `main`, pull requests, and manual workflow runs execute the exact
+verification and PDF build, with all three PDFs available as a workflow
+artifact. Pushing a `v*` tag additionally publishes those PDFs to the matching
+GitHub release. The LaTeX sources and exact verification supplements in the
+tagged source tree remain the authoritative artifact.
 
 ## License and citation
 
