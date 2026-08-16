@@ -2,6 +2,15 @@
 
 Current tagged release: version 0.1.0 (August 2026).
 
+## Read the papers
+
+Download the compiled PDFs directly; no cloning or LaTeX installation is
+required:
+
+- [Three-step dimension gaps for gradient descent (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/three-step-dimension-gaps.pdf)
+- [Dimension gaps for positive gradient-descent schedules from horizon three onward (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/all-horizon-dimension-gaps.pdf)
+- [An (N+1)-dimensional ceiling for the terminal objective of gradient descent (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/terminal-dimension-ceiling.pdf)
+
 This repository is a work-in-progress research collection, not a closed
 monograph. As the investigation continues, further results, notes, examples,
 and verification supplements may be added, and the organization of the
