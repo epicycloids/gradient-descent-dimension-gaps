@@ -45,8 +45,8 @@ smooth-convex interpolation.
 \section{Introduction}
 \label{sec:dimension-gap}
 
-For a fixed step-size schedule, allowing a planar adversarial objective can
-make gradient descent perform worse than every scalar instance.
+For a fixed step-size schedule, a planar objective can make gradient
+descent perform worse than every scalar instance.
 Finite-dimensional performance estimation encodes this possibility through a
 rank constraint, but a numerical rank-two solution alone does not certify a
 strict dimension gap. We prove such a gap exactly for the ordinary terminal
@@ -84,38 +84,36 @@ rational schedule
 \end{equation}
 At this schedule, the scalar certificate gives
 \(W_1(a)\leq21/500=0.042\), while the planar constructions attain terminal
-values above \(0.064\). The remaining arguments make this center separation
-uniform over schedule neighborhoods.
+values above \(0.064\). We extend this separation to neighborhoods of the
+center schedule.
 
 The two main theorems differ in the order of their quantifiers.
 Theorem~\ref{thm:pointwise-gap} treats every schedule in the closed cube of
 radius \(1/59\): it uses the same sampled values and gradients throughout the
 cube, and interpolation supplies a function \(f_h\) after \(h\) is specified.
-This radius is largest for the stated geometry and terminal target.
 Theorem~\ref{thm:common-adversary} instead chooses an explicit function
 \(f^\circ\) before the schedule and proves the gap on the smaller cube of
-radius \(3/196\); its off-center samples follow the actual trajectory of that
-fixed function. The contrast accounts for the two constructions and their
-different radii.
+radius \(3/196\); its off-center samples follow the trajectory of that
+fixed function.
 
-Both proofs use the same scalar input: an exact rational box-cover certificate
+Both proofs use the same scalar bound: an exact rational box-cover certificate
 showing \(W_1(a)\leq21/500\), followed by an analytic estimate that transfers
 the bound to nearby schedules. The planar constructions share a finite
-rational geometry. Section~\ref{sec:graph-potentials} identifies the
-shortest-path structure of its interpolation inequalities, and
-Appendix~\ref{sec:robust-potentials-appendix} gives the corresponding robust
-formulas.
+rational geometry.
 
-The constants were obtained through a computation-to-certificate reduction.
-A numerical search of the rank-one performance-estimation problem located a
-low-value basin near \((1.82,2.46,1.22)\), from which we retained the nearby
-rational schedule \(a\). At \(a\), an unrestricted semidefinite
-performance-estimation solve yielded a numerically rank-two Gram matrix.
-Rounding a two-dimensional spectral factor suggested the rational seed below;
+Numerical searches suggested the rational data used in the proofs.
+A search of the rank-one performance-estimation problem located a
+region of low computed values near \((1.82,2.46,1.22)\), from which we chose
+the nearby rational schedule \(a\). At \(a\), the semidefinite formulation
+without a rank constraint gave a numerically rank-two Gram matrix.
+Rounding the sampled-vector coordinates in a two-dimensional spectral factor
+of that Gram matrix suggested the rational seed below;
 its rank, initial-radius margin, and interpolation throughout a rational box
-containing \(a\) were then checked exactly. With that geometry fixed, finite
-shortest-path calculations produced the cube-wide and center value vectors.
-The binding direct edge yields the exact radius \(1/59\), whereas \(3/196\)
+containing \(a\) were then checked exactly. With that geometry fixed,
+shortest-path calculations produced the value vectors for the cube and its
+center.
+The direct interpolation constraint from the minimizer to the terminal
+iterate determines the exact radius \(1/59\), whereas \(3/196\)
 is a rational radius at which the
 fixed-function and scalar perturbation estimates remain strictly separated.
 The numerical searches thus select the candidates; the proofs use the exact
@@ -123,8 +121,7 @@ certificates and arguments given below.
 
 Smooth-convex interpolation represents finitely many sampled iterates and
 gradients by a positive semidefinite Gram matrix, whose rank determines the
-required ambient dimension \cite{taylor-hendrickx-glineur}. This perspective
-has also supported numerical studies of variable-step gradient descent.
+required ambient dimension \cite{taylor-hendrickx-glineur}.
 Daccache produced a numerical regime map for arbitrary fixed step sizes, and
 Eloi later reported rank-two solutions for three-step schedules
 \cite{daccache-thesis,eloi-thesis}. Eloi sampled the cube \([0,2]^3\), whereas
@@ -134,11 +131,11 @@ dimension effect for an extrapolated output after seven unit steps
 global optimization for unrestricted three-step performance estimation
 \cite{das-gupta-van-parys-ryu}, while Grimmer, Shu, and Wang derived an exact
 value for another three-step schedule that is attained in one dimension
-\cite{grimmer-shu-wang}. The results below complement these studies with an
-exact separation between scalar and planar ordinary terminal iterates on
-explicit schedule neighborhoods.
+\cite{grimmer-shu-wang}. We prove an exact separation between scalar and
+planar worst cases for the ordinary terminal iterate on explicit schedule
+neighborhoods.
 
-The comparisons are pointwise at prescribed schedules. We do not evaluate
+The comparisons concern prescribed schedules. We do not evaluate
 \(W_2(h)\) exactly or optimize the schedule over either dimension. Of the two
 displayed schedule neighborhoods, only the radius \(1/59\) is asserted to be
 maximal, and that assertion concerns the stated planar geometry and terminal
@@ -207,8 +204,7 @@ The stationary sample forces the interpolant to be minimized at the
 origin with value zero.
 
 Figure~\ref{fig:center-trajectory} shows the resulting trajectory at the
-center schedule. Its non-collinear turns are the geometric feature that a
-scalar construction cannot reproduce.
+center schedule. Its iterates are not collinear.
 
 \begin{figure}[H]
   \centering
@@ -235,8 +231,7 @@ scalar construction cannot reproduce.
   \label{fig:center-trajectory}
 \end{figure}
 
-Two exact margins make every instance built on
-\eqref{eq:seed-geometry} admissible and genuinely planar:
+The initial norm and the determinant of the first two gradients are
 \begin{equation}
   \norm{x_0}^2=\frac{19981}{20000}<1,
   \qquad
@@ -245,11 +240,10 @@ Two exact margins make every instance built on
 \end{equation}
 The first inequality is the normalized initial-radius constraint in
 \eqref{eq:dimension-restricted-worst-case}; the nonzero determinant shows
-that the sampled gradients span two dimensions, so the constructions are
-not scalar instances in disguise.
+that the sampled gradients span two dimensions.
 
-The sampled values remain free, and their treatment separates the two
-theorems. Section~\ref{sec:pointwise-gap} uses a fixed value vector throughout
+The two constructions assign different values to these samples.
+Section~\ref{sec:pointwise-gap} uses a fixed value vector throughout
 the cube, whereas Section~\ref{sec:common-adversary} builds a function from
 the values that are tight at the center.
 
@@ -270,7 +264,8 @@ same gradient-descent recurrence. Moreover,
   =r^2\bigl(\widetilde f(y_3)-\widetilde f(0)\bigr).
 \]
 Since \(r\leq1\), any nonnegative upper bound for the normalized problem
-also bounds the original instance. The case \(r=0\) is trivial. It
+also bounds the original instance. When \(r=0\), the initial point is a
+minimizer, every iterate stays there, and the terminal gap is zero. It
 therefore suffices to analyze normalized scalar data
 \[
   (x_\star,g_\star,F_\star)=(0,0,0),
@@ -345,13 +340,11 @@ exact upper enclosure of some \(\phi_{ij}\) is negative, then
 the leaf. Otherwise, an exact upper enclosure of one of the sixteen path
 sums may prove that it is at most \(21/500\), in which case
 \eqref{eq:scalar-directed-path-bound} bounds \(F_3\) throughout that leaf.
-For the upper bound, it is enough that every interpolable instance lies in
-the root box and that every surviving leaf carries a valid path bound.
-Conceptually, the cover never tries to solve the scalar problem on a box: it
-either excludes the box or exhibits a terminal path that gives the desired
-bound.
+Every interpolable instance lies in the root box, and every leaf that has
+not been excluded carries a valid path bound. These two facts establish the
+scalar upper bound.
 
-For clarity, every enclosure is rational rather than floating point. If
+All enclosures use rational arithmetic. If
 \[
   Q(z)=c+\lambda^{\mathsf T}z
        +\sum_{i\leq j}q_{ij}z_i z_j
@@ -367,8 +360,13 @@ uses
 \end{align}
 This follows by expanding \(z=m+e\) and using \(|e_i|\leq\rho_i\).
 
-An accompanying exact transcript records every rational midpoint split and,
-at each leaf, the selected infeasibility or path witness. A separate verifier
+The released transcript records every rational midpoint split and,
+at each leaf, the selected infeasibility or path witness.\footnote{In the
+versioned collection linked at the end of this paper, the transcript is
+\nolinkurl{supplement/dimension-gap/compute/path-cover.json} and its verifier
+is \nolinkurl{supplement/dimension-gap/compute/verify_path_certificate.py}.
+All supplement paths in this paper are relative to the released collection.}
+The verifier
 replays the tree using \eqref{eq:centered-rational-enclosure}, checks every
 leaf witness and the completeness of the cover, and rejects invalid
 transcript entries. Together with the preceding reduction, a successful
@@ -383,16 +381,14 @@ At the center schedule \eqref{eq:center-schedule},
 \end{equation}
 \end{lemma}
 
-Lemma~\ref{lem:scalar-center-bound} follows from exact rational enclosures and
-the complete transcript replay. The interpolation theorem and normalization
-argument supply the mathematical interpretation of that finite proof object.
+The released checker-evidence record reports 7,802 splits and 7,803
+leaves.\footnote{\nolinkurl{supplement/dimension-gap/CHECKER-EVIDENCE.md}.}
 
 \section{Stability of the scalar bound}
 \label{sec:scalar-stability}
 
-The scalar bound persists near the center because one-dimensional
-gradient descent has a sharper schedule-sensitivity estimate than the
-general Lipschitz bound.
+We transfer the scalar bound to nearby schedules by comparing terminal
+iterates under schedules that change one step at a time.
 
 For a scalar convex function with a \(1\)-Lipschitz derivative, every
 secant slope of \(f'\) belongs to \([0,1]\). Hence the update
@@ -471,25 +467,27 @@ Here \(|f'(x_0)|\leq1\), since \(f'(x_\star)=0\) and \(f'\) is
 \[
   |x_3^h-x_3^a|\leq\Delta(h).
 \]
-This is the trajectory estimate encoded by
-\eqref{eq:scalar-trajectory-perturbation}.
-
-By the center bound \eqref{eq:scalar-center-bound} and the standard
-gradient self-bound for a convex \(1\)-smooth function,
+For a convex \(1\)-smooth function, the smoothness inequality shows that a
+unit gradient step decreases the function value by at least half the squared
+gradient norm. The new value is at least the minimum. Applying this at the
+center endpoint and using \eqref{eq:scalar-center-bound} gives
 \[
   |f'(x_3^a)|
   \leq\sqrt{2(f(x_3^a)-f_\star)}
   \leq\sqrt{2U}
   =\sqrt{\frac{21}{250}}.
 \]
-The smoothness upper inequality, applied from \(x_3^a\) to \(x_3^h\), now
-gives \eqref{eq:scalar-performance-transfer}. The estimate is uniform over
-all admissible instances, so taking the supremum does not require
-attainment.
+The smoothness inequality from \(x_3^a\) to \(x_3^h\) therefore gives
+\[
+  f(x_3^h)-f_\star
+  \leq U+\sqrt{2U}\,\Delta(h)+\frac12\Delta(h)^2
+  =\frac12\bigl(\sqrt{2U}+\Delta(h)\bigr)^2.
+\]
+This holds for every admissible scalar instance. Taking the supremum gives
+\eqref{eq:scalar-performance-transfer}.
 \end{proof}
 
-On a centered cube, the perturbation term collects into one polynomial in
-the radius: if \(\norm{h-a}_\infty\leq r\), then
+If \(\norm{h-a}_\infty\leq r\), then
 \begin{equation}
   \Delta(h)
   \leq r\left(\frac{149}{100}+r\right)+r+\frac{149}{100}r
@@ -512,9 +510,9 @@ For the geometry \eqref{eq:seed-geometry}, fix the sampled values
   \end{aligned}
   \label{eq:pointwise-values}
 \end{equation}
-together with \(F_\star=0\). These values are reused for every schedule. Their
-role is exposed by the proof: all twenty directed interpolation slacks remain
-nonnegative throughout the cube, while the direct edge to node \(3\) becomes
+together with \(F_\star=0\). We use these values for every schedule. The
+proof verifies that all twenty directed interpolation slacks remain
+nonnegative throughout the cube and that the direct edge to node \(3\) is
 tight at its boundary.
 
 \begin{theorem}[Pointwise gap; exact radius]
@@ -554,7 +552,10 @@ fixed and the locations \eqref{eq:seed-locations} are affine in \(h\).
 Consequently its minimum over the cube occurs at one of the eight
 vertices. Exact substitution at those vertices gives a nonnegative
 minimum for every edge: all \(20\times8=160\) directed slacks are
-nonnegative. The four edgewise minima that vanish are
+nonnegative.\footnote{The function \texttt{verify} in
+\nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}
+checks these interpolation slacks, the path and cycle costs, and the center
+data used below.} The four minima that vanish are for the edges
 \[
   \star\mathbin{\to}0,
   \qquad
@@ -564,7 +565,7 @@ nonnegative. The four edgewise minima that vanish are
   \qquad
   3\mathbin{\to}2;
 \]
-among the remaining edgewise minima, the smallest slack is
+among the remaining edge minima, the smallest slack is
 \(567/500000>0\). Thus all interpolation inequalities hold throughout the
 closed cube, and the interpolation theorem supplies a convex \(1\)-smooth
 function \(f_h\) for each schedule. By the margins
@@ -635,15 +636,13 @@ is strictly less than \(C\). The direct interpolation constraint
 of the remaining function values.
 \end{proof}
 
-The determinant in \eqref{eq:seed-margins} points to the geometric
-mechanism behind the gap: the adversarial gradients change direction.
-Merely placing scalar examples in orthogonal coordinates cannot create
-this effect. Indeed, if
+The planar terminal value cannot be attained by an orthogonal sum of scalar
+examples. Indeed, if
 \[
   f(x)=\sum_j f_j(x_j)
 \]
 is an orthogonal sum of scalar convex \(1\)-smooth functions and the
-initial component radii are \(r_j\), homogeneity of
+initial component distances to a minimizer are \(r_j\), homogeneity of
 \eqref{eq:dimension-restricted-worst-case} gives
 \begin{equation}
   f(x_3)-f_\star
@@ -651,16 +650,12 @@ initial component radii are \(r_j\), homogeneity of
   \leq W_1(h).
   \label{eq:separable-scalar-bound}
 \end{equation}
-The planar construction exceeds the separable bound
-\eqref{eq:separable-scalar-bound} through its changing, non-collinear
-directions.
+The planar construction's terminal value exceeds \(W_1(h)\) throughout the
+stated cube, so no function in this separable class attains that value.
 
-Although the proof of Theorem~\ref{thm:pointwise-gap} is finite and exact,
-viewing its twenty inequalities as an unstructured list hides their
-organization. Roughly speaking, the sampled values behave like heights on
-vertices: every interpolation inequality caps a height difference, and the
-terminal value is controlled by the cheapest path from the minimizer. The
-graph formulation below makes this precise.
+The difference constraints also allow the sampled values to be found by
+shortest paths. We state the graph result before using it to construct a
+fixed interpolant at the center schedule.
 
 \section{Function values as graph potentials}
 \label{sec:graph-potentials}
@@ -734,16 +729,17 @@ coefficients
    \left(\mathbf 1_{\{k<i\}}-\mathbf 1_{\{k<j\}}\right).
   \label{eq:interpolation-edge-sensitivity}
 \end{equation}
-Thus rational gradients and schedules produce a rational parametric
-shortest-path problem. The same structure covers the scalar certificate
-of Section~\ref{sec:scalar-certificate}, whose path bounds
-\eqref{eq:scalar-directed-path-bound} are the sixteen simple terminal
-paths of the scalar graph.
+For an edge incident to the stationary node, set
+\(\mathbf 1_{\{k<\star\}}=0\), since its location is independent of the
+schedule. Rational gradients and schedules therefore produce a shortest-path
+problem with rational affine weights. The scalar certificate in
+Section~\ref{sec:scalar-certificate} uses the same terminal-path bound:
+the sixteen path polynomials formed from \eqref{eq:scalar-directed-path-bound}
+are the costs of the sixteen simple terminal paths. In that certificate,
+the edge weights are quadratic in the variable scalar gradients.
 
-The graph statement itself is elementary. Its role here is to expose a
-known structure within finite interpolation. Taylor, Hendrickx, and
-Glineur derive the all-cycle conditions obtained by eliminating sampled
-function values~\cite{taylor-hendrickx-glineur}; in general convex
+Taylor, Hendrickx, and Glineur derive the cycle conditions obtained by
+eliminating sampled function values~\cite{taylor-hendrickx-glineur}; in general convex
 analysis, Frongillo and Kash construct convex potentials from cyclic
 monotonicity using path extrema and explicitly relate those potentials to
 shortest-path lengths~\cite{frongillo-kash}.
@@ -759,24 +755,21 @@ terminal paths shows that the minimum is attained by the direct edge
   C=L-\frac1{59}\norm{\beta_{\star3}}_1.
   \label{eq:center-terminal-distance}
 \end{equation}
-Thus the certified target \(C\) is the center's terminal shortest-path
-distance \(L\) minus the schedule-sensitivity penalty of the binding edge at
-radius \(1/59\). The same value \(L\) reappears in the next section as the
-terminal value attained at the center by the fixed function constructed
-below.
+The target \(C\) subtracts from the center distance \(L\) the largest
+decrease of the direct edge weight on the cube of radius \(1/59\). The next
+section constructs a fixed function with terminal value \(L\) at the center.
 
 \section{A common planar adversary}
 \label{sec:common-adversary}
 
 Theorem~\ref{thm:pointwise-gap} uses a fixed value vector but permits the
-interpolating function to depend on the schedule. The idea now is to freeze
-the center interpolant itself and follow its actual trajectory as the schedule
-moves. This gives a single function valid throughout a smaller cube, of radius
-\(3/196\). Its uniform terminal floor is smaller than \(C\), although its
-center value \(L\) is larger.
+interpolating function to depend on the schedule. We now construct one
+interpolant at the center and estimate its terminal value as the schedule
+varies over the cube of radius \(3/196\). Its uniform lower bound is smaller
+than \(C\), and its center value \(L\) is larger.
 
-The construction starts from the center's shortest-path potential rather
-than the cube-wide values \eqref{eq:pointwise-values}. Let
+Use the shortest-path potential at the center in place of the values
+\eqref{eq:pointwise-values} chosen for the whole cube. Let
 \(y_i=x_i(a)\) be the center locations from
 \eqref{eq:seed-locations}---explicitly,
 \begin{equation}
@@ -801,9 +794,9 @@ distances of Section~\ref{sec:graph-potentials}:
   \end{aligned}
   \label{eq:common-adversary-values}
 \end{equation}
-These differ from the cube-wide values \eqref{eq:pointwise-values} at every
-nonterminal moving node; the terminal potential is the center distance \(L\)
-of the display \eqref{eq:center-terminal-distance}, not the target \(C\).
+Here \(P_0=F_0\), while \(P_1,P_2,P_3\) differ from the corresponding values
+in \eqref{eq:pointwise-values}. The terminal value is the center distance \(L\) in
+\eqref{eq:center-terminal-distance}, in place of the target \(C\).
 
 Let \(\mathcal I=\{\star,0,1,2,3\}\). Define
 \begin{equation}
@@ -884,8 +877,8 @@ The stationary node gives \(\nabla f^\circ(0)=0\) and
 \(f^\circ(0)=0\), completing the proof.
 \end{proof}
 
-By the margins \eqref{eq:seed-margins}, the pair \((f^\circ,x_0)\) is an
-admissible and genuinely planar instance. For any schedule \(h\), let its
+By \eqref{eq:seed-margins}, the pair \((f^\circ,x_0)\) is admissible and
+its sampled gradients span two dimensions. For any schedule \(h\), let its
 iterates under the fixed function be
 \begin{equation}
   z_0^h=x_0,
@@ -896,8 +889,8 @@ iterates under the fixed function be
 \end{equation}
 Proposition~\ref{prop:fixed-conjugate-interpolation} gives
 \(z_i^a=y_i\) for \(0\leq i\leq3\); in particular, the fixed function
-attains the terminal value \(L\) at the center. We now compare this center
-trajectory with all nearby trajectories without changing the function.
+attains the terminal value \(L\) at the center. We compare this trajectory
+with the trajectories of the same function under nearby schedules.
 
 \begin{theorem}[A common adversary on a schedule cube]
 \label{thm:common-adversary}
@@ -917,7 +910,7 @@ the trajectory \eqref{eq:fixed-function-trajectory} obeys
   \leq W_2(h).
   \label{eq:common-adversary-gap-chain}
 \end{equation}
-The scalar threshold and planar floor in this chain are approximately
+The scalar upper bound and planar lower bound in this chain are approximately
 \(0.0615970\) and \(0.0616014\), respectively.
 Thus the fixed function witnesses \(W_1(h)<W_2(h)\) simultaneously on the
 entire closed cube.
@@ -939,8 +932,10 @@ in every Euclidean dimension.
 \begin{proof}
 Set \(u=x-y\) and \(v=\nabla f(x)-\nabla f(y)\). Cocoercivity and
 Lipschitz continuity give
-\(\ip{u}{v}\geq\norm{v}^2\) and \(\norm{v}\leq\norm{u}\). Expanding
-\(\norm{u-tv}^2\) gives the factor one when \(0\leq t\leq2\). When
+\(\ip{u}{v}\geq\norm{v}^2\) and \(\norm{v}\leq\norm{u}\). For \(t\geq0\),
+expanding \(\norm{u-tv}^2\) and using cocoercivity bounds the change from
+\(\norm{u}^2\) by
+\((t^2-2t)\norm{v}^2\), which is nonpositive when \(0\leq t\leq2\). When
 \(t>2\), the same expansion is at most
 \[
   \norm{u}^2+(t^2-2t)\norm{v}^2
@@ -1052,12 +1047,12 @@ Lemma~\ref{lem:scalar-schedule-transfer} through the cube bound
   \frac{199}{50}\cdot\frac3{196}
   +\left(\frac3{196}\right)^2
   =\frac{58731}{960400}
-  <\frac{1529}{25000}.
+  <\frac{1529}{25000},
   \label{eq:scalar-perturbation-cap}
 \end{equation}
 and the radical has the rational upper bound
 \begin{equation}
-  \sqrt{\frac{21}{250}}<\frac{28983}{100000},
+  \sqrt{\frac{21}{250}}<\frac{28983}{100000}.
   \label{eq:scalar-radical-cap}
 \end{equation}
 Since \(3/196<77/100\), the transfer lemma applies and
@@ -1069,9 +1064,10 @@ Since \(3/196<77/100\), the transfer lemma applies and
   =\frac{1231939801}{20000000000}.
   \label{eq:scalar-cube-upper-bound}
 \end{equation}
-The tighter radical cap in \eqref{eq:scalar-radical-cap}, compared with
-the cap \(29/100\) used at radius \(1/59\), is necessary here: the planar
-floor \eqref{eq:fixed-planar-objective-bound} leaves less room.
+Using the larger cap \(29/100\) from the proof at radius \(1/59\) would
+give a scalar estimate above the planar lower bound
+\eqref{eq:fixed-planar-objective-bound}. The sharper cap in
+\eqref{eq:scalar-radical-cap} separates the two bounds.
 
 The fixed planar lower bound is
 \eqref{eq:fixed-planar-objective-bound}, and the two rational thresholds
@@ -1104,16 +1100,15 @@ and supplements are archived in the
 \section{Robust graph potentials}
 \label{sec:robust-potentials-appendix}
 
-The maximal-radius result in Theorem~\ref{thm:pointwise-gap} involves two
-levels of robustness. Feasibility of the fixed values throughout the cube is
-a static-potential statement, whereas the impossibility beyond \(1/59\) holds
-even when the nonterminal values may adjust to the schedule. The formulas
-below show why the same direct edge controls both radii for this construction.
+Theorem~\ref{thm:pointwise-gap} uses fixed values throughout the cube, but
+its impossibility result beyond \(1/59\) allows the nonterminal values to
+depend on the schedule. We compare these two requirements below and show why
+the same direct edge determines both radii in this construction.
 
 \subsection*{Static and adjustable potentials}
 
-Let \(P\subset\R^m\) be a compact polytope. There are two natural ways to
-place the choice of potential relative to the uncertain parameter. Define
+Let \(P\subset\R^m\) be a compact polytope. We may choose a potential for
+each parameter or require one potential to work for every parameter. Define
 \begin{align}
   \gamma_{\mathrm{adj}}(P)
   &=\sup\left\{\gamma\ \middle|\
@@ -1133,12 +1128,11 @@ place the choice of potential relative to the uncertain parameter. Define
 The terms \emph{static} and \emph{adjustable} follow robust-optimization
 usage: a static decision is fixed before uncertainty is revealed, whereas
 an adjustable decision may respond afterward
-\cite{ben-tal-goryashko-guslitzer-nemirovski,wei-zhang}. In the present
-specialization, the decision is only the vector of sampled function
-values. The quantifier reversal between
+\cite{ben-tal-goryashko-guslitzer-nemirovski,wei-zhang}. Here the decision
+is the vector of sampled function values. The constraints in
 \eqref{eq:adjustable-target-definition} and
-\eqref{eq:static-target-definition} is the only change in the underlying
-feasibility problem.
+\eqref{eq:static-target-definition} differ only in the order of the two
+quantifiers.
 
 \begin{proposition}[Exact robust target values]
 \label{prop:robust-target-values}
@@ -1173,13 +1167,14 @@ Proposition~\ref{prop:cycles-and-paths} gives the first equality in
 \eqref{eq:adjustable-polytope-formula}. The distance is the minimum of the
 finitely many affine costs of simple \(s\)-to-\(t\) paths. It is therefore
 concave and piecewise affine. A concave function attains its minimum over
-a polytope at a vertex, giving the second equality. Interchanging two
-finite minimizations gives the path formula.
+a polytope at a vertex, giving the second equality. Interchanging the
+minimum over parameters with the finite minimum over simple paths gives the
+last equality.
 
 A potential is static precisely when every edge inequality holds for every
 parameter. This is equivalent to \(AF\leq\underline w\). Applying
-Proposition~\ref{prop:cycles-and-paths} once to the edgewise-minimized
-graph proves \eqref{eq:static-polytope-formula}. Finally, for each path
+Proposition~\ref{prop:cycles-and-paths} to the graph with weights \(\underline w\)
+proves \eqref{eq:static-polytope-formula}. Finally, for each path
 \(p\),
 \[
   \sum_{e\in p}\min_{\theta\in P}w_e(\theta)
@@ -1189,19 +1184,16 @@ graph proves \eqref{eq:static-polytope-formula}. Finally, for each path
 which proves the comparison.
 \end{proof}
 
-The comparison in Proposition~\ref{prop:robust-target-values} has a
-simple interpretation. Adjustable robustness uses the same parameter
-realization along an entire path. Static robustness takes the worst
-parameter separately for every edge, discarding any cancellation or
-coupling among edge sensitivities. Constraint-wise uncertainty is known to
-be one setting in which static and adjustable robust problems can coincide
-under additional hypotheses~\cite{marandi-den-hertog}; the graph formulas
-above state exactly when they coincide in this interpolation
-specialization.
+For adjustable potentials, each path cost is minimized at one common
+parameter. For static potentials, each edge weight is minimized separately.
+The two target values coincide precisely when these operations give the same
+least path cost. Marandi and den Hertog give conditions under which static
+and adjustable robust problems with constraint-wise uncertainty
+coincide~\cite{marandi-den-hertog}.
 
 \subsection*{Exact radii for norm-ball uncertainty}
 
-The robust formulas become especially transparent for a norm ball
+For a norm ball, the robust formulas can be written using the dual norm. Set
 \[
   P_r=\{\theta\in\R^m:\norm{\theta-a}\leq r\}.
 \]
@@ -1284,12 +1276,10 @@ largest target at a fixed radius has the path form
     \right\}.
   \label{eq:static-radius-target}
 \end{align}
-The contrast between
-\eqref{eq:adjustable-radius-target} and
-\eqref{eq:static-radius-target} isolates the cost of a static
-potential: the adjustable formula preserves vector cancellation along a
-path, while the static formula replaces it by a sum of edgewise
-sensitivity norms.
+In \eqref{eq:adjustable-radius-target}, the sensitivity vectors are summed
+before taking the norm. In \eqref{eq:static-radius-target}, their norms are
+summed. Thus the adjustable bound retains any cancellation among the
+sensitivity vectors along a path.
 
 For an \(\ell_\infty\) schedule cube, the dual norm in these formulas is
 \(\ell_1\). Apply the radius formulas to the seed graph with target
@@ -1300,8 +1290,8 @@ that radius. Hence
 \[
   r_{\mathrm{stat}}(C)=r_{\mathrm{adj}}(C)=\frac1{59}.
 \]
-The two radii coincide here because the same direct edge is binding in both
-calculations; Theorem~\ref{thm:exact-robust-radii} gives the general comparison
+The same direct edge attains both radius bounds.
+Theorem~\ref{thm:exact-robust-radii} gives the general comparison
 \(r_{\mathrm{stat}}\leq r_{\mathrm{adj}}\).
 
 \begin{thebibliography}{9}

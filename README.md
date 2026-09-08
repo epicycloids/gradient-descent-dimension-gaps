@@ -1,178 +1,47 @@
-# Gradient-descent schedule notes
+# Gradient-descent dimension bounds
 
-[![Papers](https://github.com/epicycloids/gradient-descent-dimension-gaps/actions/workflows/papers.yml/badge.svg)](https://github.com/epicycloids/gradient-descent-dimension-gaps/actions/workflows/papers.yml)
+This collection studies the worst terminal objective gap of gradient descent on smooth convex functions, with a bounded initial distance to a minimizer. Step sizes are chosen before the run and may depend on the number of steps $N$ and the dimension $d$. We consider both nonnegative and arbitrary real step sizes.
 
-Current tagged release: version 0.1.0 (August 2026).
+## Main paper
 
-## Read the papers
+[Gradient descent with predetermined steps: dimension, sign, and worst-case bounds](notes/horizon-dimension-bounds/horizon-dimension-bounds.tex), the September 2026 review draft, gives bounds in terms of horizon and dimension, together with results in dimension one:
 
-Download the compiled PDFs directly; no cloning or LaTeX installation is
-required:
+- For nonnegative schedules, a lower bound of order $N^{-\log_2(1+\sqrt3)}$ holds in $O(\log^2 N)$ dimensions.
+- For real schedules, a lower bound of order $N^{-1.634161}$ holds in $O(\log N)$ dimensions. The paper gives explicit finite inequalities and dimension constants; analytic estimates also give lower bounds with weaker exponents.
+- Both schedule classes admit upper bounds of order $N^{-\log_2(1+\sqrt2)}$, obtained from existing composition theorems.
+- Negative steps cannot improve the scalar minimax value at any horizon. Real and nonnegative schedules also have the same minimax value through five steps in every dimension.
+- In dimension one, schedules with rational step sizes have rational worst-case values, obtainable by finite exact enumeration. Two three-step values are evaluated exactly.
 
-- [Three-step dimension gaps for gradient descent (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/three-step-dimension-gaps.pdf)
-- [Dimension gaps for positive gradient-descent schedules from horizon three onward (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/all-horizon-dimension-gaps.pdf)
-- [An (N+1)-dimensional ceiling for the terminal objective of gradient descent (PDF)](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/latest/download/terminal-dimension-ceiling.pdf)
+The paper builds on the lower bounds of Ma–Chen, Ye–Liu, and Jung–Cho–Yun, the upper constructions of Altschuler–Parrilo, Grimmer–Shu–Wang, and Zhang–Jiang, and the performance-estimation and interpolation framework. The optimal joint dependence on horizon and dimension remains open, as does the general question of whether negative steps improve the minimax value.
 
-This repository is a work-in-progress research collection, not a closed
-monograph. As the investigation continues, further results, notes, examples,
-and verification supplements may be added, and the organization of the
-collection may evolve. Each tagged release is a stable snapshot: its claims
-and supporting artifacts are those contained in that tag.
+## Earlier papers
 
-These are companion notes on gradient descent with a prescribed finite step
-schedule, centered on one certified phenomenon: for a fixed schedule, the
-worst-case terminal objective value can depend on the ambient dimension.
-Each note is a standalone LaTeX document that states its own hypotheses and
-scope. This page gives a reading order, the dependencies among the notes,
-and the exact-verification supplements.
+The [stable release](https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/tag/v0.1.0) contains these three papers:
 
-## The dimension-gap thread
+| Paper | Result |
+|---|---|
+| [Three-step dimension gaps](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex) | Strict scalar–planar worst-case gaps throughout explicit neighborhoods of a three-step schedule. |
+| [Dimension gaps at every horizon](notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex) | Strict scalar–planar gaps at every horizon from three onward, and at every prefix of length at least three of one infinite positive schedule. |
+| [The terminal dimension ceiling](notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex) | For a fixed real $N$-step schedule, the worst-case value is constant in dimension once $d\geq N+1$. |
 
-The two notes in this thread share one rational three-step schedule,
-$a = (9/5,\ 249/100,\ 123/100)$, and one fixed planar witness geometry.
+The [scalar supplement](supplement/scalar-schedules/README.md) also determines the exact worst-case value at the three-step schedule $(9/5,249/100,123/100)$ used in the dimension-gap papers: $25/602$.
 
-1. [Three-step dimension gaps for gradient descent](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex)
-   — the canonical paper; start here. Two certified theorems distinguish
-   how the planar witness may depend on the schedule. For every schedule
-   $h$ in the closed cube of radius $1/59$ around $a$, one fixed vector of
-   sampled function values is interpolable along the schedule's
-   trajectory, and $W_1(h) < S < C \leq W_2(h)$ with explicit rational
-   constants; the interpolating function may vary with the schedule, and
-   $1/59$ is exactly the largest centered radius for this geometry and
-   terminal target. Separately, one explicit convex function with a
-   $1$-Lipschitz gradient, fixed before the schedule is chosen, witnesses
-   the gap simultaneously for every schedule in the closed cube of radius
-   $3/196$. The paper contains the exact scalar box-cover certificate
-   $W_1(a) \leq 21/500$, the scalar schedule-transfer estimate, and the
-   robust shortest-path formulas — sampled function values as vertex
-   potentials on a directed graph — that organize both certificates.
-2. [Dimension gaps for positive gradient-descent schedules from horizon three onward](notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex)
-   — the same fixed function carries the gap beyond horizon three: a
-   full-dimensional cube of strictly positive $M$-step schedules for every
-   finite horizon $M \geq 3$, and one infinite positive schedule whose
-   every prefix of length at least three exhibits the gap. It imports the
-   canonical paper's three-step seed as a compact certified interface.
+## Verification
 
-Every dimension-gap inequality compares $W_1(h)$ and $W_2(h)$ at the same
-prescribed schedule $h$, although the witness function may be fixed before
-the schedule varies. No note compares minimax values after optimizing the
-schedule, evaluates $W_2(h)$ exactly, or identifies an optimal schedule.
-Except for the canonical paper's exact $1/59$ radius for its fixed
-geometry and terminal target, the stated neighborhood radii are not
-claimed largest.
-
-## A general structural note
-
-- [An (N+1)-dimensional ceiling for the terminal objective of gradient descent](notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex)
-  concerns the structure of the worst-case problem rather than the
-  three-step construction, and is independent of the thread. It shows that
-  the unrestricted supremum of the terminal objective gap equals the
-  dimension-$(N+1)$ supremum, without requiring either supremum to be
-  attained. This improves by one the $N+2$ ceiling supplied by the natural
-  Gram representation for the terminal function-value objective.
-
-## Dependencies among the notes
-
-- The canonical three-step paper does not depend on another note, but its
-  exact finite computations are supplied by
-  [supplement/dimension-gap](supplement/dimension-gap) and
-  [supplement/robust-interpolation](supplement/robust-interpolation), in
-  addition to its cited literature.
-- The all-horizon note imports the canonical paper's certified seed: the
-  schedule $a$, the fixed planar pair, and the exact constants
-  $U = 21/500$ and $L = 828889/12500000$.
-- The terminal-dimension-ceiling note depends only on its cited
-  literature.
-
-## Exact verification supplements
-
-The finite rational calculations needed for the stated certificates are
-replayed by exact checkers. Each supplement README states precisely which
-finite facts its programs establish and which mathematical arguments remain
-with the notes.
-
-The root entry point
+From the collection root, run:
 
 ```sh
 ./verify.sh
 ```
 
-checks the repository-wide source manifest `SHA256SUMS` and all three
-supplement release manifests, replays every exact verifier and focused
-test, and builds all three notes into a disposable temporary directory,
-sequentially and at low CPU priority; pass `--no-latex` to skip the builds.
-After changing a file covered by a supplement manifest, update that
-supplement manifest first. Then, from the repository root, regenerate the
-root manifest with
+The command checks file integrity, runs the five supplements, and builds all four papers. Use `--no-latex` to omit the builds. Verification needs Python 3.11 or newer, uv, and a standard LaTeX installation; it requires no optimization solver. The root [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock) fix the Python dependencies, including python-flint 0.9.0 for interval arithmetic.
 
-```sh
-git ls-files -z -- . ':(exclude)SHA256SUMS' \
-  | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
-```
+| Supplement | Computations |
+|---|---|
+| [Scalar schedules](supplement/scalar-schedules/README.md) | Exact three-step values and the four-step covering certificate. |
+| [Joint bounds](supplement/joint-horizon-dimension/README.md) | Integral inequalities, composition-tree bounds, coefficient identities, and checks of adversarial examples. |
+| [Dimension gap](supplement/dimension-gap/README.md) | The earlier scalar upper-bound certificate. |
+| [Robust interpolation](supplement/robust-interpolation/README.md) | Interpolation inequalities throughout schedule neighborhoods. |
+| [All horizons](supplement/all-horizon-dimension-gaps/README.md) | The extension of the dimension gap to arbitrary horizons. |
 
-The root script assumes a Linux environment with GNU coreutils. One
-repository-level [uv](https://docs.astral.sh/uv/) project, declared by
-`pyproject.toml` and `uv.lock`, owns the Python environment for all three
-supplements; no supplement has a separate environment and no verification
-command bypasses the lockfile. The project requires Python 3.11 or newer and
-has no third-party dependencies. The collection has been exercised with uv
-0.11.6 and TeX Live 2022, and with uv 0.11.32 and TeX Live 2026; nearby
-versions are expected to work.
-
-- [supplement/dimension-gap](supplement/dimension-gap/README.md) — the
-  scalar box-cover transcript behind $W_1(a) \leq 21/500$, its
-  exact model source, and its verifier, with a SHA-256 release
-  manifest and [a precise statement of what the replay
-  establishes](supplement/dimension-gap/CHECKER-EVIDENCE.md).
-- [supplement/robust-interpolation](supplement/robust-interpolation/README.md)
-  — the exact checker for the canonical paper's planar constructions: the
-  radius-$1/59$ potential and its direct-edge obstruction, and the fixed
-  conjugate adversary on the radius-$3/196$ cube, which is also the seed
-  of the all-horizon note.
-- [supplement/all-horizon-dimension-gaps](supplement/all-horizon-dimension-gaps/README.md)
-  — the extension arithmetic for the all-horizon note, including an
-  arbitrary-horizon entry point.
-
-## Building a note
-
-The notes use standard LaTeX packages and can be built with either TeX Live or
-Tectonic. These are system tools and are separate from the uv-managed Python
-environment used by the verification supplements.
-
-With TeX Live, run `pdflatex` three times from a note directory so that
-internal references settle. For example:
-
-```sh
-cd notes/three-step-dimension-gaps
-pdflatex three-step-dimension-gaps.tex
-pdflatex three-step-dimension-gaps.tex
-pdflatex three-step-dimension-gaps.tex
-```
-
-Alternatively, [Tectonic](https://tectonic-typesetting.github.io/) manages the
-required reruns automatically:
-
-```sh
-cd notes/three-step-dimension-gaps
-tectonic -X compile three-step-dimension-gaps.tex
-```
-
-The Tectonic command has been exercised with version 0.15.0. On its first run,
-Tectonic may download its TeX resource bundle to its user cache. Both build
-methods write a PDF beside the source by default; generated PDFs and auxiliary
-files are ignored by Git.
-
-Pushes to `main`, pull requests, and manual workflow runs execute the exact
-verification and PDF build, with all three PDFs available as a workflow
-artifact. Pushing a `v*` tag additionally publishes those PDFs to the matching
-GitHub release. The LaTeX sources and exact verification supplements in the
-tagged source tree remain the authoritative artifact.
-
-## License and citation
-
-The manuscripts and explanatory text are available under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Verification
-software and machine-readable proof artifacts are available under the
-[MIT License](https://opensource.org/license/mit). The file-level boundary is
-specified in [LICENSE](LICENSE). Citation metadata are provided in
-[CITATION.cff](CITATION.cff).
+To build one manuscript, run pdflatex three times in its note directory, or use Tectonic. Tagged public releases include PDFs. The manuscripts and explanatory text use CC BY 4.0; software and machine-readable certificates use the MIT License. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).

@@ -1,22 +1,19 @@
-# Exact verification supplement
+# Exact verification of the scalar upper bound
 
 This supplement accompanies
 [Three-step dimension gaps for gradient descent](../../notes/three-step-dimension-gaps/three-step-dimension-gaps.tex).
-It contains:
+It contains the released [scalar path transcript](compute/path-cover.json),
+the [exact model](compute/path_cover.py) identified by the transcript's source
+hash, a [verifier](compute/verify_path_certificate.py) that rejects malformed
+or incomplete input, and [regression tests](compute/test_path_cover.py).
+The transcript records a subdivision of the scalar model's root box and the
+bound used at each leaf.
 
-- the scalar path transcript released with the paper;
-- the exact scalar model source pinned by that transcript;
-- a transcript verifier that rejects malformed or incomplete input;
-- focused regression tests;
-- the repository-level uv project declaring Python 3.11 or newer and no
-  third-party runtime dependencies; and
-- a SHA-256 release manifest.
+[Checker evidence](CHECKER-EVIDENCE.md) gives the finite covering statement,
+the recorded subdivision counts, and the mathematical inputs supplied by the
+paper and its cited sources.
 
-[CHECKER-EVIDENCE.md](CHECKER-EVIDENCE.md) states precisely what the finite
-calculations establish and which mathematical arguments remain in the paper
-or its cited sources.
-
-From the repository root, replay the exact certificate with
+From the collection root, check the release hashes and replay the certificate:
 
     (cd supplement/dimension-gap && sha256sum -c SHA256SUMS)
 
@@ -24,15 +21,17 @@ From the repository root, replay the exact certificate with
       supplement/dimension-gap/compute/verify_path_certificate.py \
       supplement/dimension-gap/compute/path-cover.json
 
-Run the focused tests with
+Run the regression tests:
 
     uv run --frozen python -m unittest discover \
       -s supplement/dimension-gap/compute -p 'test_*.py' -v
 
-The root `pyproject.toml` and `uv.lock` govern this checker and the other two
-supplements. The scalar model, verifier, and transcript are versioned together.
-Refactoring the model changes its hash and invalidates the released
-transcript. The exact checker for the paper's planar constructions is in
-[../robust-interpolation](../robust-interpolation/README.md). Generated
-virtual environments, Python bytecode, TeX build products, and other local
-state are not part of the supplement.
+The checker uses only the Python standard library. The root
+[pyproject.toml](../../pyproject.toml) requires Python 3.11 or newer and, with
+[uv.lock](../../uv.lock), specifies the shared environment for the collection.
+
+The scalar model, verifier, and transcript are versioned together in
+[SHA256SUMS](SHA256SUMS). Editing the model source changes its hash, so it
+will no longer match the model hash stored in the released transcript. The
+paper's planar constructions have a separate
+[interpolation checker](../robust-interpolation/README.md).

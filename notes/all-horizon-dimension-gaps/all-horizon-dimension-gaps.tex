@@ -25,17 +25,16 @@
 
 \begin{abstract}
 The worst-case terminal objective value of gradient descent under a prescribed
-step schedule can depend on the ambient dimension.  We show that one explicit
-three-step scalar-versus-planar gap is not confined to that horizon.  For every
+step schedule can depend on the ambient dimension.  For every
 \(M\geq3\), a full-dimensional cube of strictly positive \(M\)-step
-schedules satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\).  One fixed convex
-\(1\)-smooth function on \(\R^2\) witnesses every schedule in every one of
-these cubes.  We also give a single infinite positive schedule for which the
-same function witnesses a dimension gap at every finite prefix from horizon
-three onward.  The proof combines an exact three-step seed with a
-dimension-uniform stability estimate for the gradient-descent trajectory.
-These are pointwise fixed-schedule results; they do not compare the minimax
-values obtained after optimizing the schedule.
+schedules satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\).  The same convex
+\(1\)-smooth function on \(\R^2\) has a terminal value above the scalar
+worst case throughout all these cubes.  We also give a single infinite
+positive schedule for which this function gives a dimension gap at every
+finite prefix of at least three steps.  The proof combines an exact
+three-step gap with a trajectory stability estimate that is uniform in
+dimension.  These results concern prescribed schedules; they do not compare
+the minimax values obtained after optimizing the schedule.
 \end{abstract}
 
 \section{The fixed-schedule question}
@@ -75,36 +74,33 @@ dimension~\cite{taylor-hendrickx-glineur}. Computational work has optimized
 variable-step schedules in the unrestricted formulation
 ~\cite{das-gupta-van-parys-ryu}, and exact worst-case values are known for
 particular three-step schedules~\cite{grimmer-shu-wang}. Luner and Grimmer
-numerically exhibit an adjacent dimension effect for an extrapolated output
-after seven unit steps~\cite{luner-grimmer}. The results below instead concern
+report a numerical dimension effect for an extrapolated output
+after seven unit steps~\cite{luner-grimmer}. The results below concern
 the ordinary terminal iterate, positive prescribed schedules, and the
-propagation of one certified three-step gap to every later horizon.
+extension of one certified three-step gap to every later horizon.
 
 \section{The certified three-step seed}
 \label{sec:certified-seed}
 
-The extension is built on a three-step gap certified in the companion paper
-\emph{Three-step dimension gaps for gradient descent}~\cite{bell-three-step}.
-That paper is the
-canonical source for the construction and for its exact verification; the
-present note uses only the compact interface collected in this section.  The
-rational center schedule is
+The companion paper \emph{Three-step dimension gaps for gradient
+descent}~\cite[Lemma~1 and Proposition~5]{bell-three-step} constructs and verifies the three-step gap
+used below.  We recall the function and estimates needed here.  The rational
+center schedule is
 \begin{equation}
   a=\left(\frac95,\frac{249}{100},\frac{123}{100}\right).
   \label{eq:three-step-seed-schedule}
 \end{equation}
 
-The companion paper constructs one explicit convex function
-\(f^\circ:\R^2\to\R\) with a \(1\)-Lipschitz gradient---the Fenchel
-conjugate of an explicit maximum of five quadratic functions, built by
-smooth-convex interpolation \cite{taylor-hendrickx-glineur} from exact
-rational data at the schedule \(a\)---together with a fixed initial point
+The companion paper constructs an explicit convex function
+\(f^\circ:\R^2\to\R\) with a \(1\)-Lipschitz gradient as the Fenchel
+conjugate of a maximum of five quadratic functions.  The construction uses
+smooth-convex interpolation \cite{taylor-hendrickx-glineur} of exact
+rational data at the schedule \(a\).  It also fixes an initial point
 \(x_0\in\R^2\) satisfying \(\norm{x_0}<1\).  The function is minimized at
 the origin with \(f^\circ(0)=0\), and the pair \((f^\circ,x_0)\) is
-genuinely planar.  The particular conjugate construction matters in what
-follows only through one feature: it gives one fixed function,
-independent of both the horizon and the schedule.  For a schedule \(h\) of
-any length, write
+planar, with sampled gradients spanning two dimensions.  We use this fixed
+function and initial point for every horizon and schedule below.  For a
+schedule \(h\) of any length, write
 \begin{equation}
   z_0^h=x_0,
   \qquad
@@ -115,7 +111,7 @@ any length, write
 \end{equation}
 and write \(y_k=z_k^a\) for the center iterates.
 
-The quantitative interface consists of the exact constants
+We use the exact constants
 \begin{equation}
   U=\frac{21}{500},
   \qquad
@@ -126,7 +122,7 @@ The quantitative interface consists of the exact constants
   q=\frac{149}{100},
   \label{eq:seed-gap-constants}
 \end{equation}
-and the certified seed gap recorded in the next proposition.  In the
+and the three-step gap in the next proposition.  In the
 companion's three-step notation, \(W_d(a)=W_d^{(3)}(a)\).
 
 \begin{proposition}[Three-step seed]
@@ -141,10 +137,10 @@ At the schedule \eqref{eq:three-step-seed-schedule},
 \end{proposition}
 
 \begin{proof}
-All three outer relations are proved in the companion paper.  The scalar
-bound \(W_1^{(3)}(a)\leq U\) is its exact box-cover certificate.
-The equality \(J_3^\circ(a)=L\) holds because \(f^\circ\) interpolates its
-defining center data: its gradients at \(y_0,y_1,y_2\) drive the
+The scalar bound \(W_1^{(3)}(a)\leq U\) is Lemma~1 of the companion paper,
+proved by its exact box-cover certificate.
+The equality \(J_3^\circ(a)=L\) follows from the center interpolation
+identities in its Proposition~5: the gradients of \(f^\circ\) at \(y_0,y_1,y_2\) drive the
 recurrence \eqref{eq:gradient-descent-recurrence} through explicit
 rational points, and \(f^\circ(y_3)=L\).  The pair \((f^\circ,x_0)\) is an
 admissible planar instance, so \(J_3^\circ(a)\leq W_2^{(3)}(a)\).
@@ -154,16 +150,16 @@ Finally, the middle inequality is \(G=L-U>0\) from
 
 The constant \(q\) enters through the schedule alone: the first and third
 center steps lie in \([0,2]\), while \(|1-a_2|=q\).
-Section~\ref{sec:uniform-stability} turns these facts into update factors.
+Section~\ref{sec:uniform-stability} gives the corresponding Lipschitz bounds.
 
 \section{Uniform stability with respect to the schedule}
 \label{sec:uniform-stability}
 
-The three-step gap propagates because gradient descent is uniformly
-continuous in all of its step sizes, with a modulus that does not depend on
-the dimension or on the function.
+Near the zero-padded seed schedule, we bound changes in the terminal
+objective uniformly over the dimension and all normalized admissible
+instances.
 
-For \(t\in\R\), use the update factor
+For \(t\in\R\), define
 \begin{equation}
   \ell(t)=\max\{1,|1-t|\}.
   \label{eq:update-lipschitz-factor}
@@ -193,8 +189,15 @@ If \(x_\star\) minimizes \(f\), then every trajectory of
 For \(u=x-y\) and
 \(v=\nabla f(x)-\nabla f(y)\), cocoercivity and Lipschitz continuity give
 \(\langle u,v\rangle\geq\norm{v}^2\) and
-\(\norm{v}\leq\norm{u}\).  Expanding \(\norm{u-tv}^2\) and considering
-\(0\leq t\leq2\), \(t>2\), and \(t<0\) yields
+\(\norm{v}\leq\norm{u}\).  For \(t\geq0\), expansion gives
+\[
+  \norm{u-tv}^2
+  \leq\norm{u}^2+(t^2-2t)\norm{v}^2.
+\]
+For \(0\leq t\leq2\), the second term is nonpositive.  For \(t>2\),
+using \(\norm{v}\leq\norm{u}\) bounds the right-hand side by
+\((t-1)^2\norm{u}^2\).  For \(t<0\), the triangle inequality gives
+\(\norm{u-tv}\leq(1-t)\norm{u}\).  Thus in all three cases
 \(\norm{u-tv}\leq\ell(t)\norm{u}\), which is
 \eqref{eq:update-map-lipschitz-bound}.  Apply that inequality successively
 with \(y=x_\star\), noting that \(\nabla f(x_\star)=0\), to obtain
@@ -206,6 +209,8 @@ Fix \(M\geq3\), and pad the seed schedule with zeros:
   \bar h^{(M)}=(a_1,a_2,a_3,0,\ldots,0)\in\R^M.
   \label{eq:zero-padded-seed-schedule}
 \end{equation}
+For a fixed admissible instance, write \(x_k^h\) for the iterate under
+schedule \(h\), and abbreviate \(\bar h^{(M)}\) to \(\bar h\) in superscripts.
 
 \begin{lemma}[Performance stability]
 \label{lem:performance-stability}
@@ -270,9 +275,9 @@ along that segment and using \eqref{eq:terminal-trajectory-stability} proves
 \eqref{eq:uniform-performance-stability}.
 
 The estimate holds for every admissible instance before taking a supremum.
-Taking suprema in the two directions proves
-\eqref{eq:worst-case-schedule-stability}; no worst-case attainment is
-needed.
+Applying it in each direction and taking suprema proves
+\eqref{eq:worst-case-schedule-stability}, whether or not either supremum is
+attained.
 \end{proof}
 
 \section{A positive schedule cube from horizon three onward}
@@ -312,7 +317,7 @@ all step sizes are strictly positive, and the fixed function
 \end{equation}
 In particular, the interior of \eqref{eq:positive-schedule-cube} is a
 nonempty open set of positive schedules.  Every schedule in this set
-satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\); the actual difference exceeds
+satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\); the difference exceeds
 \(3G/4=911667/50000000\).
 \end{theorem}
 
@@ -366,21 +371,17 @@ above.  All tail steps are positive, and the first three remain positive
 because \(\rho_M<1/100\).  This proves the theorem.
 \end{proof}
 
-The construction is uniform over horizons, but its cube radius
-\(G/(80M)\) shrinks with \(M\). One formula produces, for every horizon at
-once, a full-dimensional cube on which the same fixed function works. At
-\(M=3\) it gives radius \(G/240\), while the companion paper certifies the
-same \(f^\circ\) on the much larger three-step cube of radius \(3/196\) by a
+The cube has radius \(G/(80M)\), and all its coordinates may vary
+independently. At \(M=3\) the radius is \(G/240\), while the companion paper
+certifies the same \(f^\circ\) on the much larger three-step cube of radius \(3/196\) by a
 sharper trajectory estimate specific to that horizon. The \(1/M\) scale is a
-convenient explicit choice, and no cube here is claimed to be the largest
-possible neighborhood. The important feature is that all \(M\) coordinates
-may vary independently and that the same \(f^\circ\) works for every horizon
-\(M\geq3\).
+sufficient choice; we do not prove that these cubes are maximal. The same
+\(f^\circ\) gives the gap for every horizon \(M\geq3\).
 
 \section{One positive schedule for all prefixes from horizon three onward}
 
-The shrinking cubes answer one question at each horizon.  A summable tail
-answers all horizons from three onward at once.  Let nonnegative steps
+We now keep the first three steps fixed and append a summable positive
+tail to obtain one infinite schedule.  First let nonnegative steps
 \(t_4,\ldots,t_M\) follow the three seed steps, and write
 \begin{equation}
   S_M=\sum_{k=4}^M t_k.
@@ -389,7 +390,7 @@ answers all horizons from three onward at once.  Let nonnegative steps
 
 \begin{lemma}[A small-tail gap]
 \label{lem:small-tail-gap}
-Suppose \(0\leq t_k<2\) and the tail mass from
+Suppose \(0\leq t_k<2\) and the sum in
 \eqref{eq:finite-tail-mass} obeys
 \begin{equation}
   S_M\leq S_0,
@@ -478,24 +479,30 @@ Lemma~\ref{lem:small-tail-gap} applies, and its lower bound in
 This proves \eqref{eq:infinite-schedule-prefix-gap}.
 \end{proof}
 
-The first theorem provides a full-dimensional set of schedules separately
-for every horizon; the second fixes one infinite schedule and considers all
-of its finite prefixes. In both cases the same function \(f^\circ\) is chosen
-before the horizon or schedule perturbation.
-These results neither evaluate \(W_2^{(M)}(h)\) exactly nor claim that the
-displayed cube radii or tail budget are sharp.
+The cube theorem allows every step to vary at a fixed horizon; the prefix
+theorem fixes one infinite schedule. Both use the same function \(f^\circ\),
+chosen independently of the horizon and the schedule perturbation.
+The results do not evaluate \(W_2^{(M)}(h)\) exactly or establish optimality
+of the cube radii or tail bound.
 
 \paragraph{Supplementary verification.}
-The computational supplements distributed with
+The exact verification code is distributed with
 \href{https://github.com/epicycloids/gradient-descent-dimension-gaps/releases/tag/v0.1.0}
-{version 0.1.0} of the collection check the finite rational facts behind
-Proposition~\ref{prop:three-step-seed}. A further exact checker replays the
-extension arithmetic in
+{version 0.1.0} of the collection. The scalar certificate and the planar
+interpolation data in Proposition~\ref{prop:three-step-seed} are checked by
+the dimension-gap and robust-interpolation supplements, respectively.\footnote{Paths
+are relative to the released collection. The scalar verifier is
+\nolinkurl{supplement/dimension-gap/compute/verify_path_certificate.py},
+with transcript \nolinkurl{supplement/dimension-gap/compute/path-cover.json}.
+The planar checker is
+\nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}.}
+The extension checker\footnote{\nolinkurl{supplement/all-horizon-dimension-gaps/verify_all_horizon_gap.py}.}
+verifies the arithmetic in
 \eqref{eq:horizon-independent-power-bound}--%
 \eqref{eq:horizon-independent-error-cap} and
 \eqref{eq:tail-mass-budget}, including the arbitrary-horizon inequalities.
-These computations do not replace the interpolation construction,
-cocoercive stability argument, passage to suprema, or positive-tail proof.
+The interpolation construction, stability estimate, passage to suprema,
+and positive-tail argument are proved above and in the companion paper.
 
 \begin{thebibliography}{9}
 

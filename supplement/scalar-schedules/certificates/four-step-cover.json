@@ -1,0 +1,361 @@
+{
+  "arithmetic": "exact integer and rational; every interval update rounds outwards",
+  "scope": "Four-step scalar lower >1/41, hence minimax sign equality through horizon five in every dimension",
+  "grid_denominator": 1000000,
+  "scalar_lower": "1/41",
+  "positive_five_step_upper": "strictly less than 5/206",
+  "interpolation_t": "1781/225",
+  "interpolation_coefficient": "26660981/543375",
+  "interpolation_total_mass_upper": "10193191801/543375000",
+  "boxes": 21,
+  "rejected_leaves": 11,
+  "maximum_depth": 5,
+  "trace": [
+    {
+      "node": "r",
+      "lower": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "upper": [
+        2189323,
+        4196561,
+        5856819,
+        3926638
+      ],
+      "split_axis": 2,
+      "split_at": 2928409
+    },
+    {
+      "node": "r0",
+      "lower": [
+        398953,
+        1789554,
+        1346408,
+        1469082
+      ],
+      "upper": [
+        1980954,
+        3371555,
+        2928409,
+        3051083
+      ],
+      "split_axis": 0,
+      "split_at": 1189953
+    },
+    {
+      "node": "r00",
+      "lower": [
+        398953,
+        1789554,
+        1346408,
+        1469082
+      ],
+      "upper": [
+        1189953,
+        3371555,
+        2928409,
+        3051083
+      ],
+      "rejected": "wait-leap interval contradiction"
+    },
+    {
+      "node": "r01",
+      "lower": [
+        1189953,
+        1789554,
+        1346408,
+        1469082
+      ],
+      "upper": [
+        1980954,
+        3371555,
+        2928409,
+        3051083
+      ],
+      "split_axis": 1,
+      "split_at": 2580554
+    },
+    {
+      "node": "r010",
+      "lower": [
+        1189953,
+        1789554,
+        1346408,
+        1469082
+      ],
+      "upper": [
+        1980954,
+        2580554,
+        2928409,
+        3051083
+      ],
+      "rejected": "quadratic product contradiction at center 1"
+    },
+    {
+      "node": "r011",
+      "lower": [
+        1189953,
+        2580554,
+        1346408,
+        1469082
+      ],
+      "upper": [
+        1980954,
+        3371555,
+        2928409,
+        3051083
+      ],
+      "rejected": "mass or propagated interval contradiction"
+    },
+    {
+      "node": "r1",
+      "lower": [
+        0,
+        0,
+        2928409,
+        0
+      ],
+      "upper": [
+        2189282,
+        4196414,
+        5856587,
+        3926545
+      ],
+      "split_axis": 1,
+      "split_at": 2098207
+    },
+    {
+      "node": "r10",
+      "lower": [
+        699317,
+        831641,
+        2928409,
+        1727424
+      ],
+      "upper": [
+        1965883,
+        2098207,
+        3958486,
+        2993990
+      ],
+      "split_axis": 0,
+      "split_at": 1332600
+    },
+    {
+      "node": "r100",
+      "lower": [
+        699317,
+        831641,
+        2928409,
+        1727424
+      ],
+      "upper": [
+        1332600,
+        2098207,
+        3958486,
+        2993990
+      ],
+      "rejected": "mass or propagated interval contradiction"
+    },
+    {
+      "node": "r101",
+      "lower": [
+        1332600,
+        831641,
+        2928409,
+        1727424
+      ],
+      "upper": [
+        1965883,
+        2098207,
+        3958486,
+        2993990
+      ],
+      "rejected": "wait-leap interval contradiction"
+    },
+    {
+      "node": "r11",
+      "lower": [
+        0,
+        2098207,
+        2928409,
+        0
+      ],
+      "upper": [
+        2189282,
+        4196414,
+        5856587,
+        3926545
+      ],
+      "split_axis": 3,
+      "split_at": 1963272
+    },
+    {
+      "node": "r110",
+      "lower": [
+        255421,
+        2098207,
+        2928409,
+        230618
+      ],
+      "upper": [
+        1988075,
+        3398510,
+        4132797,
+        1963272
+      ],
+      "split_axis": 0,
+      "split_at": 1121748
+    },
+    {
+      "node": "r1100",
+      "lower": [
+        255421,
+        2098207,
+        2928409,
+        230618
+      ],
+      "upper": [
+        1121748,
+        3398510,
+        4132797,
+        1963272
+      ],
+      "rejected": "wait-leap interval contradiction"
+    },
+    {
+      "node": "r1101",
+      "lower": [
+        1121748,
+        2098207,
+        2928409,
+        386808
+      ],
+      "upper": [
+        1975644,
+        3351508,
+        4036040,
+        1857131
+      ],
+      "split_axis": 3,
+      "split_at": 1121969
+    },
+    {
+      "node": "r11010",
+      "lower": [
+        1121748,
+        2098207,
+        2928409,
+        386808
+      ],
+      "upper": [
+        1975644,
+        3351508,
+        4036040,
+        1121969
+      ],
+      "rejected": "wait-leap interval contradiction"
+    },
+    {
+      "node": "r11011",
+      "lower": [
+        1121748,
+        2098207,
+        2928409,
+        1121969
+      ],
+      "upper": [
+        1975644,
+        3351508,
+        4036040,
+        1857131
+      ],
+      "rejected": "quadratic product contradiction at center 1"
+    },
+    {
+      "node": "r111",
+      "lower": [
+        908730,
+        2098207,
+        2993038,
+        2106281
+      ],
+      "upper": [
+        1091270,
+        2754981,
+        3797306,
+        2910262
+      ],
+      "split_axis": 2,
+      "split_at": 3395172
+    },
+    {
+      "node": "r1110",
+      "lower": [
+        908730,
+        2098207,
+        2993038,
+        2106281
+      ],
+      "upper": [
+        1091270,
+        2754981,
+        3395172,
+        2910262
+      ],
+      "rejected": "mass or propagated interval contradiction"
+    },
+    {
+      "node": "r1111",
+      "lower": [
+        928890,
+        2098207,
+        3395172,
+        2181520
+      ],
+      "upper": [
+        1071110,
+        2731962,
+        3765407,
+        2893635
+      ],
+      "split_axis": 3,
+      "split_at": 2537577
+    },
+    {
+      "node": "r11110",
+      "lower": [
+        928890,
+        2098207,
+        3395172,
+        2181520
+      ],
+      "upper": [
+        1071110,
+        2731962,
+        3765407,
+        2537577
+      ],
+      "rejected": "mass or propagated interval contradiction"
+    },
+    {
+      "node": "r11111",
+      "lower": [
+        928890,
+        2098207,
+        3395172,
+        2537577
+      ],
+      "upper": [
+        1071110,
+        2731962,
+        3765407,
+        2893635
+      ],
+      "rejected": "wait-leap interval contradiction"
+    }
+  ]
+}

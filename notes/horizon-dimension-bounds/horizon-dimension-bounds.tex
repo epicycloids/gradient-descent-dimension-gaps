@@ -1,0 +1,1623 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\DeclareMathOperator{\arsinh}{arsinh}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\title{Gradient descent with predetermined steps:\protect\\ dimension, sign, and worst-case bounds}
+\author{Logan Bell}
+\date{September 2026\\\small Review draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the minimax terminal objective gap of gradient descent on smooth
+convex functions, with bounded initial distance to a minimizer.
+The number of steps $N$ and dimension $d$ are prescribed, and the step
+schedule is chosen in advance. For nonnegative steps, a lower bound of order
+$N^{-\log_2(1+\sqrt3)}$ holds in $O(\log^2N)$ dimensions.
+For real steps, we obtain a lower bound of order $N^{-1.634161}$ in
+$O(\log N)$ dimensions. We give finite inequalities with explicit
+constants and compare them with constructive upper bounds.
+The proofs restrict the checkpoint constructions of Jung--Cho--Yun and
+Ma--Chen to short consecutive selections, using the sequence estimates
+of Ye--Liu in the real-step case.
+In one dimension, replacing negative steps by zero cannot increase the
+worst case. Real and nonnegative schedules have the same minimax value
+through five steps in every dimension. We also give an exact algorithm
+for evaluating rational scalar schedules.
+\end{abstract}
+
+\section{Problem and main bounds}
+Let $\mathcal F_d$ be the convex differentiable functions on $\R^d$ with
+$1$-Lipschitz gradient and an attained minimum. We call these functions
+$1$-smooth. For a predetermined
+schedule $h\in\R^N$, define
+\[
+ x_{i+1}=x_i-h_{i+1}\nabla f(x_i),\qquad
+ W_{N,d}(h)=\sup_{\substack{f\in\mathcal F_d,\ x_*\in\arg\min f\\
+                    \norm{x_0-x_*}\le1}}f(x_N)-f(x_*),
+\]
+\[
+ V^+_{N,d}=\inf_{h\ge0}W_{N,d}(h),\qquad
+ V^\R_{N,d}=\inf_{h\in\R^N}W_{N,d}(h).
+\]
+The steps may depend on $N,d$, but are fixed before the iteration begins.
+Write $(h_+)_i=\max\{h_i,0\}$.
+Throughout $N,d\ge1$, logarithms are natural unless a base is displayed,
+and
+\[
+ K=2N+1,\quad D=\min(d,N+1),\quad
+ p_0=\log_2(1+\sqrt3),\quad \beta_0=2-p_0,\quad
+ s=\log_2(1+\sqrt2).
+\]
+Numerically $p_0\approx1.4499843$, $\beta_0\approx0.5500157$, and
+$s\approx1.2715533$. The dimension can be capped at $N+1$:
+$W_{N,d}=W_{N,D}$~\cite{terminal}. To see this, restrict $f$ to the
+affine space through $x_*$ spanned by $x_0-x_*$ and the $N$ update
+gradients. The restricted gradient is the orthogonal projection of
+$\nabla f$ and agrees with it at every update, so the iterates and
+their values are preserved. Conversely, a function in fewer dimensions
+extends to $\R^d$ by making it constant in the other coordinates.
+Every lower bound below remains valid with $D$ in place of $d$.
+Restoring smoothness $L$ and radius $R$ multiplies
+values by $LR^2$ and divides normalized steps by $L$.
+
+\begin{theorem}[Nonnegative schedules]
+For $t=\min\{\log(N+1),\beta_0d/30\}$,
+\begin{equation}
+ V^+_{N,d}\ge
+ \max\left\{\frac{D^{\beta_0}}{64N^2},
+ \frac{\exp(\beta_0t-15t^2/d)}{10000N^2}\right\}.
+ \label{eq:positive-profile}
+\end{equation}
+In particular, when $d\ge32\log(N+1)$,
+\begin{equation}
+ V^+_{N,d}\ge
+ \frac{N^{-p_0}}{5760}
+ \exp\left(-\frac{15\log^2(N+1)}d\right).
+ \label{eq:positive-full}
+\end{equation}
+\label{thm:positive}
+\end{theorem}
+The lower bound $cN^{-p_0}$ therefore holds in
+$O(\log^2(N+1))$ dimensions; for every fixed $\epsilon>0$, the
+bound $c_\epsilon N^{-p_0-\epsilon}$ holds in
+$O_\epsilon(\log(N+1))$ dimensions.
+
+\begin{theorem}[Real schedules]
+For every $N,d\ge1$,
+\begin{equation}
+ V^\R_{N,d}\ge\frac{e^{-48}}{200N^2}
+ \max_{(\beta,C)\in\mathcal P}\min\{N^\beta,e^{d/C}\},
+ \quad
+ \mathcal P=
+ \left\{\begin{array}{l}
+ (1/5,14000),\\
+ (0.3658,17000000),\\
+ (0.365839,2100000000)
+ \end{array}\right\}.
+ \label{eq:signed-profile}
+\end{equation}
+The first pair follows from an analytic estimate. The other pairs use
+the interval certificates in Section~\ref{sec:slack}.
+\label{thm:signed}
+\end{theorem}
+For each pair $(\beta,C)$, a constant multiple of $N^{-(2-\beta)}$
+is a lower bound once $d\ge C\beta\log N$.
+An analytic estimate also gives
+$cN^{-2}\min\{N^{2-\sqrt3},e^{d/C}\}$ for some $c,C>0$;
+see Section~\ref{sec:slack}.
+
+Both minimax values also satisfy the common comparisons
+\begin{equation}
+ B_N\le V^\R_{N,d}\le V^+_{N,d}
+ \le C_N(N+1)^{-s},
+ \label{eq:comparison}
+\end{equation}
+where $B_N\sim0.3024610566\,N^{-2}$ is defined in
+Appendix~\ref{app:scalar}, and valid constants are
+$C_N=(1+\sqrt2)/8$ for all $N\ge1$, $219/1000$ for $N\ge63$,
+and $107/500$ for $N\ge255$.
+The upper bounds follow from the composition theorems of
+Grimmer--Shu--Wang~\cite[Section 2.2]{gsw};
+Appendix~\ref{app:upper} gives the schedules and verifies the constants.
+
+Negative steps can be deleted in one dimension:
+$W_{N,1}(h)\ge W_{N,1}(h_+)$ for every real schedule, and hence
+$V^\R_{N,1}=V^+_{N,1}$ for every $N$
+(Theorem~\ref{sc-thm:scalar-sign}). In every dimension, the same equality
+of minimax values holds for $N\le5$ (Theorem~\ref{sc-thm:short-sign}).
+
+\subsection{Earlier bounds and proof outline}
+For $0<h\le1$, the constant schedule has exact worst case
+$1/(4Nh+2)$~\cite[Theorems 3.1 and 3.2]{dt}.
+Nonconstant predetermined steps can do better.
+Das Gupta--Van Parys--Ryu numerically optimized finite step schedules
+using branch-and-bound performance estimation~\cite{bnb}.
+Grimmer--Shu--Wang proved an accelerated rate by using long
+steps~\cite{longsteps}, and the silver schedule of
+Altschuler--Parrilo attains the exponent
+$s=\log_2(1+\sqrt2)$~\cite{silver}.
+Subsequent constructions improve constants at the same exponent
+\cite{gswlong,gsw,zj}. The optimized schedule families of
+Grimmer--Shu--Wang~\cite{gsw} and Zhang--Jiang~\cite{zj} were obtained
+independently and are equivalent; we use the composition rules of~\cite{gsw}.
+
+Ma--Chen~\cite{mc} introduced a checkpoint construction proving
+$\Omega(N^{-p})$ for every $p>\sqrt{2+\sqrt3}$.
+Tsai~\cite[Theorem 2]{tsai} improved this to $\Omega(N^{-\sqrt3})$.
+Ye--Liu~\cite{yl} sharpened the sequence
+estimates to obtain the exponent $1.6342$ and extended their lower
+bounds to real steps. Jung--Cho--Yun~\cite{jcy} obtained
+$p_0=\log_2(1+\sqrt3)$ for positive schedules using a different
+checkpoint product and a recursive cost inequality.
+These lower bounds allow the dimension to grow with the schedule.
+Each construction selects $q$ steps, called checkpoints, and uses
+$q+1$ coordinates. For a prescribed dimension $d$, we must select
+at most $d-1$ checkpoints.
+
+We first select checkpoints whose product grows exponentially in
+their number. If the selection is too long, a short consecutive group
+has at least the same average logarithmic growth. Applying the
+construction to that group loses at most a polynomial factor in the
+sum of the steps, which we control by testing on scalar quadratics.
+For nonnegative steps, the required growth comes from extending the
+Jung--Cho--Yun selection inequality to prescribed sums between
+candidates and a penalty on the number selected. For real steps,
+we retain the strict exponential factor in the Ye--Liu estimate and
+bound its remainder explicitly. We recompute their interval certificate
+and certify a parameter closer to their reported numerical threshold.
+
+Drori--Teboulle introduced performance estimation~\cite{dt}.
+Taylor--Hendrickx--Glineur made finite smooth convex interpolation
+exact, including prescribed dimension through a rank
+constraint~\cite[Section 3.3]{thg}.
+In one dimension, ordering the sample points
+reduces the problem to quadratic
+optimization on polytopes. We prove that nonsingular stationarity
+systems suffice and obtain exact rational values. A separate
+intermediate-value argument proves that negative steps can be deleted
+in one dimension. The short-horizon sign theorem combines the scalar
+lower bounds with the positive composition schedules of~\cite{gsw}.
+
+Companion papers establish strict scalar--planar gaps for fixed
+schedules at every horizon $N\ge3$~\cite{dimensiongap,allhorizon}.
+The dependence of the minimax values on dimension remains open.
+
+Sections~2--5 prove the dimension bounds. Sections~6--8 treat the deletion
+of negative steps, its short-horizon consequences, and exact scalar evaluation.
+
+\section{Bounds from scalar quadratics}
+\begin{lemma}[Quadratic tests and a tail bound]
+For a real schedule let $b_1\ge\cdots\ge b_N\ge0$ be its positive
+parts in decreasing order, padded by zeros, and put $w=W_{N,d}(h)$.
+Then
+\begin{equation}
+ w\ge\frac1{2K^2},\qquad
+ \sum_i b_i\le\frac{K(K^2-1)}6\sqrt{2w}.
+ \label{eq:spectral-mass}
+\end{equation}
+If $1\le k\le N$ and $w\le k^2/(2K^2)$, then
+\begin{equation}
+ \sum_{j>k}b_j\le\frac{27K^2}{64k}.
+ \label{eq:spectral-tail}
+\end{equation}
+\label{lem:spectral}
+\end{lemma}
+\begin{proof}
+Testing the schedule on $f(x)=z^2x^2/2$ from $x_0=1$ shows that
+the polynomial $z\prod_i(1-h_i z^2)$ has supremum norm at most
+$\sqrt{2w}$ on $[-1,1]$, where
+$\norm{P}_{[-1,1]}=\max_{z\in[-1,1]}|P(z)|$.
+Its linear coefficient is $1$.
+Let $T_K$ be the degree-$K$ Chebyshev polynomial of the first kind.
+Odd interpolation at its positive extrema bounds the absolute value
+of the linear coefficient by $K$ times this norm, giving the first
+inequality. Remove the factors from negative steps and put
+$P(z)=z\prod_i(1-b_i z^2)$. Its norm is no larger, since each removed
+factor is at least one on the real interval. Interpolation at the
+same nodes bounds the absolute value of its cubic coefficient by
+$K(K^2-1)/6$ times its norm. That coefficient is $-\sum b_i$,
+proving the second inequality. Appendix~\ref{app:scalar} gives the
+coefficient identities.
+
+We also need a bound on the imaginary axis. If $\deg P\le K$ and
+$M=\norm{P}_{[-1,1]}$, the polynomial
+$\zeta^KP((\zeta+\zeta^{-1})/2)$ has modulus at most $M$ on the unit
+circle, hence in its disk. At $z=iy$, $y>0$, choose the inverse root
+with modulus $e^{-\arsinh y}$. Thus
+\[
+ \sum_j\log(1+b_jy^2)
+ =\log(|P(iy)|/y)\le K\arsinh y+\log(M/y).
+\]
+Take $y=8k/(3K)$. The hypothesis on $w$ gives $M\le k/K<y$;
+using $\arsinh y\le y$ bounds the right side by $8k/3$.
+
+If $u_j=\log(1+b_jy^2)$, then $u$ lies in the ordered simplex
+$u_1\ge\cdots\ge u_N\ge0$, $\sum u_j\le B=8k/3$.
+The vertices of this simplex have their first $r$ coordinates equal to $B/r$ and
+the rest zero, together with the zero vertex. The convex function
+$\sum_{j>k}(e^{u_j}-1)$ is therefore at most
+$\max_{r>k}(r-k)(e^{B/r}-1)$. For $0\le v\le1$,
+\[
+ (1-v)(e^{8v/3}-1)\le3v.
+\]
+Indeed, the derivative of $\log((1+2v)/(1-v))$ is at least $8/3$,
+because $(1+2v)(1-v)\le9/8$. Integrating from zero to $v<1$
+gives $e^{8v/3}\le(1+2v)/(1-v)$, which is the stated inequality
+after multiplication by $1-v$. The case $v=1$ is immediate.
+Putting $v=k/r$ bounds the tail by $3k/y^2$, proving
+\eqref{eq:spectral-tail}.
+\end{proof}
+If only $m$ entries are positive, the estimates for $P$ may use
+$2m+1$ instead of $K$. We retain $K$ for a uniform minimax statement.
+Rescaling the objective gives, for $0<\eta\le1$,
+\begin{equation}
+ W_{N,d}(h)\ge\eta W_{N,d}(\eta h).
+ \label{eq:scale}
+\end{equation}
+If $f$ is used with schedule $\eta h$, then $\eta f$ with schedule $h$
+has the same iterates, smoothness at most one, and the same initial radius.
+
+\section{Checkpoint selection for nonnegative schedules}
+\subsection{The checkpoint construction}
+For $h\ge0$, choose a set of checkpoints $T=\{t_1<\cdots<t_q\}$.
+Let $s_j$ be the sum of the steps strictly between successive
+checkpoints, with $s_1$ the sum before $t_1$ and $s_{q+1}$ the sum
+after $t_q$. The checkpoint construction
+of Jung--Cho--Yun~\cite[Lemma 2.3]{jcy} gives a unit-radius instance
+in $q+1$ dimensions with terminal gap at least
+\begin{equation}
+ R(T)=\frac{A(T)^2}{4(1+s_{q+1})},\qquad
+ A(T)=\prod_{j=1}^q\frac{h_{t_j}}{2(2+s_j)}.
+ \label{eq:checkpoint}
+\end{equation}
+The empty selection uses the empty product. We will choose the
+checkpoints so that $q+1\le d$.
+
+\subsection{A selection inequality with a penalty}
+Fix $m$ positive candidate steps $a_1,\ldots,a_m$, separated by fixed
+nonnegative step sums $g_0,\ldots,g_m$. If a candidate is omitted,
+its value is included in the corresponding sum $s_j$. Thus a selection
+$T\subseteq\{1,\ldots,m\}$ determines all the sums $s_j$.
+For $\lambda\ge2$ and $c=2e^\theta$, define
+\[
+ \Psi^\theta_\lambda(T)=(\lambda+s_{q+1})
+                 \prod_{j=1}^q\frac{c(2+s_j)}{a_{t_j}},
+ \quad
+ C^\theta_\lambda=\min_T\Psi^\theta_\lambda(T),\quad
+ p=\log_2(1+\sqrt{1+c}).
+\]
+The factor $e^{\theta|T|}$ penalizes the number of selected candidates.
+\begin{lemma}[Checkpoint selection with fixed gaps]
+For $\theta\ge0$,
+\begin{equation}
+ (C^\theta_\lambda)^{1/p}
+ \le\sum_{i=0}^{m-1}(2+g_i)^{1/p}+(\lambda+g_m)^{1/p}.
+ \label{eq:weighted}
+\end{equation}
+\label{lem:weighted}
+\end{lemma}
+\begin{proof}
+We extend the cost recursion in~\cite[Appendix C]{jcy}, allowing
+fixed gaps and the factor $e^{\theta|T|}$. First fix the gaps and
+maximize $C^\theta_\lambda$ over the candidate values. To bound the
+supremum, select every candidate whose value is at least one. The
+unselected candidates add less than $m$ to the fixed gaps, so the
+numerator of this cost is bounded independently of the candidate values.
+Its denominator is at least one and tends to infinity if any candidate
+does. At the other boundary, a zero candidate can be deleted by merging
+its neighboring fixed gaps. At a maximizer of that reduced problem,
+reinserting a sufficiently small positive candidate increases every
+cost omitting it; the costs selecting it tend to infinity as its value
+tends to zero. Induction on the number of candidates therefore gives
+an interior maximizer.
+
+Adding a candidate of size $a$ to a gap with left sum $\ell$ and
+right parameter $H$ has marginal cost ratio
+\[
+ \frac{c(2+\ell)H}{a(\ell+a+H)},\qquad H\ge2.
+\]
+It is strictly increasing in $\ell$ and $H$. Adding other checkpoints
+only decreases those parameters. Thus, for
+$L(T)=\log\Psi^\theta_\lambda(T)$,
+\[
+ L(A)+L(B)\ge L(A\cup B)+L(A\cap B),
+\]
+with strict inequality when $A,B$ are nonempty and disjoint.
+The fixed gaps preserve this comparison, and the penalty
+$\theta|T|$ contributes equally to its two sides.
+
+Call a selection tight if its cost equals the minimum at this maximizer.
+Submodularity implies that the tight selections are closed under union
+and intersection. If the empty set were not tight, the intersection
+of all tight selections would be nonempty. Slightly decreasing its
+candidate values would increase every tight cost, contradicting
+maximality. There must also be a nonempty tight selection: otherwise
+slightly increasing any candidate would increase the unique minimum,
+the empty-selection cost.
+
+Choose an inclusion-minimal nonempty tight selection. Strict
+submodularity rules out two disjoint nonempty tight selections, so
+intersection closure implies that this selection is contained in every
+nonempty tight selection. It must be a singleton. Otherwise perturb
+two of its candidates to increase their sum and decrease their product.
+If $a<b$, use
+$(a-\epsilon,b+\gamma\epsilon)$ with $1<\gamma<b/a$; if $a=b$,
+use $(a-\epsilon,a+\epsilon+\epsilon^2/(2a))$.
+Every nonempty tight cost increases because both candidates occur in
+its denominator, and the empty cost increases because their sum does.
+All other costs remain above the old minimum under a sufficiently
+small perturbation, again contradicting maximality.
+
+Let $\mu$ be the value of this singleton candidate. The candidates on
+its left and right form two subproblems with terminal parameters
+$2,\lambda$. Let their minimum costs be $x,y$, and their
+empty-selection costs $X,Y$. Thus $X$ is two plus the sum of all
+steps to the left of $\mu$, and $Y$ is $\lambda$ plus the sum to
+its right. If $w$ is the parent minimum, factorization through $\mu$
+gives
+\[
+ w\le\frac{cxy}{\mu}\le\frac{cXY}{\mu}=w.
+\]
+The last equality holds because the singleton is tight. Equality
+forces $x=X$ and $y=Y$, so the empty selection minimizes each
+subproblem. The parent empty and singleton costs give
+\[
+ w=x+y-2+\mu=\frac{cxy}{\mu},\qquad
+ w=Q_c(x,y):=\frac{x+y-2+\sqrt{(x+y-2)^2+4cxy}}2.
+\]
+We may now bound $x,y$ by the suprema for their respective subproblems.
+
+Finally, $c=2^p(2^p-2)$ and
+$Q_c(x,y)\le(x^{1/p}+y^{1/p})^p$. Dropping the term $-2$ in
+the definition of $Q_c$ increases its value and makes the expression
+homogeneous. After division by $(x^{1/p}+y^{1/p})^p$, it suffices
+to put $x=u^p,y=(1-u)^p$ and verify
+$u^p+(1-u)^p+c[u(1-u)]^p\le1$.
+The function
+$[1-u^p-(1-u)^p]/[u(1-u)]^p$
+decreases to its minimum $c$ at $u=1/2$ and is symmetric.
+Its derivative on $(0,1/2)$ has the sign of
+$(1-u)^{p+1}-u^{p+1}-1+2u$, a convex function vanishing at
+both endpoints; it is therefore nonpositive between them. This proves
+the required inequality. The base case is the single gap
+$\lambda+g_0$. Splitting at the singleton and applying the bound to
+the two subproblems proves \eqref{eq:weighted} by induction.
+\end{proof}
+
+Set $G=\sum_{i=0}^m(2+g_i)^{1/p}$, $\lambda=G^p\ge2$, and $\rho=2^p$.
+Since $(\lambda+g_m)^{1/p}\le\lambda^{1/p}+(2+g_m)^{1/p}$,
+Lemma~\ref{lem:weighted} gives $C^\theta_\lambda\le\rho\lambda$.
+For a minimizing selection of size $q$, the definition of the cost gives
+$A(T)=(\lambda+s_{q+1})e^{\theta q}/C^\theta_\lambda$. Hence
+\begin{equation}
+ A(T)^2\ge e^{2\theta q}/\rho^2,\qquad
+ R(T)\ge\frac{e^{2\theta q}(\lambda-1)}{\rho^2\lambda^2}.
+ \label{eq:amplification}
+\end{equation}
+The second inequality minimizes
+$(\lambda+s)^2/(1+s)$ over $s\ge0$, obtaining $4(\lambda-1)$.
+We use the second bound when the number of selected checkpoints is
+small. For a longer selection, the first bound will provide a shorter
+consecutive selection with a sufficiently large product.
+
+\subsection{Restricting to consecutive checkpoints}
+Let $S$ be the sum of all steps in the schedule. Retain a consecutive
+group $t_i,\ldots,t_j$ from the ordered selection. The first gap now
+includes every step before $t_i$, so its factor in $A(T)$ decreases
+by at most a factor $S+1$. All other retained factors are unchanged,
+and the sum after $t_j$ is at most $S$. If $P$ is the product of the
+retained factors squared, using their original gaps, then
+\begin{equation}
+ R_{\mathrm{window}}\ge\frac{P}{4(S+1)^3}.
+ \label{eq:positive-window}
+\end{equation}
+Here \eqref{eq:checkpoint} is applied to the full $N$-step
+schedule with only $t_i,\ldots,t_j$ selected. The
+resulting instance has one more dimension than the number of
+retained checkpoints.
+
+\begin{proposition}[A finite bound for nonnegative schedules]
+For $0<\theta<\log4$, $p=\log_2(1+\sqrt{1+2e^\theta})$, and
+$1\le k\le N$,
+\begin{equation}
+ d\ge(6+25/\theta)\log(k+1)
+ \quad\Longrightarrow\quad
+ V^+_{N,d}\ge\frac{k^{2-p}}{640K^2}.
+ \label{eq:positive-cutoff}
+\end{equation}
+\label{prop:positive-cutoff}
+\end{proposition}
+\begin{proof}
+Fix $h\ge0$ and write $w=W_{N,d}(h)$.
+Suppose $w<k^{2-p}/(640K^2)$ and scale the schedule by
+$\eta=k^2/K^2$. Take its largest $k$ positive steps as candidates,
+or all positives if fewer exist. Lemma~\ref{lem:spectral} gives
+$\sum_i g_i\le27k/64$. There are at most $k+1$ fixed
+gaps. Applying concavity to the sum defining $G$ gives
+\[
+ \lambda\le\frac{155}{64}(k+1)^p.
+\]
+Since $\rho<4$, \eqref{eq:amplification} supplies a selection with
+$R(T)>e^{2\theta q}/(320k^p)$ and
+$A(T)^2\ge e^{2\theta q}/\rho^2$.
+The cubic coefficient bound gives the sum $S$ of the scaled steps:
+\[
+ S<\frac{\sqrt{2/640}}6(1-K^{-2})k^{3-p/2}\le k^{5/2}.
+\]
+Set $B(k)=\log32+(15/2)\log k$ and
+$\ell=1+\lceil B(k)/\theta\rceil$.
+If $q<\ell$, the original construction uses at most $\ell$ dimensions.
+If $q\ge\ell$, then
+$\log A(T)^2\ge2\theta q-2\log\rho>\theta q$.
+Partition the selected checkpoints into consecutive groups of $\ell$,
+merging any final shorter group with its predecessor. Every group then
+has between $\ell$ and $2\ell-1$ checkpoints. Since the sum of all
+logarithmic squared factors exceeds $\theta q$, at least one group
+has mean greater than $\theta$. Its product satisfies
+$P>e^{\theta\ell}>32k^{15/2}\ge4(S+1)^3$.
+Equation~\eqref{eq:positive-window} gives gap greater than one
+in at most $2\ell$ dimensions.
+
+In both cases the gap is at least $1/(320k^p)$ in at most $2\ell$
+dimensions. Moreover
+$2\ell\le4+2B(k)/\theta\le(6+25/\theta)\log(k+1)$.
+Scaling by \eqref{eq:scale} contradicts the assumed $w$.
+\end{proof}
+
+\subsection{Optimizing the penalty}
+Differentiation gives
+$dp/d\theta=(\rho-2)/[2(\rho-1)\log2]\le1/(3\log2)$ for $p\le2$.
+If $d\ge32\log(k+1)$, choose
+$\theta=25\log(k+1)/(d-6\log(k+1))\le25/26<\log4$.
+Then
+\begin{equation}
+ V^+_{N,d}\ge
+ \frac{k^{\beta_0}}{640K^2}
+ \exp\left(-\frac{15\log^2(k+1)}d\right).
+ \label{eq:positive-effective}
+\end{equation}
+Indeed $(p-p_0)\log k\le25\log^2(k+1)/
+[3\log2(d-6\log(k+1))]<15\log^2(k+1)/d$.
+Taking $k=N$ proves \eqref{eq:positive-full}.
+For the bound in \eqref{eq:positive-profile},
+take $k=\lfloor e^t\rfloor-1$ if $t\ge\log4$.
+Then $k\ge e^t/2$, $\log(k+1)\le t$, and $32t\le d$ because
+$32\beta_0<30$. Equation~\eqref{eq:positive-effective}, $K\le3N$,
+and $2^{-\beta_0}/5760>1/10000$ prove the claim.
+For $t<\log4$, the quadratic bound $V^+_{N,d}\ge1/(2K^2)\ge1/(18N^2)$
+is larger than the claimed bound.
+
+If $d/\log(N+1)\to a\in(0,\infty)$, this bound
+implies $V^+_{N,d}\ge N^{-q(a)-o(1)}$ with
+\[
+ q(a)=
+ \begin{cases}
+ 2-\beta_0^2a/60,&a\le30/\beta_0,\\
+ p_0+15/a,&a\ge30/\beta_0.
+ \end{cases}
+\]
+
+To obtain the other bound in \eqref{eq:positive-profile}, fix $h\ge0$
+and write $w=W_{N,d}(h)$. Use $k=D-1$ and $\theta=0$ without scaling. If
+$w\le k^2/(2K^2)$, the weighted lemma and
+\eqref{eq:spectral-tail} give
+\[
+ w\ge\frac{1-1/(2D^{p_0})}
+ {(1+\sqrt3)^2D^{p_0-1}[\,2D+27K^2/(64k)\,]}.
+\]
+For $N\ge3$, the function
+$2D^2/N^2+27K^2D/[64N^2(D-1)]$ is convex in $D>1$.
+Its endpoint values on $[2,N+1]$ are at most $1579/288$ and
+$953/144$, respectively. Since
+$1-1/(2D^{p_0})>4/5$ and $(1+\sqrt3)^2<15/2$,
+the ratio of this lower bound to $D^{\beta_0}/N^2$ exceeds
+$1152/71475>1/64$. If the small-$w$ premise fails, use
+$D^{\beta_0}\le D\le2k^2$ and $K\le3N$.
+The quadratic bound covers $d=1$ and $N=1,2$.
+This completes Theorem~\ref{thm:positive}.
+
+\section{Lower bounds for real schedules}
+\subsection{The Ma--Chen construction}
+For a nonnegative schedule $a$, select steps
+$a_{t_1},\ldots,a_{t_q}>1$ with $t_1<\cdots<t_q$.
+Let $S_i$ be the sum of the steps strictly between the previous selected step
+and $t_i$, using the prefix when $i=1$. In chronological order set
+\[
+ U_i=1+S_i,\qquad
+ H_i=U_i+a_{t_i}-1\quad(1\le i\le q).
+\]
+Let $S_{q+1}$ be the sum after the last selected step, and put
+$H_{q+1}=1+2S_{q+1}$. Define
+\begin{equation}
+ \gamma_i^2=\frac{(a_{t_i}-1)H_{i+1}}{U_i(H_i+H_{i+1})},
+ \qquad Q=\frac{\prod_{i=1}^q\gamma_i^2}{H_{q+1}}.
+ \label{eq:mc-chain}
+\end{equation}
+The function constructed by Ma--Chen~\cite[Theorem 4.1]{mc} has terminal
+gap $Q/2$ from unit distance in $q+1$ dimensions. The empty selection
+gives $1/[2(1+2\sum a_i)]$.
+
+For an arbitrary real $h$, set $P_0=M_0=0$ and put
+$P_t=\sum_{i\le t}h_i$, $M_t=\max(0,P_1,\ldots,P_t)$,
+and $a_t=M_t-M_{t-1}$. Then $0\le a_t\le(h_t)_+$.
+The running-maximum lemma of Ye--Liu~\cite[Lemma D.1]{yl}
+applies to this Ma--Chen function in the same dimension, with the
+same initial point at unit distance from a minimizer. On each block
+preceding a selected step, the two trajectories differ by a nonnegative
+multiple of its constant gradient and meet at the selected step. Write
+$g_{\rm terminal}=\nabla f(x_N(a))$ for the constant gradient on the
+terminal block; it is also the gradient at $x_N(h)$. The terminal
+values satisfy
+\begin{equation}
+ f(x_N(h))=f(x_N(a))+(M_N-P_N)\norm{g_{\rm terminal}}^2
+ \ge f(x_N(a)).
+ \label{eq:signed-lift}
+\end{equation}
+Thus every lower bound obtained from this family for $a$ also holds
+for $h$ in the same dimension.
+
+\subsection{The normalized sequence estimate}
+For positive $w,z,x,y$ and $\alpha,\lambda>0$, define
+\[
+ K_{w,z}(x,y)=\frac{\sqrt{xy}(w+z+x+y)}
+                   {\sqrt{wz(w+x)(z+y)}},\qquad
+ \Gamma_\lambda(w,z)=\sup_{x,y>0}
+              \{\log K_{w,z}(x,y)-\lambda(x+y)\},
+\]
+\begin{equation}
+ W_\alpha(t)=\alpha t^{-1-\alpha},\qquad
+ J(\alpha,\lambda)=2\lambda+
+ 2\int_0^{1/2}\Gamma_\lambda(W_\alpha(t),W_\alpha(1-t))\,dt.
+ \label{eq:J}
+\end{equation}
+Let $(x_i)_{i=1}^q$ and $(\omega_i)_{i=1}^q$ be positive sequences
+with $q\ge2$. Write $\omega^\downarrow$ for the decreasing
+rearrangement of $\omega$, and suppose $\sum_{i=1}^qx_i<q$ and
+\begin{equation}
+ \sum_{i=r+1}^q\omega_i^\downarrow
+ \ge q[(q/r)^\alpha-1]\quad(1\le r<q).
+ \label{eq:sequence-premises}
+\end{equation}
+With $\Delta=q-\sum x_i$, let
+\[
+ E=\sqrt{x_1x_q}
+ \sqrt{\frac{1+x_1/\omega_1}{1+x_q/\omega_q}}
+ \left(1+\frac{x_q+2\Delta}{\omega_q}\right).
+\]
+The sequence estimates of Ye--Liu~\cite[Lemmas 2.3 and 2.5,
+proved in Sections 3.2 and 3.4]{yl} imply
+\begin{equation}
+ E\prod_{i=1}^{q-1}K_{\omega_i,\omega_{i+1}}(x_i,x_{i+1})
+ \le C_{\rm src}\exp(qJ(\alpha,\lambda)).
+ \label{eq:sequence-product}
+\end{equation}
+Their analytic argument gives a finite constant for every fixed
+positive $\alpha,\lambda$. Appendix~\ref{app:source-constant}
+makes $C_{\rm src}=e^{48}$ valid uniformly on
+$\alpha\in[3/5,4/5]$, $\lambda\in[9/20,1/2]$.
+We treat $q=1$ separately below.
+
+Fix an integer $1\le k\le N$. We restrict the selection rule of
+Ye--Liu~\cite[Section 3.1]{yl} to at most $k$ steps. Sort the positive
+excesses $(a_i-1)_+$ as $b_1\ge\cdots\ge b_r>0$ and put
+\[
+ B=1+\sum_i\min(a_i,1),\qquad D_j=B+\sum_{\ell>j}b_\ell.
+\]
+Here $j\ge0$, and the sum is empty when $j\ge r$, so $D_j=B$
+in that case. If $r=0$, the empty selection gives
+$1/[2(1+2\sum a_i)]\ge1/(4D_k)$.
+For $r>0$, choose $q$ minimizing $j^\alpha D_j$ for
+$1\le j\le\min(k,r)$. Select the $q$ largest excesses in chronological
+order, and let $S_1,\ldots,S_{q+1}$ be the sums before, between,
+and after the selected steps.
+For the selected set $T$,
+\[
+ D_q=1+\sum_i a_i-\sum_{t\in T}(a_t-1)
+     =q+1+\sum_{i=1}^{q+1}S_i.
+\]
+Put $\tau=D_q/q$ and set
+$x_i=(1+S_i)/\tau$, $\omega_i=(a_{t_i}-1)/\tau$. Then
+\[
+ \Delta=q-\sum_{i=1}^qx_i=\frac{1+S_{q+1}}{\tau}>0.
+\]
+The normalized variables satisfy \eqref{eq:sequence-premises}, because
+for $j<q$
+\[
+ 1+\frac1q\sum_{\ell=j+1}^q\omega_\ell^\downarrow
+ =D_j/D_q\ge(q/j)^\alpha.
+\]
+The parameters in \eqref{eq:mc-chain} become
+\[
+ U_i=\tau x_i,\qquad H_i=\tau(x_i+\omega_i),\qquad
+ H_{q+1}=2\tau\Delta-1.
+\]
+Substitution into \eqref{eq:mc-chain} and cancellation of consecutive
+factors, as in~\cite[Section 3.1]{yl}, give
+\[
+ Q^{-1}=\tau E
+ \prod_{i=1}^{q-1}K_{\omega_i,\omega_{i+1}}(x_i,x_{i+1})
+ \left(1-\frac{1}{\tau(x_q+\omega_q+2\Delta)}\right).
+\]
+The last factor is at most one. For $q\ge2$, applying
+\eqref{eq:sequence-product} with $J\le-b<0$ gives
+\begin{equation}
+ Q\ge\frac{q e^{bq}}{C_{\rm src}D_q}.
+ \label{eq:signed-amplification}
+\end{equation}
+If $q=1$ and $b_1\le D_1$, the empty selection gives gap
+$1/[2(2D_1+2b_1-1)]\ge1/(8D_1)$.
+If $b_1>D_1$, formula~\eqref{eq:mc-chain} with one selected step gives
+$Q/2=b_1/[2U_1(U_1+b_1+H_2)]\ge1/(8D_1)$, since
+$U_1\le D_1$ and $U_1+H_2\le2D_1$.
+When $r>0$, the minimizing choice of $q$ gives $q^\alpha D_q\le k^\alpha D_k$
+(with an empty tail if $k>r$). In all cases the construction
+therefore has gap at least
+$c_\alpha/(k^\alpha D_k)$, where
+$c_\alpha=\min\{1/8,1/(2C_{\rm src})\}$.
+
+\subsection{Restricting to consecutive selected steps}
+Let $S=\sum a_i$ and $F=(S+1)^2(1+2S)$. Retain any consecutive
+group of selected steps, and let $P$ be the product of their original
+factors $\gamma_i^2$. Recomputing \eqref{eq:mc-chain} with only this
+group selected gives
+\begin{equation}
+ Q_{\rm window}\ge P/F.
+ \label{eq:signed-window}
+\end{equation}
+Including the omitted prefix, whose step sum is $A\le S$, increases
+both first-block parameters
+$U,H$ by $A$ and preserves $H-U$. Its squared factor loses at most
+$[(U+A)/U][(H+A+H_{\rm next})/(H+H_{\rm next})]\le(S+1)^2$.
+If the last retained transition is $j<q$, the suffix includes the
+steps whose sum is $S_{j+1}+a_{t_{j+1}}=H_{j+1}$; if $j=q$, the
+terminal parameter is unchanged. Thus the new terminal parameter
+is at least the old next-block parameter. Since
+$v/(H+v)$ increases with $v>0$, this change increases the last squared
+factor. The new terminal parameter is at most $1+2S$.
+The same comparisons apply to a single selected step and prove
+\eqref{eq:signed-window}.
+
+For a selection satisfying \eqref{eq:signed-amplification}, set
+\begin{equation}
+ \ell=1+\left\lceil\frac2b
+ \max\{\log(C_{\rm src}(S+1)),\log F\}\right\rceil.
+ \label{eq:signed-window-length}
+\end{equation}
+If $q<\ell$, use the original selection. If $q\ge\ell$, the logarithm
+of $\prod_i\gamma_i^2$ is at least
+$bq-\log(C_{\rm src}(S+1))\ge bq/2$.
+Partition into consecutive groups of lengths $\ell$ through
+$2\ell-1$, as in the nonnegative case. Averaging their logarithmic
+squared factors gives a group with mean at least $b/2$.
+Its product is at least $e^{b\ell/2}>F$ and hence
+$Q_{\rm window}\ge1$ in at most $2\ell$ dimensions.
+
+\begin{proposition}[A finite bound for real schedules]
+Fix $0<\alpha<1$, $b>0$, and $C_{\rm src}\ge1$ for which
+\eqref{eq:sequence-product} holds with $J\le-b$. Set
+\[
+ \beta=1-\alpha,\quad r=2+\beta/2,\quad
+ c_0=\min\{4/155,16/(155C_{\rm src})\},
+\]
+\[
+ C_2=\frac4{\log2}+\frac4b
+       \max\left\{r+\frac{\log C_{\rm src}}{\log2},\,3r+1\right\}.
+\]
+Then
+\begin{equation}
+ d\ge C_2\log(k+1)\quad\Longrightarrow\quad
+ V^\R_{N,d}\ge c_0 k^\beta/K^2,\qquad1\le k\le N.
+ \label{eq:signed-cutoff}
+\end{equation}
+For all dimensions this implies
+\begin{equation}
+ V^\R_{N,d}\ge
+ \frac{c_0}{9\,2^\beta N^2}
+ \min\{N^\beta,\exp(\beta d/C_2)\}.
+ \label{eq:signed-rounding}
+\end{equation}
+\label{prop:signed-cutoff}
+\end{proposition}
+\begin{proof}
+Fix $h\in\R^N$ and write $w=W_{N,d}(h)$.
+Suppose $w<c_0 k^\beta/K^2$ and scale by $\eta=k^2/K^2$.
+Running-maximum increments commute with positive scaling.
+Using $a_i\le(h_i)_+$, Lemma~\ref{lem:spectral}, and the definition
+of $D_k$ gives
+\[
+ D_k(\eta a)\le1+k+\eta\sum_{j>k}(h_+)^\downarrow_j
+ \le(155/64)k.
+\]
+The sum of the scaled increments is at most
+$\eta K(K^2-1)\sqrt{2w}/6\le k^r$.
+Thus $S+1\le(k+1)^r$ and $F\le2(k+1)^{3r}$.
+Equation~\eqref{eq:signed-window-length} gives
+$2\ell\le C_2\log(k+1)$.
+When the original selection has fewer than $\ell$ steps, its gap is at least
+$(64/155)c_\alpha k^{-1-\alpha}=2c_0 k^{-1-\alpha}$;
+the consecutive group obtained from a longer selection has gap at
+least $1/2$, hence at least this quantity. The cases of zero or one
+selected step satisfy the same bound and use at most two dimensions.
+Transfer by \eqref{eq:signed-lift}, then scale by \eqref{eq:scale}.
+This contradicts the assumed $w$ and proves \eqref{eq:signed-cutoff}.
+
+If $e^{d/C_2}\ge4$, choose
+$k=\min\{N,\lfloor e^{d/C_2}\rfloor-1\}$, which is at least half
+the smaller of $N$ and $e^{d/C_2}$. Use $K\le3N$.
+For $e^{d/C_2}<4$, the quadratic bound covers the right side of
+\eqref{eq:signed-rounding}, since $c_0\le4/155$ and $0<\beta<1$.
+\end{proof}
+
+\section{Parameters for the sequence estimate}
+\label{sec:slack}
+\subsection{An analytic choice}
+At the maximizer of $\log K_{w,z}(x,y)-\lambda(x+y)$,
+the first-order conditions imply
+$x(w+x)/w=y(z+y)/z$. If $w\ge z$, then
+$x\ge y$ and $1\le(w+x)/(z+y)=(w/z)(y/x)\le w/z$.
+Consequently, at this maximizer,
+$K_{w,z}(x,y)\le\sqrt{xy}(1/w+1/z)$.
+Optimizing $\sqrt{xy}e^{-\lambda(x+y)}$ gives
+\begin{equation}
+ \Gamma_\lambda(w,z)\le
+ \log\frac{1/w+1/z}{2e\lambda}.
+ \label{eq:analytic-gamma}
+\end{equation}
+At $\lambda=1/2$, symmetry and Jensen's inequality yield
+\[
+ J(\alpha,1/2)\le
+ \int_0^1\log\frac{t^{1+\alpha}+(1-t)^{1+\alpha}}{\alpha}\,dt
+ \le\log\frac2{\alpha(\alpha+2)}.
+\]
+For $\alpha=4/5$, this gives $J< -3/28$, using
+$\log(28/25)>3/28$.
+
+An analytic estimate at $\alpha=\sqrt3-1$ gives
+$J<-8/15625$. Indeed $g(t)=t^{\sqrt3}+(1-t)^{\sqrt3}$ has
+mean $\mu=\sqrt3-1$ and satisfies $0<g\le1$.
+The second derivative of $\log$ is at most $-1$ on this range, so
+$\int\log g\le\log\mu-\operatorname{Var}(g)/2$.
+On $[0,1/10]\cup[9/10,1]$, the larger of $t,1-t$ is at least
+$9/10$. Since $\sqrt3<2$, we have $g\ge81/100$ there.
+On $[2/5,3/5]$, of measure $1/5$, convexity bounds $g$ by its
+endpoint values. Since $\sqrt3>5/3$, these satisfy
+$g<(2/5)(543/1000)+(3/5)(712/1000)=1611/2500<13/20$.
+Here $(2/5)^{2/3}<543/1000$ and $(3/5)^{2/3}<712/1000$,
+as follows by cubing both sides.
+The double-integral expression for variance gives
+$\operatorname{Var}(g)>(1/25)(4/25)^2=16/15625$.
+Proposition~\ref{prop:signed-cutoff} therefore also proves an entirely
+analytic lower bound $cN^{-2}\min\{N^{2-\sqrt3},e^{d/C}\}$.
+
+\subsection{The two interval certificates}
+Ye--Liu~\cite[Appendix B]{yl} give the numerical threshold
+$\alpha_*\approx0.63416058454$, with
+$\lambda_*\approx0.45060731$, and certify
+$J(0.6342,0.4506)<-0.0000512188$ using Arb.
+The first row below recomputes their certificate; the second certifies
+a parameter closer to that threshold. The displayed decimal parameters
+are exact rational numbers. The calculations are implemented in
+\path{supplement/joint-horizon-dimension/arithmetic/certify_signed_sequence_slack.py}.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\alpha$ & $\lambda$ & Equal panels on $[0,1/2]$ & Certified conclusion\\
+\midrule
+0.6342 & 0.4506 & 512 & $J<-1/20000$\\
+0.634161 & 0.4506 & 2048 & $J<-1/2500000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both computations use Arb interval arithmetic at 128-bit precision
+to bound $J$ from above.
+The first upper estimate is approximately $-6.96584\cdot10^{-5}$.
+
+We use the concavity and weight monotonicity and convexity established
+in~\cite[Lemma 2.4 and Section 3.3]{yl}. To state the bounds used by
+the verifier, let
+$F(x,y)=\log K_{w,z}(x,y)-\lambda(x+y)$,
+write $A=w+x$, $B=z+y$, $\sigma=A+B$. Its Hessian in $x,y$ is
+\[
+ -\tfrac12\operatorname{diag}(x^{-2}-A^{-2},y^{-2}-B^{-2})
+ -\sigma^{-2}\begin{pmatrix}1&1\\1&1\end{pmatrix},
+\]
+which is negative definite. The maximum is interior and its
+coordinates are below $2/\lambda$, by the first-order equations.
+The tangent plane to a concave function bounds it from above.
+Maximizing that plane over $[0,2/\lambda]^2$ gives, at any positive
+point $(x,y)$,
+\[
+ \Gamma_\lambda(w,z)\le
+ F(x,y)-\nabla F(x,y)\cdot(x,y)+(2/\lambda)\norm{\nabla F(x,y)}_1.
+\]
+The numerical search supplies $(x,y)$. The verifier encloses its
+decimal coordinates in intervals and rounds every subsequent
+calculation outward. The tangent bound is valid for every positive
+$(x,y)$, regardless of the accuracy of the numerical search.
+
+For fixed $x,y$, $F$ decreases in each of $w,z$ and is jointly convex
+there: its Hessian is
+$\tfrac12\operatorname{diag}(w^{-2}+A^{-2},z^{-2}+B^{-2})
+-\sigma^{-2}{\bf1}{\bf1}^\top\succeq0$, by Cauchy--Schwarz.
+The supremum $\Gamma$ inherits these properties.
+On each panel away from zero, midpoint tangents to the two convex
+weights $W_\alpha(t),W_\alpha(1-t)$ are positive affine minorants.
+Since $\Gamma$ decreases in each argument, replacing the weights by
+these minorants increases the integrand. The resulting function of
+$t$ is convex, so its integral is at most the panel length times the
+average of its endpoint values. The first panel $[0,\Delta]$ uses the rectangle
+bound with weights $W_\alpha(\Delta),\alpha$.
+The endpoint bounds above, summed in Arb, certify the two margins.
+The verifier checks each displayed rational margin.
+
+\subsection{Constants in Theorem~\ref{thm:signed}}
+Using $C_{\rm src}=e^{48}$ in
+Proposition~\ref{prop:signed-cutoff} gives $c_0=16e^{-48}/155$.
+For $(\alpha,b)=(4/5,3/28)$, $C_2<2800$.
+For $(0.6342,1/20000)$, $C_2<6000000$.
+For $(0.634161,1/2500000)$, $C_2<750000000$.
+These follow directly from $\log2>2/3$ and $r<11/5$.
+Also $c_0/(9\,2^\beta)\ge e^{-48}/200$ for these choices, while
+$\beta/C_2$ is at least the corresponding $1/C$ in
+\eqref{eq:signed-profile}. This proves Theorem~\ref{thm:signed}.
+
+\section{Deleting negative steps in one dimension}
+\begin{lemma}[A terminal-point inclusion]
+Let $f:\R\to\R$ have continuous derivative, a minimizer $x_*$, and
+$(x-x_*)f'(x)\ge0$ for all $x$. Replace one negative step of any finite
+schedule by zero. Every terminal point attainable by the modified
+schedule from $[x_*-R,x_*+R]$ is attainable by the original schedule
+from the same interval, using the same function.
+\label{sc-lem:delete}
+\end{lemma}
+\begin{proof}
+Write $T_b(x)=x-bf'(x)$. If the negative step is $-a$, $a>0$, write
+the original terminal map as $S\circ T_{-a}\circ P$, where $P$ and $S$
+are the compositions of the steps before and after $-a$.
+Fix an initial point $x_0$, and set $z=P(x_0)$
+and $Q=T_{-a}\circ P$. The map $Q$ is continuous and fixes $x_*$.
+Moreover, $Q(x_0)=z+af'(z)$ lies at or beyond $z$ on the ray from
+$x_*$ through $z$. Hence $z$ lies between $Q(x_*)$ and $Q(x_0)$.
+The intermediate value theorem gives a point $u$ on the segment
+from $x_*$ to $x_0$ with $Q(u)=z$. This point satisfies
+$|u-x_*|\le|x_0-x_*|$, and the original schedule ends at
+$S(Q(u))=S(P(x_0))$.
+\end{proof}
+\begin{theorem}[Scalar sign equivalence]
+For every real schedule $h$, $W_{N,1}(h)\ge W_{N,1}(h_+)$.
+Consequently $V^\R_{N,1}=V^+_{N,1}$ at every horizon.
+\label{sc-thm:scalar-sign}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{sc-lem:delete} successively to the negative entries and
+take the supremum over objectives and initial points. Then
+$W_{N,1}(h)\ge W_{N,1}(h_+)\ge V^+_{N,1}$. Taking infima gives one
+inequality between the minimax values. The inclusion
+$[0,\infty)^N\subset\R^N$ gives the reverse inequality.
+\end{proof}
+The proof also applies coordinatewise to objectives separable in an
+orthonormal coordinate system. The replacement initial point lies no
+farther from the chosen minimizer in each coordinate, and hence in
+Euclidean distance. This includes all convex quadratics.
+
+For a nonseparable objective, let $P$ again denote the composition of
+the steps before a negative step $-a$. The construction would work if
+$P(B_R(x_*))$ were invariant under the proximal map
+$\operatorname{prox}_{af}(z)=\argmin_y\{f(y)+\|y-z\|^2/(2a)\}$.
+Writing $T_{-a}(x)=x+a\nabla f(x)$, we have
+$T_{-a}(\operatorname{prox}_{af}(z))=z$; invariance would
+therefore provide an admissible initial point whose image under $P$
+is $\operatorname{prox}_{af}(z)$. In one dimension, continuity ensures
+that the prefix image contains the interval from $x_*$ to $P(x_0)$.
+In higher dimensions, connectedness alone does not give the required
+invariance.
+
+\section{Sign equivalence through five steps}
+\label{sec:short-sign}
+We combine scalar sign deletion with lower bounds for nonnegative
+schedules of at most four steps and positive upper bounds at the
+next horizon.
+
+\subsection{Three elementary lower bounds}
+For a nonnegative schedule with step sum $S$, take the Huber function
+\[
+ f_\delta(x)=
+ \begin{cases}
+ x^2/2,& |x|\le\delta,\\
+ \delta|x|-\delta^2/2,& |x|\ge\delta,
+ \end{cases}
+ \qquad \delta=1/(1+2S).
+\]
+Starting at $1$, every iterate lies on the positive affine branch:
+$x_i=1-\delta\sum_{j=1}^i h_j\ge\delta$. Hence
+\begin{equation}
+ W_{N,1}(h)\ge\frac1{2(1+2S)}.
+ \label{sc-eq:huber}
+\end{equation}
+The quadratic of curvature $\lambda\in[0,1]$ gives
+\begin{equation}
+ W_{N,1}(h)\ge\frac{\lambda}{2}\prod_i(1-\lambda h_i)^2.
+ \label{sc-eq:quadratic}
+\end{equation}
+The following bound, which depends on the order of the steps, is due to
+Tsai--Fatkhullin--Zhang--He~\cite[Lemma 3.1]{tfzh}; their construction
+is one dimensional.
+If $b$ is one selected step, $P$ is the sum of the steps preceding it,
+and $T$ is the sum of the steps following it, then
+\begin{equation}
+ W_{N,1}(h)\ge
+ \frac{(b-1)_+^2}{2(1+P)^2(1+2T)}.
+ \label{sc-eq:leap}
+\end{equation}
+For $b>1$, take $f'(x)=\min\{\delta,\max\{-\epsilon,x\}\}$,
+the asymmetric Huber derivative with constant values
+$-\epsilon$ and $\delta$, where
+$\delta=(1+P)^{-1}$ and $\epsilon=\delta(b-1)/(1+2T)$.
+From $1$, the prefix reaches $\delta$ in the positive affine region.
+The selected step reaches $-\delta(b-1)$; all subsequent queries stay
+in the negative affine region. The endpoint is
+$-\delta(b-1)+\epsilon T\le-\epsilon$, giving \eqref{sc-eq:leap}.
+
+\begin{proposition}[Lower bounds for short nonnegative schedules]
+Every nonnegative scalar schedule of two, three, or four steps has
+worst case strictly greater than, respectively,
+\[
+ \frac9{200},\qquad \frac1{28},\qquad \frac1{41}.
+ \label{sc-eq:short-lowers}
+\]
+Zero steps are allowed.
+\label{sc-prop:short}
+\end{proposition}
+\begin{proof}[Proof for two steps]
+Suppose $w=W_{2,1}(a,b)\le9/200$ for $a,b\ge0$, and put
+$S=a+b$ and $T=ab$.
+Equation~\eqref{sc-eq:huber} gives $S\ge91/18$, and
+\eqref{sc-eq:quadratic} at $\lambda=1$ gives $T\le S-7/10$.
+At $\lambda=1/2$, therefore,
+$1-S/2+T/4\le33/40-S/4\le-79/180$.
+This forces $w\ge6241/129600>9/200$, a contradiction.
+The three- and four-step proofs are in
+Appendices~\ref{sc-app:three} and \ref{sc-app:four}.
+\end{proof}
+
+The scalar lower bounds and the positive upper bounds of
+Grimmer--Shu--Wang~\cite[Section 3.3]{gsw} give the following comparisons
+in every dimension.
+Appendix~\ref{app:upper} specifies the schedules and derives the upper bounds.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$N$ & Lower bound with a negative step & Positive upper bound\\
+\midrule
+3 & $>9/200$ & $(3-2\sqrt2)/4<9/200$\\
+4 & $>1/28$ & $<1/32$\\
+5 & $>1/41$ & $<5/206<1/41$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Short-horizon sign equivalence]
+\label{sc-thm:short-sign}
+For $d\ge1$ and $N\le5$, $V^\R_{N,d}=V^+_{N,d}$.
+For $N=3,4,5$, schedules containing a negative step are separated
+strictly from a feasible positive upper bound.
+\end{theorem}
+\begin{proof}
+A schedule of length $N$ containing a negative entry has at most $N-1$
+positive entries. Scalar embedding and Theorem~\ref{sc-thm:scalar-sign}
+bound its worst case below by that of the scalar schedule $h_+$.
+Delete zeros and pad to $N-1$ entries with zeros. For $N=3,4,5$,
+Proposition~\ref{sc-prop:short} and the positive comparisons prove the claim.
+For $N\le2$, every negative entry is at a boundary. A final negative
+step cannot lower the objective, by convexity. For a leading negative
+step $-a$, initialize instead at $\operatorname{prox}_{af}(x_0)$;
+its distance to a minimizer is no greater and the negative step then
+lands exactly at $x_0$. This reproduces the zero-step trajectory.
+Successive deletion proves equality for these horizons too.
+\end{proof}
+A strict advantage from negative steps would require $d\ge2$ and
+$N\ge6$. It would also require at least five strictly positive entries:
+with at most four, retaining the positive entries and padding with zeros gives a
+four-step scalar schedule with worst case greater than $1/41$, whereas
+the five-step schedule in Appendix~\ref{app:upper}, padded with zeros,
+has worst case less than $1/41$.
+
+\section{Exact computation of the scalar worst case}
+\subsection{Orders and interpolation polytopes}
+Translate a minimizer to zero and reflect the line if necessary.
+It suffices to start at $1$. Indeed, an instance starting at
+$a\in(0,1]$ rescales to $F(u)=f(au)/a^2$ starting at $1$;
+the same schedule applies and its gap is divided by $a^2$.
+The zero starting point has zero gap.
+
+Fix $h\in\R^N$ and write $g_i=f'(x_i)$, $0\le i\le N$. Set
+$x_*=g_*=0$ and
+\[
+ x_i=1-\sum_{j=0}^{i-1}h_{j+1}g_j.
+\]
+Consider each ordering $\pi$ of $*,0,\ldots,N$ in which
+$*$ precedes $0$. Ties may be broken arbitrarily.
+For adjacent labels $i,j$ in this increasing order impose
+\begin{equation}
+ 0\le g_j-g_i\le x_j-x_i.
+ \label{sc-eq:adjacent}
+\end{equation}
+These $2(N+1)$ linear inequalities define a polytope $P_\pi$ in
+$g_0,\ldots,g_N$. They ensure the required spatial order as well as a
+nondecreasing $1$-Lipschitz interpolating derivative. Conversely every
+scalar trajectory satisfies them for a suitable order.
+
+Each nonempty $P_\pi$ is compact. The interpolation inequalities with
+$(x_*,g_*)=(0,0)$ imply $g_i=c_i x_i$ with $0\le c_i\le1$, so
+\[
+ |x_{i+1}|\le\max\{1,|1-h_{i+1}|\}|x_i|,
+ \qquad |g_i|\le|x_i|.
+\]
+Starting at $1$ gives finite bounds on all variables. Closedness follows
+from \eqref{sc-eq:adjacent}.
+
+\subsection{The objective on an order}
+On an interval $[a,b]$ of length $\ell$, prescribe derivative values
+$u\le v$ with $\Delta=v-u\le\ell$. Monotonicity and Lipschitz continuity give
+\begin{equation}
+ u\ell+\frac{\Delta^2}{2}
+ \ \le\ \int_a^b f'(x)\,dx\
+ \le v\ell-\frac{\Delta^2}{2}.
+ \label{sc-eq:integral}
+\end{equation}
+For the upper bound the derivative rises with slope one immediately and
+then stays constant; for the lower bound it stays constant and rises at
+the end. These choices attain the two bounds.
+
+Follow the adjacent intervals from $*$ to the terminal label $N$,
+to the right if $x_N\ge0$ and to the left otherwise. In each pair
+$(i,j)$, $i$ is the starting endpoint and $j$ the ending endpoint
+in this traversal; thus $x_j-x_i\le0$ on a leftward interval. The
+largest possible terminal gap for the prescribed gradient data is
+\begin{equation}
+ Q_\pi(g)=\sum_{(i,j)\text{ on }*\to N}
+ \left[g_j(x_j-x_i)-\frac{(g_j-g_i)^2}{2}\right].
+ \label{sc-eq:order-objective}
+\end{equation}
+For a leftward interval this uses the negative of the lower integral in
+\eqref{sc-eq:integral}. Thus the same expression covers both orientations.
+The derivative values agree at shared endpoints, so these interval
+choices can be combined. Choose the maximizing derivative on the intervals
+between zero and $x_N$, either extremal derivative from
+\eqref{sc-eq:integral} on the other intervals,
+and a constant derivative outside the extreme sample points.
+Integrating with $f(0)=0$
+gives a convex $1$-smooth function minimized at zero. At coincident points,
+\eqref{sc-eq:adjacent} forces the prescribed derivatives to coincide.
+
+\begin{theorem}[Finite order representation]
+For any fixed real schedule,
+\begin{equation}
+ W_{N,1}(h)=\max_\pi\ \max_{g\in P_\pi}Q_\pi(g).
+ \label{sc-eq:finite-oracle}
+\end{equation}
+A maximizing function can be chosen piecewise quadratic, with derivative
+slopes only zero and one and at most $N+1$ intervals of positive slope.
+\label{sc-thm:oracle}
+\end{theorem}
+\begin{proof}
+Every instance is bounded by its order objective through
+\eqref{sc-eq:integral}. Conversely the construction just given realizes
+each feasible order objective, with the prescribed gradient descent trajectory.
+Compactness and the finite number of orders give attainment.
+\end{proof}
+
+\subsection{Enumeration by stationarity equations}
+Write an order objective as $c+b^\top g+\tfrac12g^\top Hg$.
+Among its maximizers choose one in the relative interior of a face of
+smallest dimension. On the tangent space of this face, stationarity
+holds and the Hessian is negative semidefinite. If the restricted Hessian
+has a nonzero null direction, both the linear and quadratic terms in the
+variation along that direction vanish. The objective is therefore
+constant on the corresponding line. Compactness lets us follow this
+line to the boundary of the face and obtain a
+maximizer on a smaller face, a contradiction. Therefore the restricted
+Hessian is negative definite, unless the face is a vertex.
+
+Choose independent active constraint rows $A$ defining that face's
+affine hull, with $Ag=a$. The corresponding system
+\begin{equation}
+ \begin{pmatrix}H&A^\top\\A&0\end{pmatrix}
+ \binom{g}{\mu}=\binom{-b}{a}
+ \label{sc-eq:kkt}
+\end{equation}
+is nonsingular: its homogeneous equations imply $Av=0$ and
+$v^\top Hv=0$, whence $v=0$ and then $\mu=0$.
+Enumerate every subset of at most $N+1$ active constraints, solve
+the nonsingular systems, discard infeasible solutions, and maximize
+their objective values. Multiplier signs need not be tested: every
+retained point is feasible, and at least one global maximizer is retained.
+
+\begin{corollary}[Rational fixed-schedule values]
+If $h$ is rational, $W_{N,1}(h)$ and a maximizing gradient vector are
+rational. A worst-case function has rational breakpoints and coefficients.
+\end{corollary}
+There are $(N+2)!/2$ orders and at most
+\[
+ \frac{(N+2)!}{2}\sum_{j=0}^{N+1}\binom{2(N+1)}j
+\]
+systems in this enumeration. At $N=3$ there are 9,780 systems.
+The rationality statement concerns a prescribed
+schedule; the minimization over schedules remains a separate problem.
+
+\subsection{Two exact three-step evaluations}
+The full enumeration in \path{supplement/scalar-schedules/verify.py}
+evaluates both schedules below and reconstructs maximizing functions.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Schedule & Exact scalar worst case\\
+\midrule
+$(9/5,\ 249/100,\ 123/100)$ & $25/602$\\[2pt]
+$(18353756,\ 25119018,\ 12271572)/10^7$ & $1250000/30372173$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both cases a maximizing derivative is constant at all four iterates.
+Its value is $25/301$ for the first schedule and
+$2500000/30372173$ for the second. Both values are attained by the
+Huber construction in Section~\ref{sec:short-sign}, with
+$\delta=1/(1+2\sum h_i)$.
+The enumeration proves the matching upper bound for each fixed schedule.
+In particular
+\[
+ V^+_{3,1}=V^\R_{3,1}\le\frac{1250000}{30372173}.
+\]
+
+\appendix
+\section{An explicit constant in the sequence estimate}
+\label{app:source-constant}
+We bound the remainder in the matching argument of
+Ye--Liu~\cite[Section 3.4]{yl} uniformly over the parameters used here.
+Assume $3/5\le\alpha\le4/5$, $9/20\le\lambda\le1/2$.
+The tail premise with $r=q-1$ gives
+$\min_i\omega_i\ge q[(1-1/q)^{-\alpha}-1]\ge\alpha$,
+where the last inequality follows from convexity of
+$u\mapsto(1-u)^{-\alpha}$.
+For $G(t,v)=\Gamma_\lambda(W_\alpha(t),W_\alpha(v))$ with
+$0<t\le1$, $1/2\le v\le1$, put $Z=\alpha2^{1+\alpha}<16/5$.
+The first-order equation gives
+$\lambda=1/(2x)+1/(w+z+x+y)-1/(2(w+x))<3/(2x)$,
+and likewise for $y$. Both optimizer coordinates are therefore below
+$3/(2\lambda)\le10/3$.
+Differentiating at the optimizer gives
+\[
+ -\Gamma_w=\frac{x}{2w(w+x)}
+       +\frac{z+y}{(w+x)(w+z+x+y)}
+ \le\frac{Z+5}{w^2},\qquad -\Gamma_w<1/w.
+\]
+It follows that
+\[
+ |G_t|\le\min\{(123/5)t^{3/5},\,9/(5t)\}<10,\qquad |G_v|<4.
+\]
+Split at $t=1/5$ and use $(123/50)^5<125$ for the first strict
+bound. Thus $G$ has a Lipschitz extension to $t=0$, with constant
+$L_G=10$ for the distance $|t-t'|+|v-v'|$.
+The function $I(t)=G(t,1-t)$ has Lipschitz constant $L_I=14$.
+Evaluation at $x=y=1$ and \eqref{eq:analytic-gamma} give
+$-3<G<1$, so $|I|\le M=3$.
+Equation~\eqref{eq:analytic-gamma} also gives
+$\Gamma_\lambda(\omega_i,\omega_j)<1$ for every pair, since
+$\omega_i,\omega_j\ge\alpha$.
+
+The odd/even matching decomposition in~\cite[Section 3.4, Steps 1--3]{yl} bounds
+$\sum_{i=1}^{q-1}\Gamma(\omega_i,\omega_{i+1})$ by twice the
+reference matching sum plus one. Explicitly, put
+$k_q=\lfloor(q-1)/2\rfloor$ and
+$\bar w_s=q^{1+\alpha}((s-1)^{-\alpha}-s^{-\alpha})$ for
+$2\le s\le q$. The reference sum is
+\[
+ \sum_{j=1}^{k_q}\Gamma_\lambda
+       (\bar w_{q+1-j},\bar w_{q-2k_q+j}).
+\]
+By the mean value theorem, $\bar w_s=W_\alpha(\xi_s/q)$ for some
+$s-1<\xi_s<s$. After interchanging the two arguments, each reference
+pair is within $3/q$ of $(j/q,1-j/q)$ in the distance just defined.
+There are at most $q/2$ pairs, so the total error from this replacement
+is at most $3L_G/2$. On each interval $[(j-1)/q,j/q]$, replacing
+the integral by its right-endpoint value has error at most
+$L_I/(2q^2)$. After multiplication by $q$ and summation, the
+quadrature error is at most $L_I/4$.
+At most $1/q$ of $[0,1/2]$ is omitted, adding at most $M$.
+Therefore
+\[
+ \sum_{i=1}^{q-1}\Gamma(\omega_i,\omega_{i+1})
+ \le2q\int_0^{1/2}I(t)\,dt+3L_G+L_I/2+2M+1
+ =2q\int_0^{1/2}I(t)\,dt+44.
+\]
+For $q=2$, the reference sum is empty. The single pair has value at
+most one. Since $|I|\le3$, the right side of the displayed inequality
+is at least $38$.
+
+The definition of $\Gamma_\lambda$ and the matching bound give
+\[
+ \begin{aligned}
+ \log\!\left(E\prod_{i=1}^{q-1}
+ K_{\omega_i,\omega_{i+1}}(x_i,x_{i+1})\right)
+ &\le qJ(\alpha,\lambda)+44+\log E\\
+ &\qquad-\lambda(2\Delta+x_1+x_q).
+ \end{aligned}
+\]
+Here the edge penalties sum to
+$\lambda(2\sum_i x_i-x_1-x_q)$.
+For $T=x_1+x_q+\Delta$, the endpoint factor satisfies
+$E\le(T/2)\sqrt{1+T/\alpha}(1+2T/\alpha)
+\le\alpha^{-3/2}(1+T)^{5/2}$.
+The remaining exponential factor satisfies
+$e^{-\lambda(2\Delta+x_1+x_q)}\le e^{-\lambda T}$.
+The logarithm of the resulting maximum is at most
+\[
+ -\tfrac32\log\alpha+\tfrac52\log\frac5{2\lambda}
+                         -\tfrac52+\lambda<4.
+\]
+Combining this with the remainder $44$ proves
+\eqref{eq:sequence-product} with $C_{\rm src}=e^{48}$.
+
+\section{A sharper common scalar lower bound}
+\label{app:scalar}
+Put
+\[
+ t_K=\frac{K^2+1}{2}-\csc^2\frac{\pi}{2K},\qquad
+ A_K=K\left(\frac{K^2-1}{6}-t_K\right).
+\]
+Both are positive for odd $K\ge3$.
+Let $r_K>0$ be the unique positive root of
+\begin{equation}
+ 2A_Kr_K^3+(2t_K+1)r_K^2=1,\qquad B_N=r_{2N+1}^2/2.
+ \label{eq:scalar-floor}
+\end{equation}
+For any odd polynomial $P(z)=z-Sz^3+\cdots$ of degree at most $K$,
+odd Lagrange interpolation at $z_j=\cos(j\pi/K)$,
+$0\le j\le(K-1)/2$, gives
+\[
+ 1=\sum a_jP(z_j),\qquad S=\sum a_jt_jP(z_j),
+ \quad
+ a_j=\frac1{z_j}\prod_{k\ne j}\frac{-z_k^2}{z_j^2-z_k^2},
+ \quad t_j=\sum_{k\ne j}z_k^{-2}.
+\]
+The signs of $a_j$ alternate as those of a signed $T_K$, so
+$\sum|a_j|=K$ and $\sum|a_j|t_j=K(K^2-1)/6$.
+Moreover $\min t_j=t_K$, because
+$\sum_j z_j^{-2}=(K^2+1)/2$. The latter identity follows from
+the constant and quadratic coefficients of the Chebyshev polynomial
+$U_{K-1}$ of the second kind, with the extra node $1$.
+Subtracting $t_K$ times the first identity gives
+\begin{equation}
+ S\le t_K+A_K\norm{P}_{[-1,1]}.
+ \label{eq:coefficient}
+\end{equation}
+For a nonnegative schedule the quadratic tests bound this norm
+by $r=\sqrt{2w}$, and the Huber witness gives
+$S\ge(1/r^2-1)/2$. Equation~\eqref{eq:coefficient} forces
+$r\ge r_K$. For real schedules, scalar sign deletion from Theorem~\ref{sc-thm:scalar-sign} gives $W_{N,d}(h)\ge W_{N,1}(h_+)$,
+so the same lower bound holds.
+
+As $K\to\infty$, $t_K/K^2\to c=1/2-4/\pi^2$ and
+$A_K/K^3\to a=4/\pi^2-1/3$. If $u>0$ solves
+$2au^3+2cu^2=1$, then
+\[
+ B_N\sim \frac{u^2}{8N^2},\qquad u^2/8\approx0.3024610566.
+\]
+The same interpolation method at rational nodes provides exact rational
+lower certificates. The identities and the one-step value $B_1=1/8$ are checked in
+\path{supplement/joint-horizon-dimension/arithmetic/verify_coefficient_huber_floor.py}.
+
+\section{The constructive upper comparison}
+\label{app:upper}
+The composition theorems of Grimmer--Shu--Wang~\cite[Theorems 1 and 3]{gsw}
+give the following recursion. Each schedule has a type, S or F, and a
+positive parameter, equal to the reciprocal rate in their terminology.
+The empty schedule has both types and parameter one.
+An S-join takes two type S schedules with parameters $x,y$ and gives
+a type S schedule. An F-join takes a type S schedule of parameter $x$
+followed by a type F schedule of parameter $y$ and gives a type F
+schedule. The output parameters are, respectively,
+\[
+ J_S(x,y)=\frac{x+y+\sqrt{x^2+6xy+y^2}}2,\qquad
+ J_F(x,y)=\frac{4x+y+\sqrt{y^2+8xy}}2.
+\]
+For input schedules $a,b$, each join forms $[a,\mu,b]$, where
+\[
+ \mu_S=1+\frac{\sqrt{x^2+6xy+y^2}-x-y}{2},\qquad
+ \mu_F=1+\frac{\sqrt{y^2+8xy}-y}{4}.
+\]
+The functions $J_S,J_F$ are increasing and homogeneous of degree one.
+Every type F schedule constructed by this recursion has terminal gap
+at most $1/(2z)$ in every dimension, where $z$ is its parameter.
+A binary tree records a sequence of joins: each leaf is an empty
+schedule, and each internal vertex inserts one positive step.
+A tree with $m$ leaves therefore gives a schedule with $m-1$ steps.
+
+\subsection{Schedules for three, four, and five steps}
+The following positive schedules and upper bounds in every dimension
+are given by Grimmer--Shu--Wang~\cite[Section 3.3]{gsw}.
+Put $\rho=1+\sqrt2$ and define
+\[
+ x=(\rho+1+\sqrt{\rho^2+6\rho+1})/2.
+\]
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$N$ & Schedule & Upper bound\\
+\midrule
+3 & $(\sqrt2,\rho,3/2)$ & $(3-2\sqrt2)/4<9/200$\\
+4 & $(\sqrt2,(\sqrt{10+8\sqrt2}-\sqrt2)/2,
+              \sqrt{1+2x},3/2)$ & $<1/32$\\
+5 & $(\sqrt2,2,\sqrt2,\sqrt{7+4\sqrt2},3/2)$ & $<5/206<1/41$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The type S schedules
+$(\sqrt2)$, $(\sqrt2,x-\rho)$, and $(\sqrt2,2,\sqrt2)$ have
+parameters $\rho$, $x=J_S(\rho,1)$, and
+$\rho^2=J_S(\rho,\rho)$, respectively; here
+$x-\rho=(\sqrt{10+8\sqrt2}-\sqrt2)/2$.
+Joining a type S schedule of parameter $u$ to the type F schedule
+$(3/2)$, of parameter $4$, inserts the step $\sqrt{1+2u}$.
+The three resulting type F schedules therefore have parameters
+$J_F(\rho,4)$, $J_F(x,4)$, and $J_F(\rho^2,4)$.
+For the four-step bound, $x>4$ implies $J_F(x,4)>16$.
+For the five-step bound, $\rho^2>29/5$ and
+$\sqrt{1+2\rho^2}>7/2$ imply $J_F(\rho^2,4)>103/5$.
+The scalar supplement verifies these radical comparisons by squaring positive
+quantities and comparing rational numbers.
+
+\subsection{Schedules for arbitrary horizons}
+
+With $Q=2^{80}$, the supplement stores integer lower bounds, in units
+of $1/Q$, for the parameters of selected type S and F trees with at
+most 511 leaves in
+\path{supplement/joint-horizon-dimension/certificates/upper-trees.json}.
+The bounds are computed recursively using integer square roots and
+downward rounding. The verifier
+\path{supplement/joint-horizon-dimension/arithmetic/certify_upper_constants.py}
+checks each join by squaring the corresponding radical inequality.
+
+Replace every empty type S leaf by $[\sqrt2]$ and every empty type F leaf
+by $[3/2]$, and recompute the joining steps from the exact parameters of
+the two children. These one-step schedules have parameters
+$1+\sqrt2$ and $4$, respectively. Monotonicity and homogeneity of
+the joins therefore multiply the root's parameter by at least
+$\rho=1+\sqrt2$ while doubling the number of leaves.
+For $n=N+1$, choose $k\ge0$ so that the stored seed size
+$m=\lfloor n/2^k\rfloor$ lies in the desired range below. Apply the
+leaf replacement $k$ times and append unit steps to reach exactly
+$N$; unit steps do not increase the objective. If the seed's integer
+parameter lower bound is $A_m$, the gap is at most $Q/(2A_m\rho^k)$.
+
+The checker proves $s<159/125$ by expanding
+$(1+\sqrt2)^{125}$ and comparing to $2^{159}$ with integer squares.
+For $m=64,\ldots,127$ it verifies
+$(Qv)^{125}(m+1)^{159}\le(2uA_m)^{125}$ with $u/v=219/1000$;
+for $m=256,\ldots,511$ it uses $u/v=107/500$.
+Since $n<2^k(m+1)$, these are the last two constants in
+\eqref{eq:comparison}. The finitely many $2\le N\le62$ have
+the stronger constant $3/10<(1+\sqrt2)/8$, while $N=1$ uses
+$[3/2]$ and equality in the first constant.
+
+\section{The three-step lower bound}
+\label{sc-app:three}
+Suppose $a,b,c\ge0$ and $w=W_{3,1}(a,b,c)\le1/28$, put $S=a+b+c$, and
+$r=1/\sqrt{14}$. The witnesses give
+\[
+ S\ge13/2,\quad |(a-1)(b-1)(c-1)|\le r,\quad
+ (a-1)_+\le r\sqrt{1+2b+2c},
+\]
+\[
+ b\le1+r(a+1)\sqrt{1+2c},\qquad
+ c\le1+\frac{r}{1+r}S.
+\]
+The first step inequality implies
+$14a^2-26a+13\le2S$; it also holds for $a\le1$, since its left side
+is at most $13$. Use $r<27/100$, $r/(1+r)<3/14$ and
+$2uv\le u^2+v^2$ to obtain
+\[
+ b\le1+\frac{27}{200}\big((a+1)^2+1+2c\big)
+ \le1+\frac{27}{200}\left(\frac{27a}7+\frac{15}{14}
+                                      +\frac S7+2c\right).
+\]
+Adding $a+c$ and substituting $c\le1+3S/14$ gives
+$1984S\le6761+4258a$. Combining this upper bound on $S$ with
+$14a^2-26a+13\le2S$ yields
+$13888a^2-30050a+6135\le0$. This polynomial is positive and
+increasing for $a\ge39/20$, so
+\[
+ 36/25<6135/4258\le a<39/20,\qquad S<38/5.
+\]
+The lower bound on $a$ gives $a-1>11/25$; the bound
+$c\le1+3S/14$ gives $c<92/35$. Finally, $b=S-a-c$ and
+$S\ge13/2$ give $b-1>129/140$.
+If $c>1$, the quadratic product bound now gives
+$c-1<(27/100)/[(11/25)(129/140)]=315/473<2/3$;
+if $c\le1$, the conclusion $c<5/3$ already holds.
+Returning to the middle step inequality and using
+$\sqrt{13/3}<25/12$ gives $b<851/320$.
+Thus $13/2\le S<39/20+851/320+5/3=1205/192<13/2$,
+the required contradiction.
+
+\section{The four-step covering certificate}
+\label{sc-app:four}
+Suppose $h_i\ge0$ and $w=W_{4,1}(h)\le1/41$.
+Put $S=\sum h_i$, and let $P_i$ and $T_i$ be the sums of the steps
+before and after $h_i$. Equations~\eqref{sc-eq:huber} and \eqref{sc-eq:leap} give
+\begin{equation}
+ S\ge39/4,\qquad
+ (h_i-1)_+^2\le\frac2{41}(1+P_i)^2(1+2T_i).
+ \label{sc-eq:four-necessary}
+\end{equation}
+The quadratics of curvatures $1$ and $4/5$ also give
+\begin{equation}
+ \prod_i|h_i-1|\le221/1000,\qquad
+ \prod_i|h_i-5/4|\le603/1000.
+ \label{sc-eq:four-products}
+\end{equation}
+These are valid outward relaxations, since
+$(221/1000)^2>2/41$ and
+$(603/1000)^2>5^9/(82\cdot4^8)$.
+
+We first bound $S$. For the odd polynomial
+$p(t)=t\prod_i(1-h_it^2)$, use the positive nodes
+$z=(1,15/16,3/4,1/2,1/6)$. Define
+\[
+ A_j=\frac1{z_j}\prod_{k\ne j}\frac{-z_k^2}{z_j^2-z_k^2},
+ \qquad \sigma_j=\sum_{k\ne j}z_k^{-2},\qquad t=\min_j\sigma_j.
+\]
+Comparing the linear and cubic coefficients in odd Lagrange interpolation gives
+$1=\sum A_jp(z_j)$ and $S=\sum \sigma_jA_jp(z_j)$.
+Equation~\eqref{sc-eq:quadratic} with $\lambda=s^2$, $s\in[-1,1]$, gives
+$\norm{p}_{[-1,1]}\le\sqrt{2/41}<221/1000$. Subtracting $t$ times
+the first interpolation identity from the second, we obtain
+\[
+ S\le t+\frac{221}{1000}\sum_j(\sigma_j-t)|A_j|
+ =\frac{1781}{225}+\frac{221}{1000}\frac{26660981}{543375}
+ =\frac{10193191801}{543375000}<19.
+\]
+Combining this with \eqref{sc-eq:four-necessary} gives the initial box
+\[
+ 0\le h_1\le5/2,\quad0\le h_2\le6,\quad
+ 0\le h_3\le8,\quad0\le h_4\le9/2.
+\]
+Use $T_1<19$ for the first bound, $P_4<19-h_4$ for the last,
+then $P_2<5/2,T_2<19$ for the second, and
+$P_3<5/2+6,T_3<9/2$ for the third. In each case, substituting these
+bounds into \eqref{sc-eq:four-necessary} and squaring positive quantities
+gives the stated rational bound.
+
+The certificate
+\path{supplement/scalar-schedules/certificates/four-step-cover.json}
+excludes this box by three interval
+rules. The sum bounds $39/4\le S<19$ bound each coordinate from
+below using the other coordinates' upper endpoints, and from above
+using their lower endpoints. Upper bounds $\bar P_i,\bar T_i$
+in \eqref{sc-eq:four-necessary} give
+$h_i\le1+(221/1000)(1+\bar P_i)\sqrt{1+2\bar T_i}$.
+For either product in \eqref{sc-eq:four-products}, let $m_i$ be the
+minimum distance from coordinate interval $i$ to the corresponding
+root, $1$ or $5/4$.
+A product $\prod m_i$ above the threshold rejects the box;
+otherwise, if $\prod_{j\ne i}m_j>0$, the distance of $h_i$ from
+that root is at most the threshold divided by that product.
+
+Endpoints are integer multiples of $10^{-6}$, rounded outward, so the
+resulting intervals contain every real schedule in the original box.
+Integer square roots and exact squared comparisons
+enclose each root. An unresolved box is bisected into two closed
+children whose union covers it. The retained complete binary tree
+has ten splits and eleven rejected leaves: 21 boxes, maximum depth five.
+Each rejection follows from the necessary inequalities above.
+The verifier reconstructs the entire tree, checks completeness, and
+compares it with the supplied certificate. This proves the four-step assertion in Proposition~\ref{sc-prop:short}.
+
+\section{Verification and remaining questions}
+The two computational supplements for this paper are
+\path{supplement/scalar-schedules} and
+\path{supplement/joint-horizon-dimension}. Their guides describe
+the exact enumerations and interval certificates.
+The numerical parameters in Theorem~\ref{thm:signed}, the upper constants
+in \eqref{eq:comparison}, the exact scalar evaluations, and the
+four-step scalar lower bound use these finite computations as parts
+of their proofs.
+The collection command \texttt{./verify.sh} checks the saved certificates
+and builds the papers.
+
+The lower and upper exponents remain different even when dimension is
+unrestricted. Open problems include upper bounds that improve as
+$d$ decreases, stronger lower bounds at fixed $d$, the exact scalar
+three-step minimax value, and sign equivalence or separation for
+$d\ge2$ and $N\ge6$.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{jcy}
+M. Jung, H. Cho, and C. Yun.
+Stronger lower bounds for (non-)anytime acceleration of gradient descent.
+\href{https://arxiv.org/abs/2609.04032v2}{arXiv:2609.04032v2} (2026).
+\bibitem{mc}
+J. Ma and Y. Chen.
+A lower bound for stepsize-based acceleration of gradient descent.
+\href{https://arxiv.org/abs/2608.10418v1}{arXiv:2608.10418v1} (2026).
+\bibitem{yl}
+Y. Ye and K. Liu.
+Improved gradient descent lower bounds beyond Nesterov.
+\href{https://arxiv.org/abs/2609.02855v2}{arXiv:2609.02855v2} (2026).
+\bibitem{gsw}
+B. Grimmer, K. Shu, and A.~L. Wang.
+Composing optimized stepsize schedules for gradient descent.
+\href{https://arxiv.org/abs/2410.16249v2}{arXiv:2410.16249v2} (2025).
+\bibitem{tfzh}
+C.-E. Tsai, I. Fatkhullin, L. Zhang, and N. He.
+Lower bounds for anytime acceleration of gradient descent.
+\href{https://arxiv.org/abs/2607.02053v1}{arXiv:2607.02053v1} (2026).
+\bibitem{tsai}
+C.-E. Tsai.
+An improved lower bound for non-anytime gradient descent.
+\href{https://chungentsai.github.io/gd-lower-bounds.html}{Blog post} (2026).
+\bibitem{bnb}
+S. Das Gupta, B.~P.~G. Van Parys, and E.~K. Ryu.
+Branch-and-bound performance estimation programming: a unified
+methodology for constructing optimal optimization methods.
+\emph{Mathematical Programming} 204 (2024), 567--639.
+\href{https://doi.org/10.1007/s10107-023-01973-1}
+{doi:10.1007/s10107-023-01973-1}.
+\bibitem{terminal}
+L. Bell.
+An $(N+1)$-dimensional ceiling for the terminal objective of gradient descent.
+Companion note (2026).
+\bibitem{thg}
+A.~B. Taylor, J.~M. Hendrickx, and F. Glineur.
+Smooth strongly convex interpolation and exact worst-case performance
+of first-order methods.
+\emph{Mathematical Programming} 161 (2017), 307--345.
+\href{https://arxiv.org/abs/1502.05666}{arXiv:1502.05666}.
+\bibitem{dt}
+Y. Drori and M. Teboulle.
+Performance of first-order methods for smooth convex minimization:
+a novel approach.
+\emph{Mathematical Programming} 145 (2014), 451--482.
+\href{https://doi.org/10.1007/s10107-013-0653-0}{doi:10.1007/s10107-013-0653-0}.
+\bibitem{longsteps}
+B. Grimmer, K. Shu, and A.~L. Wang.
+Accelerated gradient descent via long steps.
+\href{https://arxiv.org/abs/2309.09961}{arXiv:2309.09961} (2023).
+\bibitem{silver}
+J.~M. Altschuler and P.~A. Parrilo.
+Acceleration by stepsize hedging: silver stepsize schedule for smooth
+convex optimization.
+\emph{Mathematical Programming} 213 (2025), 1105--1118.
+\href{https://doi.org/10.1007/s10107-024-02164-2}{doi:10.1007/s10107-024-02164-2}.
+\bibitem{gswlong}
+B. Grimmer, K. Shu, and A.~L. Wang.
+Accelerated objective gap and gradient norm convergence for gradient
+descent via long steps.
+\emph{INFORMS Journal on Optimization} 7 (2025), 156--169.
+\href{https://arxiv.org/abs/2403.14045}{arXiv:2403.14045}.
+\bibitem{zj}
+Z. Zhang and R. Jiang.
+Accelerated gradient descent by concatenation of stepsize schedules.
+\emph{SIAM Journal on Optimization} 36 (2026), 1182--1210.
+\href{https://doi.org/10.1137/25M173898X}{doi:10.1137/25M173898X}.
+\bibitem{dimensiongap}
+L. Bell.
+Three-step dimension gaps for gradient descent. Companion paper (2026).
+\bibitem{allhorizon}
+L. Bell.
+Dimension gaps for positive gradient-descent schedules from horizon
+three onward. Companion paper (2026).
+\end{thebibliography}
+\end{document}

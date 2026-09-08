@@ -1,9 +1,9 @@
 #!/bin/sh
 # Build and verify the whole collection at low CPU priority.
 #
-# Verifies the repository-wide source manifest and all three supplement
+# Verifies the repository-wide source manifest and all five supplement
 # release manifests, replays every exact verifier and focused test, and
-# then builds all three notes with pdflatex into a disposable temporary
+# then builds all four papers with pdflatex into a disposable temporary
 # directory, leaving no LaTeX build products in the note directories. Pass
 # --no-latex to skip the LaTeX builds.
 #
@@ -42,7 +42,9 @@ $NICE sha256sum -c SHA256SUMS
 echo "== Release manifests"
 for dir in supplement/dimension-gap \
            supplement/robust-interpolation \
-           supplement/all-horizon-dimension-gaps; do
+           supplement/all-horizon-dimension-gaps \
+           supplement/scalar-schedules \
+           supplement/joint-horizon-dimension; do
   echo "-- $dir"
   (cd "$dir" && $NICE sha256sum -c SHA256SUMS)
 done
@@ -67,6 +69,12 @@ $NICE uv run --frozen python \
   supplement/all-horizon-dimension-gaps/verify_all_horizon_gap.py 1000000
 $NICE uv run --frozen python -m unittest \
   supplement/all-horizon-dimension-gaps/test_all_horizon_gap.py
+
+echo "== Scalar schedules supplement"
+$NICE uv run --frozen python supplement/scalar-schedules/verify.py
+
+echo "== Horizon-dimension supplement"
+$NICE uv run --frozen python supplement/joint-horizon-dimension/verify.py
 
 if [ "$BUILD_LATEX" = yes ]; then
   echo "== LaTeX builds"

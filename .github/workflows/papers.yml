@@ -61,6 +61,7 @@ jobs:
             notes/three-step-dimension-gaps/three-step-dimension-gaps.tex
             notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex
             notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex
+            notes/horizon-dimension-bounds/horizon-dimension-bounds.tex
           )
           build_paper() {
             local paper="$1"
@@ -87,6 +88,7 @@ jobs:
             dist/three-step-dimension-gaps.pdf
             dist/all-horizon-dimension-gaps.pdf
             dist/terminal-dimension-ceiling.pdf
+            dist/horizon-dimension-bounds.pdf
           if-no-files-found: error
           retention-days: 14
 
@@ -116,6 +118,7 @@ jobs:
             dist/three-step-dimension-gaps.pdf
             dist/all-horizon-dimension-gaps.pdf
             dist/terminal-dimension-ceiling.pdf
+            dist/horizon-dimension-bounds.pdf
           )
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
             gh release upload "${TAG_NAME}" "${assets[@]}" --clobber
