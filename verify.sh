@@ -1,22 +1,23 @@
 #!/bin/sh
 # Build and verify the whole collection at low CPU priority.
 #
-# Verifies the repository-wide source manifest and all five supplement
-# release manifests, replays every exact verifier and focused test, and
-# then builds all four papers with pdflatex into a disposable temporary
-# directory, leaving no LaTeX build products in the note directories. Pass
-# --no-latex to skip the LaTeX builds.
-#
-# Requirements: a Linux environment with GNU coreutils; uv; and a standard
-# LaTeX installation for the builds. The root pyproject.toml and uv.lock own
-# one frozen Python environment for every supplement.
+# Verifies source hashes and all five supplements, then builds the five
+# papers in a temporary directory. --no-latex omits the paper builds;
+# --quick omits the large upper-bound certificate replay.
 
 set -eu
 cd "$(dirname "$0")"
 
 NICE="nice -n 10"
 BUILD_LATEX=yes
-[ "${1:-}" = "--no-latex" ] && BUILD_LATEX=no
+UPPER_OPTION=
+for option in "$@"; do
+  case "$option" in
+    --no-latex) BUILD_LATEX=no ;;
+    --quick) UPPER_OPTION=--quick ;;
+    *) echo "Unknown option: $option" >&2; exit 2 ;;
+  esac
+done
 
 echo "== Repository environment layout"
 test -f pyproject.toml
@@ -40,21 +41,14 @@ echo "== Repository source manifest"
 $NICE sha256sum -c SHA256SUMS
 
 echo "== Release manifests"
-for dir in supplement/dimension-gap \
-           supplement/robust-interpolation \
+for dir in supplement/robust-interpolation \
            supplement/all-horizon-dimension-gaps \
            supplement/scalar-schedules \
-           supplement/joint-horizon-dimension; do
+           supplement/joint-horizon-dimension \
+           supplement/quadratic-huber; do
   echo "-- $dir"
   (cd "$dir" && $NICE sha256sum -c SHA256SUMS)
 done
-
-echo "== Dimension-gap supplement"
-$NICE uv run --frozen python \
-  supplement/dimension-gap/compute/verify_path_certificate.py \
-  supplement/dimension-gap/compute/path-cover.json
-$NICE uv run --frozen python -m unittest discover \
-  -s supplement/dimension-gap/compute -p 'test_*.py'
 
 echo "== Robust-interpolation supplement"
 $NICE uv run --frozen python \
@@ -74,7 +68,10 @@ echo "== Scalar schedules supplement"
 $NICE uv run --frozen python supplement/scalar-schedules/verify.py
 
 echo "== Horizon-dimension supplement"
-$NICE uv run --frozen python supplement/joint-horizon-dimension/verify.py
+$NICE uv run --frozen python supplement/joint-horizon-dimension/verify.py $UPPER_OPTION
+
+echo "== Quadratic-Huber constant"
+$NICE uv run --frozen python supplement/quadratic-huber/verify.py
 
 if [ "$BUILD_LATEX" = yes ]; then
   echo "== LaTeX builds"

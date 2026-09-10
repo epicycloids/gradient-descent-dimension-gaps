@@ -1,9 +1,8 @@
-"""Small exact box certificate that every four-step scalar schedule has W>1/41.
+"""Prove W>1/41 for nonnegative four-step schedules by an exact box cover.
 
-The proof uses only Huber, four wait-leap witnesses, two scalar quadratics,
-and an exact polynomial interpolation bound on total step mass. All box
-updates round outwards on a fixed rational grid. It does not enumerate
-scalar trajectory orders or optimize a performance-estimation problem.
+The necessary inequalities come from Huber functions, four asymmetric Huber
+examples, two scalar quadratics, and polynomial interpolation applied to the
+sum of the steps. All box updates round outwards on a fixed rational grid.
 """
 
 import argparse
@@ -49,7 +48,7 @@ def initial_bounds():
         target = F(-1 if degree == 3 else 0) - t * F(degree == 1)
         assert sum((s-t)*a*x**degree for s, a, x in zip(sigmas, linear, nodes)) == target
 
-    # With S<19, the leap bounds force a<5/2, d<9/2, b<6, c<8.
+    # With S<19, the asymmetric Huber bounds give a<5/2, d<9/2, b<6, c<8.
     # Every check compares a squared excess to its largest possible RHS.
     assert (F(5, 2)-1)**2 > F(2, 41) * (1+2*S_MAX)
     assert (F(9, 2)-1)**2 > F(2, 41) * (1+S_MAX-F(9, 2))**2
@@ -62,7 +61,7 @@ def initial_bounds():
 
 
 def propagate(lo, hi, rounds=12):
-    """Necessary interval consequences only; every rounding is outward."""
+    """Tighten the box using necessary inequalities and outward rounding."""
     lo, hi = list(lo), list(hi)
     smin, smax = int(S_MIN*GRID), int(S_MAX*GRID)
     for _ in range(rounds):

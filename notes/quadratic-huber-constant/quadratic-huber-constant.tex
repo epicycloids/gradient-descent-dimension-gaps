@@ -1,0 +1,872 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\title{An elliptic constant in lower bounds for gradient descent}
+\author{Logan Bell}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We minimize a lower bound for gradient descent obtained by
+testing predetermined nonnegative schedules on scalar quadratics
+and on Huber functions whose iterates remain in an affine region.
+For $N$ steps, its minimum $E_N$ satisfies
+$N^2E_N\to C$, where $0.304194775980<C<0.304194775981$.
+The constant is specified by a unique root of an equation in complete
+elliptic integrals. The optimizing polynomial at each finite horizon is
+unique and has only real simple roots. After rescaling, these polynomials
+converge to an entire function whose differential equation gives the
+constant formula. Chebyshev composition yields a finite bound, which
+also applies to predetermined real schedules in every dimension.
+\end{abstract}
+
+\section{The lower bound and its asymptotic minimum}
+
+For a nonnegative schedule $h=(h_1,\ldots,h_N)$, put
+\begin{equation}
+ \mathcal B_N(h)=\max\left\{
+ \frac12\max_{0\le\lambda\le1}
+       \lambda\prod_{i=1}^N(1-h_i\lambda)^2,
+ \frac1{2(1+2\sum_{i=1}^Nh_i)}\right\},\qquad
+ E_N=\inf_{h\in[0,\infty)^N}\mathcal B_N(h).
+ \label{eq:envelope}
+\end{equation}
+The first term is the worst terminal value on the quadratics
+$f_\lambda(x)=\lambda x^2/2$, starting at $x_0=1$.
+For the second, write $S=\sum_i h_i$ and take
+\[
+ t=\frac1{1+2S},\qquad
+ f_t(x)=\begin{cases}x^2/2,&|x|\le t,\\
+                      t|x|-t^2/2,&|x|\ge t.
+        \end{cases}
+\]
+Every iterate satisfies
+$x_j=1-t\sum_{i\le j}h_i\ge1-tS\ge t$, so all updates use the
+affine part of $f_t$. The terminal value is
+$t-(S+1/2)t^2=1/[2(1+2S)]$.
+
+Drori and Teboulle~\cite[Theorem~3.2]{drori-teboulle} use the quadratic
+and affine-quadratic tests to obtain their lower bound for constant
+steps. Equation~\eqref{eq:envelope} uses these tests for variable steps
+and includes all quadratic curvatures in $[0,1]$.
+
+For $0\le q<1$, we use the modulus convention for the complete
+elliptic integrals:
+\begin{equation}
+ K(q)=\int_0^{\pi/2}\frac{dt}{\sqrt{1-q^2\sin^2t}},\qquad
+ E(q)=\int_0^{\pi/2}\sqrt{1-q^2\sin^2t}\,dt,
+ \qquad v(q)=2E(q)-K(q).
+ \label{eq:elliptic-definitions}
+\end{equation}
+\begin{theorem}\label{thm:constant}
+The function $v$ has a unique zero $q_0\in(0,1)$. The equation
+\begin{equation}
+ \frac{K(q)}{v(q)}-1+2q^2-v(q)^2=0
+ \label{eq:scalar-equation}
+\end{equation}
+has a unique solution $q_*\in(0,q_0)$. With
+\begin{equation}
+ U=\frac{K(q_*)}{v(q_*)},\qquad C=\frac{U^2}{8},
+ \label{eq:constant}
+\end{equation}
+one has
+\begin{equation}
+ \lim_{N\to\infty}N^2E_N=C,\qquad
+ E_N\ge\frac{C}{(N+1/2)^2+4C/3}\quad(N\ge1).
+ \label{eq:limit-and-finite}
+\end{equation}
+Moreover,
+\begin{equation}
+ 0.58413072912712<q_*<0.58413072912713,
+ \qquad 0.304194775980<C<0.304194775981.
+ \label{eq:certified-intervals}
+\end{equation}
+\end{theorem}
+
+To state the gradient-descent consequence, let $\mathcal F_d$ consist
+of the convex differentiable functions on $\R^d$ with $1$-Lipschitz
+gradient and an attained minimum. For $h\in\R^N$, define
+\begin{align}
+ x_j&=x_{j-1}-h_j\nabla f(x_{j-1}),\qquad 1\le j\le N,\nonumber\\
+ W_{N,d}(h)&=\sup_{\substack{f\in\mathcal F_d,\ x_*\in\argmin f\\
+                              \norm{x_0-x_*}\le1}}
+                    \bigl(f(x_N)-f(x_*)\bigr),\nonumber\\
+ V^+_{N,d}&=\inf_{h\in[0,\infty)^N}W_{N,d}(h),\qquad
+ V^\R_{N,d}=\inf_{h\in\R^N}W_{N,d}(h).
+ \label{eq:gd-values}
+\end{align}
+The schedule is chosen before the objective and the initial point.
+
+\begin{corollary}\label{cor:gd}
+For $N,d\ge1$ and $\diamond\in\{+,\R\}$,
+\begin{equation}
+ V^\diamond_{N,d}\ge E_N
+ \ge\frac{C}{(N+1/2)^2+4C/3}
+ >\frac{c}{(N+1/2)^2+4c/3},\qquad c=0.304194775980.
+ \label{eq:gd-bound}
+\end{equation}
+Consequently every sequence $d_N\ge1$ satisfies
+$\liminf_{N\to\infty}N^2V^\diamond_{N,d_N}\ge C$.
+\end{corollary}
+
+Sections~\ref{sec:finite}--\ref{sec:elliptic} prove the exact limit in
+Theorem~\ref{thm:constant}; its finite bound follows from the composition
+inequality in Section~\ref{sec:composition}.
+Section~\ref{sec:consequences} proves convergence of the optimizing
+polynomials and Corollary~\ref{cor:gd}, and
+Section~\ref{sec:certificate} verifies \eqref{eq:certified-intervals}.
+
+\section{The finite optimizing polynomial}\label{sec:finite}
+
+Fix $N\ge1$ and write $M=2N+1$. For any odd polynomial $P$, put
+\[
+ S(P)=-P'''(0)/6,
+ \qquad \norm P=\max_{[-1,1]}|P|.
+\]
+Thus $P(x)=x-S(P)x^3+O(x^5)$ when $P'(0)=1$.
+The schedule polynomial
+\begin{equation}
+ P_h(x)=x\prod_{i=1}^N(1-h_i x^2)
+ \label{eq:schedule-polynomial}
+\end{equation}
+satisfies $S(P_h)=\sum_i h_i$, and its squared norm divided by two
+is the quadratic term in \eqref{eq:envelope}.
+
+\begin{lemma}[Odd interpolation]\label{lem:interpolation}
+Let $0<z_1<\cdots<z_N\le1$ and define
+\[
+ t=\sum_{j=1}^Nz_j^{-2},\qquad
+ b_j=z_j^{-3}\prod_{k\ne j}\frac{z_k^2}{|z_j^2-z_k^2|},
+ \qquad A=\sum_{j=1}^Nb_j.
+\]
+Every odd polynomial of degree at most $M$ with $P'(0)=1$ satisfies
+\begin{equation}
+ S(P)=t+\sum_{j=1}^N(-1)^j b_jP(z_j)\le t+A\norm P.
+ \label{eq:hermite}
+\end{equation}
+The least possible norm of such a polynomial is $1/M$, uniquely
+attained by $C_M/M$, where $C_M=(-1)^NT_M$ and $T_M$ is the
+Chebyshev polynomial.
+\end{lemma}
+
+\begin{proof}
+The polynomials
+\[
+ H_0(x)=x\prod_{j=1}^N(1-x^2/z_j^2),\qquad
+ H_j(x)=\frac{x^3}{z_j^3}
+          \prod_{k\ne j}\frac{x^2-z_k^2}{z_j^2-z_k^2}
+\]
+have the interpolation identity
+$P=H_0+\sum_jP(z_j)H_j$. Indeed, both sides have the same derivative
+at zero and the same values at the $N$ positive nodes, which determine
+an odd polynomial of degree at most $2N+1$. Their values of $S$ are
+$S(H_0)=t$ and $S(H_j)=(-1)^jb_j$, proving
+\eqref{eq:hermite}.
+
+For the norm assertion, take the $N+1$ positive Chebyshev extrema
+$x_j=\sin((2j+1)\pi/(2M))$, $0\le j\le N$, including $x_N=1$.
+The odd cardinal polynomials
+\[
+ L_j(x)=\frac{x}{x_j}\prod_{k\ne j}
+                         \frac{x^2-x_k^2}{x_j^2-x_k^2}
+\]
+have derivative weights $L_j'(0)$ of signs $(-1)^j$.
+Since $C_M(x_j)=(-1)^j$ and $C_M'(0)=M$, interpolation of
+$C_M$ gives $\sum_j|L_j'(0)|=M$. Hence
+$1=P'(0)\le M\norm P$. Equality forces
+$P(x_j)=(-1)^j/M$ at every node, so $P=C_M/M$.
+\end{proof}
+
+For $r\ge1/M$, define
+\begin{equation}
+ \Gamma_N(r)=\max\{S(P):P\text{ odd},\ \deg P\le M,
+                                  \ P'(0)=1,\ \norm P\le r\}.
+ \label{eq:coefficient-problem}
+\end{equation}
+For a feasible polynomial $P$, a contact is a point $x\in[-1,1]$
+where $|P(x)|=r$.
+
+\begin{lemma}\label{lem:finite-alternation}
+The function $\Gamma_N$ is continuous and strictly increasing, and
+$\Gamma_N(1/M)=(M^2-1)/6$. For every $r>1/M$ its maximizing
+polynomial is unique and has norm $r$. It has contacts
+\begin{equation}
+ P(z_j)=(-1)^jr,\qquad 0<z_1<\cdots<z_N=1.
+ \label{eq:contacts}
+\end{equation}
+It has $N$ distinct positive zeros, all in $(0,1)$. Its positive
+critical points are a point $a\in(0,z_1)$ and the $N-1$ interior
+contacts; all its critical points are real and simple, and
+$0<P(a)<r$.
+\end{lemma}
+
+\begin{proof}
+The feasible set in \eqref{eq:coefficient-problem} is compact in a
+finite-dimensional polynomial space. If the allowed radius increases,
+adding a sufficiently small negative multiple of $x^3$ increases
+$S(P)$ while remaining feasible. Thus $\Gamma_N$ is strictly increasing.
+Compactness gives upper semicontinuity. For left continuity at
+$r>1/M$, mix a maximizing polynomial with $C_M/M$, whose norm is
+strictly smaller. Compactness and the uniqueness in
+Lemma~\ref{lem:interpolation} also give continuity at $1/M$.
+The expansion
+\[
+ C_M(x)=\sin(M\arcsin x)
+       =Mx-\frac{M(M^2-1)}6x^3+O(x^5)
+\]
+gives the stated endpoint value. A maximizer at $r>1/M$ must have
+norm $r$, since otherwise a small negative cubic perturbation increases
+its objective.
+
+The positive contact set $\{x\in(0,1]:|P(x)|=r\}$ is finite.
+Group its points into successive blocks of equal sign, and let $L$
+be the number of blocks. Since $P$ is positive immediately to the
+right of zero, counting positive zeros gives $L\le N$ if the first
+contact is negative, and $L\le N+1$ if it is positive.
+
+Suppose first that the initial contact is positive and $L\le N$.
+Choose a point $\xi_j$ between each pair of successive sign blocks.
+Then
+\[
+ R(x)=-x^3\prod_j(1-x^2/\xi_j^2)
+\]
+has degree at most $M$, cubic coefficient $-1$, and sign opposite
+to $P$ at every contact. If instead the initial contact is negative
+and $L\le N-1$, the same construction works after adding one
+root between zero and the first contact. For small $\varepsilon>0$,
+$P+\varepsilon R$ has norm less than $r$ and larger $S$.
+To justify the norm statement, choose neighborhoods of the finite
+contact set on which the signs remain strictly opposed. On their
+compact complement, $|P|$ has a positive gap from $r$. Uniformly
+small $\varepsilon$ works on both sets. This contradicts maximality.
+
+The remaining positive-first case, $L=N+1$, gives $M+1$ alternating
+contacts on $[-1,1]$ by odd reflection. Interpolation at the $M+1$
+extrema of $T_M$ bounds the absolute value of the $x^M$ coefficient
+of any polynomial $Q$ of degree at most $M$ by $2^{M-1}\norm Q$.
+Equality holds only for a scalar multiple of $T_M$: the coefficient
+weights alternate in sign, and their absolute values sum to $2^{M-1}$
+by interpolation of $T_M$. Let $R$ be the scalar multiple of $T_M$
+with the same leading coefficient as $P$. The bound gives $\norm R\le r$.
+If $\norm R<r$, the alternating contacts of $P$ would give at least
+$M$ zeros of $P-R$, whose degree is at most $M-1$. Thus $\norm R=r$,
+and the equality case makes $P$ a scalar multiple of $T_M$.
+Its derivative at zero then forces $r=1/M$, a contradiction.
+
+There are consequently exactly $N$ alternating positive contact
+blocks, starting negative. Select one contact from each. The identity
+\eqref{eq:hermite} is an equality at these nodes. Any other maximizer
+must have $P(z_j)=(-1)^jr$ at each selected node to attain equality
+in every summand. These values and the derivative at zero determine
+the polynomial by odd interpolation, proving uniqueness.
+
+There is one positive zero before the first negative contact and one
+between every pair of successive contacts. These are $N$ distinct
+zeros in $(0,1)$. Their negatives and the origin exhaust degree $M$.
+There is a positive critical point before the first contact, and every
+interior contact is critical. Since the even polynomial $P'$ has at
+most $N$ distinct positive zeros, the last contact must be at one.
+The first critical point and the $N-1$ interior contacts, together
+with their negatives, exhaust the degree of $P'$. They are therefore
+simple, and there are no further contacts or critical points. The
+initial positive maximum is strictly below $r$ because the first
+contact is negative.
+\end{proof}
+
+\begin{proposition}\label{prop:finite-optimizer}
+For every $N\ge1$, the infimum $E_N$ is attained by a unique
+polynomial $P_N$ of the form \eqref{eq:schedule-polynomial}. If
+$r_N=\norm{P_N}$ and $S_N=S(P_N)$, then
+\begin{equation}
+ \frac1M<r_N\le\frac12,\qquad E_N=\frac{r_N^2}{2},\qquad
+ 1+2S_N=r_N^{-2}.
+ \label{eq:active}
+\end{equation}
+The roots and critical points of $P_N$ have the structure in
+Lemma~\ref{lem:finite-alternation}. Its positive roots determine a
+unique optimizing step multiset, all of whose entries exceed one.
+\end{proposition}
+
+\begin{proof}
+Among odd polynomials of degree at most $M$ with $P'(0)=1$, the
+constraints $\norm P\le r$ and $1+2S(P)\ge r^{-2}$ are feasible
+exactly when
+\begin{equation}
+ \Gamma_N(r)\ge\frac{r^{-2}-1}{2}.
+ \label{eq:crossing}
+\end{equation}
+At $r=1/M$, the left side is $(M^2-1)/6$, strictly below the
+right side. At $r=1/2$, the polynomial $P(x)=x-(3/2)x^3$ has
+norm $1/2$ and $1+2S(P)=4$. Continuity and strict
+monotonicity give a unique crossing $r_N\in(1/M,1/2]$.
+
+By Lemma~\ref{lem:finite-alternation}, the maximizing polynomial at
+this radius has $N$ distinct positive roots $\zeta_i\in(0,1)$.
+It is
+$P_N(x)=x\prod_i(1-x^2/\zeta_i^2)$ and thus corresponds to the
+positive steps $h_i=\zeta_i^{-2}>1$. Both terms of its quadratic--Huber bound
+equal $r_N^2/2$. Conversely, the polynomial of any schedule with
+bound $\mathcal B_N(h)\le r^2/2$ satisfies \eqref{eq:crossing}, so $r\ge r_N$.
+Equality forces $S(P)=\Gamma_N(r_N)$ and hence fixes the polynomial.
+This proves \eqref{eq:active} and uniqueness.
+\end{proof}
+
+\section{Chebyshev composition and existence of the limit}
+\label{sec:composition}
+
+\begin{lemma}\label{lem:composition}
+Let $P$ be an odd polynomial of degree $M=2n+1$, with derivative
+one at zero, norm $r$, $S(P)=S>0$, and all
+roots real, simple, and in $(-1,1)$. Then
+\begin{equation}
+ \limsup_{N\to\infty}N^2E_N
+ \le\frac{M^2}{8}\max\left\{r^2,\frac1{2S+1/3}\right\}.
+ \label{eq:composition-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For odd $k\ge1$, set $C_k=(-1)^{(k-1)/2}T_k$ and
+$Q(x)=P(C_k(x))/k$. Then
+\begin{equation}
+ Q'(0)=1,\qquad \norm Q=r/k,\qquad
+ S(Q)=k^2(S+1/6)-1/6.
+ \label{eq:composition-jets}
+\end{equation}
+Every root of $P$ has $k$ distinct preimages in $(-1,1)$ under
+$C_k$. None is a critical value of $C_k$, whose interior critical
+values are $\pm1$. Thus $Q$ has only real simple roots in the
+interval and represents a positive schedule of length $(kM-1)/2$.
+Its quadratic--Huber bound is
+\[
+ \max\left\{\frac{r^2}{2k^2},
+ \frac1{2[k^2(2S+1/3)+2/3]}\right\}.
+\]
+For an arbitrary large $N$, choose the largest odd $k$ with
+$kM\le2N+1$, and append zero steps. Since $k\sim2N/M$,
+\eqref{eq:composition-bound} follows.
+\end{proof}
+
+\begin{proposition}\label{prop:limit}
+The limit $C=\lim_{N\to\infty}N^2E_N$ exists, with
+$1/8\le C\le3/8$. For every fixed $n\ge1$,
+\begin{equation}
+ C\le A_n:=\frac{(2n+1)^2}{8(2S_n+1/3)}
+       =\frac{(2n+1)^2r_n^2}{8(1-2r_n^2/3)}.
+ \label{eq:An}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The norm bound in Lemma~\ref{lem:interpolation} and the schedule
+represented by $C_M/M$ give
+\begin{equation}
+ \frac1{2M^2}\le E_N\le\frac3{2(M^2+2)},\qquad M=2N+1.
+ \label{eq:elementary-bounds}
+\end{equation}
+In particular $r_N=O(N^{-1})$. Apply
+Lemma~\ref{lem:composition} to the finite optimizer $P_n$.
+Since $1+2S_n=r_n^{-2}$, the second term of the maximum dominates,
+and $\limsup N^2E_N\le A_n$ for every $n$. Moreover
+\[
+ \frac{A_n}{n^2E_n}
+ =\frac{[(2n+1)/(2n)]^2}{1-2r_n^2/3}\longrightarrow1.
+\]
+Choosing a subsequence along which $n^2E_n$ tends to its lower
+limit forces its upper limit to be no larger. The bounds on $C$
+follow from \eqref{eq:elementary-bounds}.
+
+Taking $n=N$ in \eqref{eq:An} gives
+\[
+ 8C(1-2r_N^2/3)\le(2N+1)^2r_N^2.
+\]
+Rearranging and using $E_N=r_N^2/2$ proves the finite bound in
+Theorem~\ref{thm:constant}:
+\[
+ E_N\ge\frac{4C}{(2N+1)^2+16C/3}
+       =\frac{C}{(N+1/2)^2+4C/3}.\qedhere
+\]
+\end{proof}
+
+\section{The limiting differential equation}\label{sec:differential}
+
+Bogatyrev~\cite[\S1]{bogatyrev} describes extremal polynomials by
+algebraic curves determined by the odd-order zeros of $P^2-1$. For the present polynomials, removing
+the double contact zeros from $r_N^2-P_N^2$ leaves an even quartic.
+
+For the optimizer $P_N$, write $a_N$ for its first positive critical
+point, $z_1,\ldots,z_{N-1}$ for its interior contacts, and $\gamma_N$
+for its leading coefficient.
+
+\begin{lemma}\label{lem:finite-quartic}
+There is a monic even quartic $D_N(x)=x^4+A_N^{\mathrm f}x^2+B_N^{\mathrm f}$
+such that
+\begin{align}
+ r_N^2-P_N(x)^2
+ &=\gamma_N^2(1-x^2)D_N(x)
+                  \prod_{j=1}^{N-1}(x^2-z_j^2)^2,\label{eq:quartic-factor}\\
+ (1-x^2)D_N(x)P_N'(x)^2
+ &=M^2(x^2-a_N^2)^2(r_N^2-P_N(x)^2),\label{eq:finite-ode}\\
+ B_N^{\mathrm f}&=M^2r_N^2a_N^4,\qquad
+ A_N^{\mathrm f}=B_N^{\mathrm f}(4S_N-2a_N^{-2}).
+ \label{eq:quartic-coefficients}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The zeros of $r_N^2-P_N^2$ at $\pm1$ are simple, and those at
+the interior contacts $\pm z_j$ are double. Removing these factors
+leaves a monic even quartic, proving \eqref{eq:quartic-factor} by
+comparison of leading coefficients.
+
+The derivative factorization is
+\[
+ P_N'(x)=M\gamma_N(x^2-a_N^2)
+                    \prod_{j=1}^{N-1}(x^2-z_j^2).
+\]
+Canceling in \eqref{eq:quartic-factor} gives \eqref{eq:finite-ode}.
+The constant and quadratic coefficients in its expansion at zero give
+\[
+ B_N^{\mathrm f}=M^2r_N^2a_N^4,\qquad
+ \frac{A_N^{\mathrm f}}{B_N^{\mathrm f}}
+ =6S_N+1-r_N^{-2}-2a_N^{-2}.
+\]
+Equation~\eqref{eq:active} reduces this to
+\eqref{eq:quartic-coefficients}.
+\end{proof}
+
+Set
+\begin{equation}
+ U_N=Mr_N,\qquad F_N(z)=MP_N(z/M),\qquad
+ \alpha_N=Ma_N,
+ \qquad U=\sqrt{8C}.
+ \label{eq:scaled}
+\end{equation}
+Proposition~\ref{prop:limit} gives $U_N\to U$ and
+$1\le U\le\sqrt3$.
+
+\begin{lemma}\label{lem:compactness}
+The family $(F_N)$ is locally bounded on $\C$. Every locally uniform
+limit $F$ is odd, real on $\R$, and satisfies
+\begin{equation}
+ |F(x+iy)|\le Ue^{|y|},\qquad F'(0)=1,\qquad
+ F'''(0)=-3/U^2.
+ \label{eq:limiting-jets}
+\end{equation}
+The sequence $(\alpha_N)$ is bounded above and bounded away from zero.
+\end{lemma}
+
+\begin{proof}
+If $P$ has degree at most $M$ and norm at most $r$, the function
+$w^{-M}P((w+w^{-1})/2)$ is analytic for $|w|>1$, including its
+removable value at infinity, and has boundary modulus at most $r$.
+The maximum principle gives the usual Joukowski bound. For $z/M$
+near zero it reads
+\[
+ |MP(z/M)|\le Mr\exp\{M|\operatorname{Im}\arcsin(z/M)|\}.
+\]
+On every fixed compact set,
+$M|\operatorname{Im}\arcsin(z/M)|\to|\operatorname{Im}z|$
+uniformly. This proves local boundedness and the first inequality in
+\eqref{eq:limiting-jets}. Montel's theorem supplies convergent
+subsequences. Derivative convergence and \eqref{eq:active} give
+\[
+ F_N'(0)=1,\qquad
+ F_N'''(0)=-6S_N/M^2\longrightarrow-3/U^2.
+\]
+
+List the positive critical points of $P_N$ as $c_{N,j}$,
+$0\le j<N$, with $c_{N,0}=a_N$, and put $\beta_{N,j}=Mc_{N,j}$.
+Lemma~\ref{lem:finite-alternation} gives
+\begin{equation}
+ F_N'(z)=\prod_{j=0}^{N-1}(1-z^2/\beta_{N,j}^2),\qquad
+ \sigma_N:=\sum_j\beta_{N,j}^{-2}
+       =3S_N/M^2\longrightarrow\frac3{2U^2}=:\sigma>0.
+ \label{eq:critical-product}
+\end{equation}
+Since $\alpha_N$ is the smallest $\beta_{N,j}$,
+$\alpha_N^2\ge1/\sigma_N$. If some subsequence had
+$\alpha_N\to\infty$, the logarithmic expansion of
+\eqref{eq:critical-product} on each fixed disk would give
+\[
+ \log F_N'(z)=-\sigma_Nz^2+o(1),\qquad
+ \sum_j\beta_{N,j}^{-4}\le\sigma_N/\alpha_N^2\to0.
+\]
+It would follow that $F_N\to\int_0^z e^{-\sigma t^2}\,dt$
+locally uniformly. On the imaginary axis this limit has modulus
+$\int_0^y e^{\sigma t^2}\,dt$, contradicting the bound $Ue^y$.
+Thus $(\alpha_N)$ is bounded above as well.
+\end{proof}
+
+\begin{proposition}\label{prop:limiting-ode}
+Joint subsequential limits $F_N\to F$ locally uniformly and
+$\alpha_N\to a$ exist. Every such limit has $a>0$ and satisfies
+\begin{align}
+ D(z)F'(z)^2&=(z^2-a^2)^2(U^2-F(z)^2),\label{eq:limiting-ode}\\
+ D(z)&=z^4+2a^2(a^2-U^2)z^2+U^2a^4,\qquad a^2\ge2U^2/3.
+ \label{eq:limiting-quartic}
+\end{align}
+The quartic is positive on $\R$, and
+\begin{equation}
+ F(x)=U\sin\phi(x),\qquad
+ \phi(x)=\int_0^x\frac{a^2-t^2}{\sqrt{D(t)}}\,dt.
+ \label{eq:real-phase}
+\end{equation}
+Here the real square root is positive. In particular,
+$|F(x)|=U$ at infinitely many real points.
+\end{proposition}
+
+\begin{proof}
+Existence follows from Lemma~\ref{lem:compactness}. Fix any such limit.
+Equation~\eqref{eq:critical-product} gives $a^2\ge2U^2/3$.
+The finite coefficients satisfy
+\[
+ M^4B_N^{\mathrm f}=U_N^2\alpha_N^4,\qquad
+ M^2A_N^{\mathrm f}=2\alpha_N^4-2U_N^2\alpha_N^2
+                               -2U_N^2\alpha_N^4/M^2.
+\]
+Rescaling \eqref{eq:finite-ode} in its polynomial form gives
+\[
+ (1-z^2/M^2)(z^4+M^2A_N^{\mathrm f}z^2+M^4B_N^{\mathrm f})F_N'(z)^2
+ =(z^2-\alpha_N^2)^2(U_N^2-F_N(z)^2).
+\]
+Taking the locally uniform limit proves \eqref{eq:limiting-ode}.
+
+Write $s=U^2$ and $b=a^2$. If $b\ge s$, the coefficients of
+$D$ are nonnegative and its constant term is positive. If $b<s$,
+its minimum as a quadratic in $x^2\ge0$ is
+\[
+ b^2\{s-(s-b)^2\}\ge b^2s(1-s/9)>0,
+\]
+because $b\ge2s/3$ and $s\le3$. Thus \eqref{eq:real-phase}
+defines a real analytic function on the whole real axis.
+Near zero, \eqref{eq:limiting-ode} and $F'(0)=1$ give the stated
+sine representation by differentiating $\arcsin(F/U)$.
+Real analytic continuation extends it across every critical point
+and contact. The integrand tends to $-1$ at positive infinity;
+after $x=a$, the phase decreases strictly to minus infinity.
+It crosses infinitely many odd multiples of $\pi/2$, proving the
+contact assertion.
+\end{proof}
+
+\section{The elliptic equation for the constant}\label{sec:elliptic}
+
+\begin{lemma}\label{lem:offsets}
+The quartic $D$ has four simple roots off the real and imaginary axes,
+and $|a^2-U^2|<U$. The convergent integrals
+\begin{align}
+ \theta&=\int_0^\infty\left[1+\frac{a^2-t^2}{\sqrt{D(t)}}\right]dt,
+ \label{eq:theta}\\
+ \eta&=\int_0^\infty\left[\frac{a^2+t^2}{\sqrt{D(it)}}-1\right]dt
+ \label{eq:eta}
+\end{align}
+satisfy
+\begin{equation}
+ \eta=0,\qquad \theta\in(2\mathbb Z+1)\pi.
+ \label{eq:continuation}
+\end{equation}
+Both square roots in \eqref{eq:theta}--\eqref{eq:eta} are positive.
+\end{lemma}
+
+\begin{proof}
+If $D(iy)=0$, equation~\eqref{eq:limiting-ode} forces
+$F(iy)^2=U^2$, since $-y^2-a^2\ne0$. Oddness and reality make
+$F(iy)$ purely imaginary, a contradiction. Hence $D(iy)>0$ for
+all real $y$. Positivity on both axes implies that the quadratic
+in $z^2$ has nonreal conjugate roots. Its discriminant is negative,
+which is exactly $|a^2-U^2|<U$, and its four roots are simple.
+The integrands in \eqref{eq:theta}--\eqref{eq:eta} are
+$O(t^{-2})$ at infinity. In particular
+\[
+ \phi(x)=-x+\theta+O(x^{-1})\qquad(x\to+\infty).
+\]
+
+Write $F(iy)=if(y)$ for real $y$. The differential equation gives
+\[
+ f'(y)^2=\frac{(a^2+y^2)^2}{D(iy)}(U^2+f(y)^2).
+\]
+The derivative never vanishes and $f'(0)=1$, so it is positive.
+Integrating with $f(0)=0$ yields
+\begin{equation}
+ F(iy)=iU\sinh\psi(y),\qquad
+ \psi(y)=\int_0^y\frac{a^2+t^2}{\sqrt{D(it)}}dt
+        =y+\eta+O(y^{-1}).
+ \label{eq:imaginary-phase}
+\end{equation}
+
+Outside a disk containing the roots of $D$, take the analytic square
+root with $\sqrt{D(z)}=z^2+O(1)$ at infinity. The differential
+$(a^2-z^2)\,dz/\sqrt{D(z)}$ has an even Laurent expansion
+$(-1+O(z^{-2}))\,dz$. Its residue is zero, so it has a
+single-valued primitive in that exterior domain. Fix the integration
+constant by the real phase. The primitive then has the uniform
+expansion
+$\Phi_\infty(z)=-z+\theta+O(z^{-1})$.
+The identity theorem extends $F=U\sin\Phi_\infty$ from the positive
+real ray to the exterior domain. Therefore
+\[
+ \lim_{y\to\infty}e^{-y}F(iy)
+     =\frac U2(\sin\theta-i\cos\theta).
+\]
+Equation~\eqref{eq:imaginary-phase} gives the same limit as
+$iUe^\eta/2$. Comparing parts gives
+$\sin\theta=0$ and $-\cos\theta=e^\eta>0$, proving
+\eqref{eq:continuation}.
+\end{proof}
+
+\begin{lemma}\label{lem:quartic-integrals}
+For $0<k<1$,
+\begin{align}
+ \int_0^\infty\frac{dx}{\sqrt{x^4+2(1-2k^2)x^2+1}}&=K(k),
+ \label{eq:quartic-K}\\
+ \int_0^\infty\left[1-
+ \frac{x^2}{\sqrt{x^4+2(1-2k^2)x^2+1}}\right]dx&=2E(k)-K(k).
+ \label{eq:quartic-E}
+\end{align}
+For complementary moduli $k$ and $q=\sqrt{1-k^2}$, Legendre's
+relation~\cite[equation~19.7.1]{DLMF} is
+\begin{equation}
+ K(k)E(q)+E(k)K(q)-K(k)K(q)=\pi/2.
+ \label{eq:legendre}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \eqref{eq:quartic-K}, substitute $x=\tan t$ to obtain the
+integral of $(1-k^2\sin^2(2t))^{-1/2}$ over $0\le t\le\pi/2$.
+Symmetry gives $K(k)$.
+
+Let $b=1-2k^2$, $Q_b(x)=x^4+2bx^2+1$, and
+$I(b)=\int_0^\infty Q_b(x)^{-1/2}dx=K(k)$.
+Integration by parts in the left side $J(b)$ of
+\eqref{eq:quartic-E} gives
+\[
+ J(b)=2\int_0^\infty\frac{x^2+bx^4}{Q_b(x)^{3/2}}dx.
+\]
+The substitution $x\mapsto1/x$ identifies the integrals with
+numerators $1$ and $x^4$. Together with
+$I'(b)=-\int_0^\infty x^2Q_b(x)^{-3/2}dx$, this gives
+\[
+ J(b)=bI(b)+2(b^2-1)I'(b).
+\]
+Differentiation of \eqref{eq:elliptic-definitions}, with integration
+by parts, gives
+\begin{equation}
+ \frac{dE}{dk}=\frac{E-K}{k},\qquad
+ \frac{dK}{dk}=\frac{E/(1-k^2)-K}{k}.
+ \label{eq:elliptic-derivatives}
+\end{equation}
+Since $dk/db=-1/(4k)$, the displayed expression for $J$ becomes
+$2E(k)-K(k)$.
+
+Differentiating the left side of \eqref{eq:legendre} using
+\eqref{eq:elliptic-derivatives} shows it is constant. As $k\to0$,
+$K(k),E(k)\to\pi/2$, $E(q)\to1$, and
+$(E(k)-K(k))K(q)\to0$: the first factor is $O(k^2)$ and the
+second is $O(1+|\log k|)$, directly from the integral definitions.
+The constant is therefore $\pi/2$.
+\end{proof}
+
+\begin{proof}[Proof of the constant formula in Theorem~\ref{thm:constant}]
+For the parameters in Proposition~\ref{prop:limiting-ode}, set
+\begin{equation}
+ \ell=a\sqrt U,\qquad q^2=\frac{U-U^2+a^2}{2U},\qquad
+ k=\sqrt{1-q^2}.
+ \label{eq:moduli}
+\end{equation}
+Lemma~\ref{lem:offsets} gives $q,k\in(0,1)$.
+Scaling $t=\ell x$ in \eqref{eq:theta}--\eqref{eq:eta} and using
+Lemma~\ref{lem:quartic-integrals} gives
+\begin{equation}
+ \theta=\ell[2E(k)-(1-1/U)K(k)],\qquad
+ \eta=\ell[(1+1/U)K(q)-2E(q)].
+ \label{eq:elliptic-offsets}
+\end{equation}
+Thus $\eta=0$ implies $v(q)=K(q)/U>0$. In particular $U>1$,
+because $E(q)<K(q)$. Legendre's relation reduces the other offset to
+\begin{equation}
+ \theta=\frac{\pi\ell}{K(q)}.
+ \label{eq:theta-K}
+\end{equation}
+It is positive. Also
+\[
+ \ell<U\sqrt{U+1}<2\sqrt3<3\pi/2\le3K(q),
+\]
+where $|a^2-U^2|<U$ and $U<2$ were used. The odd-integer
+condition in \eqref{eq:continuation} therefore forces
+$\theta=\pi$ and $\ell=K(q)$. Equations~\eqref{eq:moduli} now give
+\[
+ U=K(q)/v(q),\qquad a^2=K(q)v(q)=Uv(q)^2
+                              =U(U-1+2q^2),
+\]
+which is \eqref{eq:scalar-equation}.
+
+It remains to verify uniqueness. The function $K$ is strictly
+increasing, and \eqref{eq:elliptic-derivatives} gives
+\[
+ v'(q)=\frac{(1-2q^2)E(q)-(1-q^2)K(q)}{q(1-q^2)}<0.
+\]
+For $q^2\le1/2$, use $E(q)<K(q)$; for $q^2>1/2$, both
+terms in the numerator are negative. Since $v(0)=\pi/2$ and
+$v(q)\to-\infty$ as $q\to1$, it has a unique zero $q_0$.
+On $(0,q_0)$, each of $K/v$, $2q^2$, and $-v^2$ is strictly
+increasing. Hence
+\[
+ H(q)=K(q)/v(q)-1+2q^2-v(q)^2
+\]
+is strictly increasing. Moreover $H(0)=-\pi^2/4$ and
+$H(q)\to+\infty$ as $q\to q_0$. This proves the unique root
+assertions. Every subsequential limit constructed above must realize
+this root, so the already existing constant in
+Proposition~\ref{prop:limit} is exactly \eqref{eq:constant}.
+\end{proof}
+
+\section{Convergence and the gradient-descent lower bound}
+\label{sec:consequences}
+
+\begin{theorem}\label{thm:canonical}
+Let $P_N$ be the optimizer in Proposition~\ref{prop:finite-optimizer},
+and set
+\[
+ a_*^2=K(q_*)v(q_*),\qquad U=K(q_*)/v(q_*).
+\]
+The whole sequence satisfies
+\begin{equation}
+ (2N+1)a_N\longrightarrow a_*,\qquad
+ (2N+1)P_N\bigl(z/(2N+1)\bigr)\longrightarrow F_*(z)
+ \label{eq:canonical-convergence}
+\end{equation}
+locally uniformly on $\C$. The limit is entire, obeys
+$|F_*(x+iy)|\le Ue^{|y|}$, and has real values
+\begin{equation}
+ F_*(x)=U\sin\left(\int_0^x
+ \frac{a_*^2-t^2}
+ {\sqrt{t^4+2a_*^2(a_*^2-U^2)t^2+U^2a_*^4}}\,dt\right).
+ \label{eq:canonical-function}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+From every subsequence, Lemma~\ref{lem:compactness} gives a further
+joint convergent subsequence of the scaled critical points and
+polynomials. The proof of Theorem~\ref{thm:constant} fixes its
+parameters to $U,a_*$. The real phase then fixes its real values
+to \eqref{eq:canonical-function}; the identity theorem fixes the
+entire function. Thus all convergent subsequences have the same
+limit, and every subsequence has a further convergent subsequence.
+This proves \eqref{eq:canonical-convergence} for the whole sequence.
+\end{proof}
+
+\begin{lemma}[Removing negative steps]\label{lem:deletion}
+For every real schedule $h$, let $(h_+)_j=\max(h_j,0)$.
+Then $W_{N,1}(h)\ge W_{N,1}(h_+)$.
+\end{lemma}
+
+\begin{proof}
+It suffices to replace one negative step $-b$, $b>0$, by zero.
+Fix a differentiable convex scalar objective $f$ and a minimizer
+$x_*$. Write $T_s(x)=x-sf'(x)$, and let $P$ and $S$ denote the
+compositions of the steps preceding and following this occurrence.
+They are continuous and fix $x_*$. For any allowed initial point
+$x_0$, put $z=P(x_0)$ and $Q=T_{-b}\circ P$.
+Convexity implies $(z-x_*)f'(z)\ge0$, so
+$Q(x_0)=z+bf'(z)$ lies at or beyond $z$ on the ray from $x_*$.
+Since $Q(x_*)=x_*$, the intermediate value theorem on the segment
+joining $x_*$ and $x_0$ supplies $u$ in that segment with $Q(u)=z$.
+Thus $|u-x_*|\le|x_0-x_*|$ and
+\[
+ S(T_{-b}(P(u)))=S(z)=S(P(x_0)).
+\]
+Every terminal point of the schedule with this step replaced by zero
+is attained by the original schedule, for the same function and an
+allowed initial point. Taking suprema proves the one-step inequality.
+Iteration over the negative entries proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gd}]
+A scalar function extends to $\R^d$ by depending only on the first
+coordinate, so $W_{N,d}(h)\ge W_{N,1}(h)$. By
+Lemma~\ref{lem:deletion} and the two tests in
+\eqref{eq:envelope},
+\[
+ W_{N,d}(h)\ge W_{N,1}(h)\ge W_{N,1}(h_+)
+                  \ge\mathcal B_N(h_+)\ge E_N.
+\]
+Taking the infimum over either schedule domain proves the first inequality
+in \eqref{eq:gd-bound}. Its last inequality uses
+\eqref{eq:certified-intervals} and the fact that
+$C/[(N+1/2)^2+4C/3]$ is strictly increasing in $C>0$.
+\end{proof}
+
+\section{Rational certification}\label{sec:certificate}
+
+For $t=q^2$, the complete elliptic integrals have the convergent series
+\begin{equation}
+ K(q)=\frac\pi2\sum_{j\ge0}a_jt^j,\qquad
+ E(q)=\frac\pi2\left(1-\sum_{j\ge1}\frac{a_jt^j}{2j-1}\right),
+ \qquad a_0=1,\quad
+ a_j=a_{j-1}\left(\frac{2j-1}{2j}\right)^2.
+ \label{eq:elliptic-series}
+\end{equation}
+They follow by integrating the binomial series in
+\eqref{eq:elliptic-definitions}. Since $0<a_j\le1$, truncating
+after degree $n$ leaves series tails bounded respectively by
+\begin{equation}
+ \frac{t^{n+1}}{1-t},\qquad
+ \frac{t^{n+1}}{(2n+1)(1-t)}.
+ \label{eq:series-tails}
+\end{equation}
+The accompanying program
+\texttt{supplement/quadratic-huber/verify.py} uses $n=60$ and rational
+arithmetic. It encloses $\pi$ by alternating partial sums in
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239).
+\]
+At the rational endpoints
+\[
+ q_-=0.58413072912712,\qquad q_+=0.58413072912713,
+\]
+equations~\eqref{eq:elliptic-series}--\eqref{eq:series-tails} enclose
+$K,E,v$ with a strictly positive lower bound on $v$.
+The resulting rational intervals certify $H(q_-)<0<H(q_+)$.
+The monotonicity proved above encloses $q_*$ between them.
+Since $K/v$ is increasing while $v>0$, the same intervals give
+\eqref{eq:certified-intervals}. The program compares both displayed
+decimal bounds for $C$ directly as rational numbers.
+
+\begin{thebibliography}{9}
+\bibitem{bogatyrev}
+A.~B. Bogatyrev.
+Effective approach to least deviation problems.
+\emph{Sbornik: Mathematics} 193 (2002), 1749--1769.
+\href{https://doi.org/10.1070/SM2002v193n12ABEH000698}
+{doi:10.1070/SM2002v193n12ABEH000698}.
+\bibitem{drori-teboulle}
+Y. Drori and M. Teboulle.
+Performance of first-order methods for smooth convex minimization:
+a novel approach.
+\emph{Mathematical Programming} 145 (2014), 451--482.
+\href{https://arxiv.org/abs/1206.3209v1}{arXiv:1206.3209v1}.
+\bibitem{DLMF}
+National Institute of Standards and Technology,
+\emph{NIST Digital Library of Mathematical Functions},
+Chapter 19, Elliptic Integrals, especially \S19.4 and equation 19.7.1.
+\url{https://dlmf.nist.gov/19.4};
+\url{https://dlmf.nist.gov/19.7.E1}.
+\end{thebibliography}
+
+\end{document}

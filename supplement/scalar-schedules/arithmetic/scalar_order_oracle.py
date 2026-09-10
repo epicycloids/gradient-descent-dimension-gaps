@@ -1,9 +1,8 @@
-"""Exact full scalar GD oracle through ordered interpolation polytopes.
+"""Exact scalar gradient-descent values by ordered interpolation.
 
-The adjacent-integral lemma is from the retained N=3 path-reduction audit.
-This module generalizes its model to arbitrary rational fixed schedules and
-adds exact face-stationarity enumeration. Complexity is factorial/exponential;
-the explicit KKT-system cap must not be mistaken for a completed maximum.
+Enumerate feasible solutions of the nonsingular stationarity systems on
+faces of each order polytope. Raise an error if the required number of
+systems exceeds the configured limit.
 """
 
 from __future__ import annotations
@@ -232,7 +231,7 @@ def system_count(horizon):
 
 
 def exact_scalar_worst_case(schedule, max_systems=10000):
-    """Completed exact full scalar maximum, or fail before any partial result."""
+    """Return the exact scalar maximum for a prescribed rational schedule."""
     result = exact_scalar_potential(schedule, max_systems=max_systems)
     result["scope"] = "Full scalar fixed-schedule worst case; no outer schedule optimization"
     return result
@@ -240,10 +239,10 @@ def exact_scalar_worst_case(schedule, max_systems=10000):
 
 def exact_scalar_potential(schedule, *, function_weights=None, quadratic_terms=(),
                            max_systems=10000):
-    """Exact weighted-function/quadratic maximum with x_star=0 and x_0=1.
+    """Maximize weighted function values and quadratic terms, with x_0=1.
 
-    Uses the same inputs as model and returns a full realizing function.
-    The finite count cap is checked before any enumeration begins.
+    The minimizer is x_star=0. Inputs are as in model; the result includes
+    an attaining function. Check the system limit before enumeration.
     """
     schedule = tuple(map(F, schedule))
     quadratic_terms = tuple((F(coefficient), tuple(left), tuple(right))

@@ -1,4 +1,4 @@
-"""Exact arithmetic checks for the three-positive lower bound and N=4 signs."""
+"""Check the nonnegative three-step lower bound and four-step sign equality."""
 
 import json
 from fractions import Fraction as F
@@ -23,8 +23,7 @@ def main():
     assert F(13, 3) < F(25, 12)**2
     assert 1 + F(27, 100)*F(59, 20)*F(25, 12) == F(851, 320)
     assert F(39, 20)+F(851, 320)+F(5, 3) == F(1205, 192) < F(13, 2)
-    # rho>12/5 is the only nontrivial radical comparison in the strict
-    # four-step F-tree upper bound.
+    # The four-step composition bound uses rho=1+sqrt(2)>12/5.
     assert F(2) > F(7, 5)**2
 
     schedules = [(2,), (0, 2, 0), (F(3, 2), F(5, 2), F(7, 3)),

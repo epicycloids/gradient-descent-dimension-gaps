@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: >-
   Please cite the individual paper used, together with this collection's
-  version. This proposed update is an unreleased review draft.
+  version or commit.
 title: Gradient-descent dimension bounds
-version: 0.2.0.dev0
+version: 0.3.0
 authors:
   - family-names: Bell
     given-names: Logan

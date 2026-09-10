@@ -1,4 +1,4 @@
-"""Focused regression tests for the exact robust-potential checker."""
+"""Regression tests for the three-step interpolation and perturbation checks."""
 
 from __future__ import annotations
 

@@ -1,58 +1,34 @@
-# Exact verification of dimension gaps at every horizon
+# Dimension gaps at every horizon
 
-This checker verifies the rational arithmetic in
-[Dimension gaps at every horizon](../../notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex).
-The extension uses the three-step
-[scalar upper-bound certificate](../dimension-gap/README.md) and the
-[planar function and interpolation inequalities](../robust-interpolation/README.md)
-from the robust-interpolation supplement.
+This supplement checks the rational calculations in [Dimension gaps for positive gradient-descent schedules from horizon three onward](../../notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex). The proof uses the three-step [scalar value](../scalar-schedules/README.md) and [planar interpolating function](../robust-interpolation/README.md).
 
-For every integer horizon $M\geq3$, the extension starts from
+For each integer $M\ge3$, the construction starts from
 
 $$
-\bar h^{(M)}=
-\left(\frac95,\frac{249}{100},\frac{123}{100},0,\ldots,0\right)
-$$
-
-and uses
-
-$$
-G=\frac{303889}{12500000},
+\bar h^{(M)}=\left(\frac95,\frac{249}{100},\frac{123}{100},0,\ldots,0\right),
+\qquad
+G=\frac{93245589}{3762500000},
 \qquad
 \rho_M=\frac{G}{20M}.
 $$
 
-Using only exact rational arithmetic, the checker verifies that:
+The checker verifies the following exact bounds:
 
-- at the center schedule, the planar lower bound
-  $L=828889/12500000$ exceeds the scalar upper bound $U=21/500$ by
-  exactly $G>0$;
-- $\rho_M<1/100$, $149/100+\rho_M<3/2$, and
-  $(2M-3)\rho_M<G/10<1/10$ for every $M\geq3$;
-- the geometric-series estimate
+- The planar center value $L=828889/12500000$ and scalar value $U=25/602$ satisfy $L-U=G>0$.
+- With $q=149/100$, the uniform perturbation error on the radius-$\rho_M$ cube is bounded by $M\rho_M(q+\rho_M)^2(1+\rho_M)^{2M-3}<G/8$. The resulting scalar upper bound is $U+G/8=191892227/4300000000$, and the planar lower bound is $L-G/8=1902719123/30100000000$. Their difference is $3G/4$.
+- Moving each tail coordinate of the center to $\rho_M/2$ and reducing the cube radius to $\rho_M/4$ gives positive schedules throughout the cube.
+- An infinite positive tail with sum $S_0=G/(4q^2)=93245589/33412505000$ preserves a gap greater than $3G/4$ at every finite prefix of at least three steps.
 
-  $$
-  (1+\rho_M)^{2M-3}
-  \leq \frac{1}{1-(2M-3)\rho_M}
-  <\frac{10}{9}
-  $$
+For a supplied horizon, the program checks $(2M-3)\rho_M<G/10<1/10$ and evaluates the rational bound
 
-  applies;
-- the error bound for perturbing the schedule is strictly below $G/8$,
-  so the planar lower bound remains more than $3G/4$ above the scalar
-  upper bound;
-- shifting the center and reducing the radius of the schedule cube gives a
-  full-dimensional cube of positive schedules; and
-- the bound on the sum of the positive tail step sizes is
-  $G/(4(149/100)^2)=303889/111005000$, with a remaining gap of at least
-  $3G/4$.
+$$
+(1+\rho_M)^{2M-3}
+\le \frac{1}{1-(2M-3)\rho_M}<\frac{10}{9}.
+$$
 
-For a supplied horizon, the program evaluates the rational geometric-series
-bound above without computing the power $(1+\rho_M)^{2M-3}$.
+It does not construct the power on the left. The binomial estimate and the stability arguments are proved in the paper.
 
-The checker uses only the Python standard library. The root
-[pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock) specify the
-shared environment for the collection. From the collection root, run:
+From the collection root, run:
 
 ```console
 uv run --frozen python \
@@ -63,11 +39,4 @@ uv run --frozen python -m unittest \
   supplement/all-horizon-dimension-gaps/test_all_horizon_gap.py
 ```
 
-The optional integer argument selects the horizon; its default is $M=3$.
-To check the manuscript and supplement files against the release checksums, run
-`sha256sum -c SHA256SUMS` from this directory.
-
-The manuscript proves or cites the interpolation construction, the scalar
-covering argument, trajectory stability, the passage to suprema, and the
-positive-tail argument that justify these finite checks. The program uses
-explicit validation and rejects `python -O`.
+The optional integer argument selects the horizon; the default is $M=3$. The checker uses the Python standard library and rejects `python -O`. The shared environment is specified by the root [pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock). From this supplement directory, `sha256sum -c SHA256SUMS` checks the release files.

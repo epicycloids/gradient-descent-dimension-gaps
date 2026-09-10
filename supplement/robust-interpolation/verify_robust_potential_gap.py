@@ -1,4 +1,4 @@
-"""Exact checks for robust three-step rank-two potential constructions."""
+"""Exact interpolation and perturbation checks for the three-step dimension gaps."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ CENTER_SHORTEST_VALUES = {
 
 POINTWISE_RADIUS = F(1, 59)
 COMMON_WITNESS_RADIUS = F(3, 196)
-SCALAR_CENTER_GRADIENT_SQUARED_BOUND = F(21, 250)
+SCALAR_CENTER_GRADIENT_SQUARED_BOUND = F(25, 301)
 
 GRADIENT_NORM_CAPS = {
     "0": F(99681, 100000),
@@ -174,7 +174,7 @@ def scalar_delta_bound(radius: F) -> F:
 
 
 def update_factor(step: F) -> F:
-    """Exact Lipschitz factor for one smooth-convex gradient update."""
+    """Exact universal Lipschitz bound for one smooth-convex gradient update."""
 
     return max(F(1), abs(F(1) - step))
 
@@ -183,7 +183,7 @@ def verify_common_witness_regime(
     center: tuple[F, F, F],
     radius: F,
 ) -> None:
-    """Check every step and scalar-transfer regime used by the common witness."""
+    """Check the step ranges used to bound the fixed function's trajectory."""
 
     require(
         0 < center[0] - radius and center[0] + radius < 2,
@@ -219,7 +219,7 @@ def conjugate_branch(
     locations: dict[str, tuple[F, F]],
     values: dict[str, F],
 ) -> F:
-    """Value of the node's quadratic branch in the explicit interpolant."""
+    """Evaluate one quadratic branch of the conjugate defining the function."""
 
     gradient_displacement = subtract(argument, GRADIENTS[node])
     return (
@@ -455,7 +455,7 @@ def verify() -> dict[str, object]:
         - pointwise_delta * pointwise_delta
     ) / (2 * pointwise_delta)
     require(
-        pointwise_comparator == F(2998547822479, 10261117750000),
+        pointwise_comparator == F(924071210341179, 3088596442750000),
         "pointwise radical comparator changed",
     )
     pointwise_radical_margin = (
@@ -464,10 +464,7 @@ def verify() -> dict[str, object]:
     )
     require(
         pointwise_radical_margin
-        == F(
-            146883895426887247705441,
-            105290537479365062500000000,
-        ),
+        == F(61596307249189387517083110041, 9539427986167954027562500000000),
         "pointwise radical margin changed",
     )
     require(pointwise_radical_margin > 0, "pointwise scalar gap is not strict")
@@ -475,7 +472,7 @@ def verify() -> dict[str, object]:
     require(
         pointwise_sqrt_cap * pointwise_sqrt_cap
         - SCALAR_CENTER_GRADIENT_SQUARED_BOUND
-        == F(1, 10000),
+        == F(3141, 3010000),
         "pointwise scalar square-root margin changed",
     )
     pointwise_scalar_upper = (
@@ -529,8 +526,7 @@ def verify() -> dict[str, object]:
         "unexpected center active-edge set",
     )
 
-    # At p=g_i, branch i dominates branch j by exactly S_{ji}.  This is the
-    # supporting-plane identity behind the explicit conjugate interpolant.
+    # At p=g_i, branch i minus branch j equals interpolation slack sigma_{ji}.
     for first in LABELS:
         for second in LABELS:
             branch_difference = conjugate_branch(
@@ -595,7 +591,7 @@ def verify() -> dict[str, object]:
     require(
         scalar_sqrt_cap * scalar_sqrt_cap
         - SCALAR_CENTER_GRADIENT_SQUARED_BOUND
-        == F(14289, 10000000000),
+        == F(2844300989, 3010000000000),
         "scalar square-root margin changed",
     )
 

@@ -1,4 +1,4 @@
-"""Focused regressions for the exact all-horizon gap checker."""
+"""Regression tests for the all-horizon dimension-gap calculations."""
 
 from __future__ import annotations
 
@@ -24,21 +24,23 @@ class AllHorizonGapTests(unittest.TestCase):
         report = CHECKER_MODULE.verify()
         symbolic = report["symbolic_reductions"]
         self.assertEqual(report["status"], "verified")
-        self.assertEqual(symbolic["center_performance_gap"], "303889/12500000")
+        self.assertEqual(symbolic["center_performance_gap"], "93245589/3762500000")
         self.assertEqual(
             symbolic["continuity_envelope_error_cap"],
-            "303889/100000000",
+            "93245589/30100000000",
         )
-        self.assertEqual(symbolic["envelope_separation"], "911667/50000000")
+        self.assertEqual(symbolic["scalar_envelope"], "191892227/4300000000")
+        self.assertEqual(symbolic["witness_envelope"], "1902719123/30100000000")
+        self.assertEqual(symbolic["envelope_separation"], "279736767/15050000000")
         self.assertEqual(symbolic["power_majorant_cap"], "10/9")
         self.assertEqual(symbolic["tail_interval_in_radius_units"], "[1/4,3/4]")
         self.assertEqual(
             symbolic["summable_positive_tail_budget"],
-            "303889/111005000",
+            "93245589/33412505000",
         )
         self.assertEqual(
             symbolic["summable_positive_tail_separation"],
-            "911667/50000000",
+            "279736767/15050000000",
         )
 
     def test_arbitrary_large_horizon_uses_the_same_reduction(self) -> None:

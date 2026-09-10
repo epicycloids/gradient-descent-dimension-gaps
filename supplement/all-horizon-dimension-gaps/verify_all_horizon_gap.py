@@ -18,9 +18,9 @@ def require(condition: bool, message: str) -> None:
 
 
 BASE_SCHEDULE = (F(9, 5), F(249, 100), F(123, 100))
-SCALAR_CENTER_UPPER = F(21, 500)
+SCALAR_CENTER_UPPER = F(25, 602)
 COMMON_WITNESS_CENTER_VALUE = F(828889, 12500000)
-PERFORMANCE_GAP = F(303889, 12500000)
+PERFORMANCE_GAP = F(93245589, 3762500000)
 EXCEPTIONAL_UPDATE_FACTOR = F(149, 100)
 RHO_DENOMINATOR_FACTOR = 20
 MINIMUM_HORIZON = 3
@@ -105,6 +105,14 @@ def verify_symbolic_reductions() -> dict[str, str]:
 
     scalar_envelope = SCALAR_CENTER_UPPER + envelope_error_cap
     witness_envelope = COMMON_WITNESS_CENTER_VALUE - envelope_error_cap
+    require(
+        scalar_envelope == F(191892227, 4300000000),
+        "the displayed scalar perturbation bound changed",
+    )
+    require(
+        witness_envelope == F(1902719123, 30100000000),
+        "the displayed planar perturbation bound changed",
+    )
     envelope_separation = witness_envelope - scalar_envelope
     require(
         envelope_separation == F(3, 4) * PERFORMANCE_GAP,
@@ -113,7 +121,7 @@ def verify_symbolic_reductions() -> dict[str, str]:
     require(envelope_separation > 0, "the two continuity envelopes do not separate")
 
     require(
-        TAIL_MASS_BUDGET == F(303889, 111005000),
+        TAIL_MASS_BUDGET == F(93245589, 33412505000),
         "the summable positive-tail budget changed",
     )
     require(TAIL_MASS_BUDGET < 2, "a permitted tail step need not be below two")
@@ -159,7 +167,7 @@ def verify_symbolic_reductions() -> dict[str, str]:
 
 
 def verify_horizon(horizon: int) -> dict[str, int | str]:
-    """Instantiate the symbolic reduction at one arbitrary integer horizon."""
+    """Check the rational bounds at a supplied integer horizon."""
 
     require_horizon(horizon)
     radius = perturbation_radius(horizon)

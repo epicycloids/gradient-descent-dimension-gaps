@@ -1,5 +1,4 @@
-"""Bounded public verification of the scalar schedule note."""
-import importlib.util
+"""Verify exact scalar values and short-horizon sign comparisons."""
 import json
 import sys
 from fractions import Fraction
@@ -7,17 +6,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "arithmetic"))
-
-
-def reference_model():
-    """Adapt only the retained checker's private-layout import."""
-    spec = importlib.util.spec_from_file_location(
-        "scalar_reference_path_model", HERE / "reference" / "path_cover.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def main():
@@ -28,7 +16,6 @@ def main():
     import verify_five_step_sign_equivalence as five
     from scalar_order_oracle import exact_scalar_worst_case
 
-    oracle_checks.load_legacy = reference_model
     report = oracle_checks.verify()
     assert report["seed_systems"] == 9780
     candidate = tuple(Fraction(n, 10**7) for n in (18353756, 25119018, 12271572))

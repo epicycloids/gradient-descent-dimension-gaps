@@ -62,6 +62,7 @@ jobs:
             notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex
             notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex
             notes/horizon-dimension-bounds/horizon-dimension-bounds.tex
+            notes/quadratic-huber-constant/quadratic-huber-constant.tex
           )
           build_paper() {
             local paper="$1"
@@ -89,6 +90,7 @@ jobs:
             dist/all-horizon-dimension-gaps.pdf
             dist/terminal-dimension-ceiling.pdf
             dist/horizon-dimension-bounds.pdf
+            dist/quadratic-huber-constant.pdf
           if-no-files-found: error
           retention-days: 14
 
@@ -119,6 +121,7 @@ jobs:
             dist/all-horizon-dimension-gaps.pdf
             dist/terminal-dimension-ceiling.pdf
             dist/horizon-dimension-bounds.pdf
+            dist/quadratic-huber-constant.pdf
           )
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
             gh release upload "${TAG_NAME}" "${assets[@]}" --clobber

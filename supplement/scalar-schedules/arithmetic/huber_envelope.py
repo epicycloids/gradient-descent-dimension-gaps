@@ -1,10 +1,9 @@
-"""Exact scale envelope for scalar Huber functions, not all convex functions.
+"""Exact maximum over scalar Huber functions with a fixed threshold ratio.
 
 For rational schedules, propagate the piecewise affine normalized trajectory
 and maximize its terminal Huber value divided by the initial scale squared.
-The positive/negative threshold ratio is fixed and can be asymmetric.
-The number of monotonicity pieces can grow rapidly; max_pieces is a deliberate
-local-compute limit, not an approximation. No solver is used.
+The positive and negative thresholds may differ. Raise an error if the
+number of affine pieces exceeds max_pieces.
 """
 
 from dataclasses import dataclass

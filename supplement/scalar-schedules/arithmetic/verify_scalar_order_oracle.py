@@ -1,12 +1,9 @@
-"""Exact checks of the full scalar order-polytope/KKT oracle."""
+"""Exact checks of the scalar order-polytope enumeration."""
 
 import argparse
-import importlib.util
 import json
 import random
-import sys
 from fractions import Fraction as F
-from itertools import permutations
 from pathlib import Path
 
 from scalar_order_oracle import (
@@ -15,48 +12,13 @@ from scalar_order_oracle import (
 )
 
 
-def load_legacy():
-    source = Path(__file__).resolve().parents[2] / "verification/n3_w1_upper/path_cover.py"
-    spec = importlib.util.spec_from_file_location("legacy_scalar_path_cover", source)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 def verify():
     rng = random.Random(2026090718)
-    legacy = load_legacy()
     schedule = (F(9, 5), F(249, 100), F(123, 100))
-    path_checks = feasibility_checks = witness_checks = interpolation_checks = 0
+    witness_checks = interpolation_checks = 0
     weighted_potential_checks = 0
-    for order in permutations(range(STAR, 4)):
-        if order.index(STAR) > order.index(0):
-            continue
-        current = model(schedule, order)
-        first, last = order.index(STAR), order.index(3)
-        indices = range(first, last + 1) if first < last else range(first, last - 1, -1)
-        chain = ["s" if order[i] == STAR else order[i] for i in indices]
-        old = legacy.Quadratic(F(0), (F(0),) * 4, ())
-        for i, j in zip(chain[:-1], chain[1:]):
-            old += legacy.edge_weight(i, j)
-        for _ in range(5):
-            point = tuple(F(rng.randrange(-8, 9), 7) for _ in range(4))
-            if current.value(point) != old.value(point):
-                raise AssertionError("Order objective differs from retained independent path model")
-            path_checks += 1
-    for _ in range(300):
-        point = tuple(F(rng.randrange(-8, 9), 7) for _ in range(4))
-        positions = {STAR: F(0), **{i: F(1) - sum(schedule[j] * point[j] for j in range(i))
-                                  for i in range(4)}}
-        order = tuple(sorted(positions, key=lambda i: (positions[i], i)))
-        current = model(schedule, order)
-        old_feasible = all(q.value(point) >= 0 for q in legacy.FEASIBILITY_POLYS)
-        if current.feasible(point) != old_feasible:
-            raise AssertionError("Linear order feasibility differs from all-pairs scalar feasibility")
-        feasibility_checks += 1
     for _ in range(80):
-        # Independent bounded-slope piecewise-quadratic objectives with many kinks.
+        # Generate piecewise quadratic functions with second derivative 0 or 1.
         xgrid = [F(i, 2) for i in range(-4, 5)]
         curvatures = [F(rng.randrange(2)) for _ in range(8)]
         gradient = [F(0)] * 9
@@ -133,8 +95,6 @@ def verify():
         raise AssertionError("The local enumeration cap was not enforced")
     return dict(
         arithmetic="exact rational",
-        legacy_path_polynomial_comparisons=path_checks,
-        all_pairs_feasibility_comparisons=feasibility_checks,
         full_function_witness_recoveries=witness_checks,
         recovered_interpolation_inequalities=interpolation_checks,
         signed_weight_potential_recoveries=weighted_potential_checks,

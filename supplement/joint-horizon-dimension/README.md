@@ -1,36 +1,23 @@
-# Horizon–dimension bounds: verification supplement
+# Joint horizon–dimension bounds
 
-This supplement verifies finite calculations used in [Gradient descent with predetermined steps: dimension, sign, and worst-case bounds](../../notes/horizon-dimension-bounds/horizon-dimension-bounds.tex).
+This supplement accompanies [Predetermined gradient descent: horizon, dimension, and step signs](../../notes/horizon-dimension-bounds/horizon-dimension-bounds.tex).
 
 From the collection root, run:
 
-~~~sh
+```sh
 uv run --frozen python supplement/joint-horizon-dimension/verify.py
-~~~
+```
 
-The root [pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock) specify python-flint 0.9.0 for Arb interval arithmetic. The other computations use the Python standard library. Run Python with assertions enabled.
+The real-step calculation uses directed interval arithmetic to verify the scalar inequalities in the proof: polynomial growth bounds, the deletion inequalities, the integral signs defining the critical exponent, its slope, and the weighted inequalities in the dimension bound. The certified exponent for dimension $N+1$ is $1.5570595$; the sublogarithmic dimension gain is $90207/1880000$.
 
-## Computations
+The upper-bound calculation uses integer arithmetic. It reconstructs the selected composition trees from [upper-splits.json.gz](certificates/upper-splits.json.gz), checks 8,388,604 joins, and verifies 2,097,152 seed inequalities. The paper proves how leaf replacement and unit-step padding extend these finite comparisons to every $N\ge2097151$. The joining steps use exact tree parameters; the integer quantities are one-sided bounds used for verification.
 
-The paper's subsection “The normalized sequence estimate” defines $J(\alpha,\lambda)$, which controls the exponential factor in Ye–Liu's product bound. The parameter $\alpha$ specifies the weight $W_\alpha(t)=\alpha t^{-1-\alpha}$, and $\lambda$ is the coefficient of a linear penalty in the pointwise maximization that defines the integrand. The program [certify_signed_sequence_slack.py](arithmetic/certify_signed_sequence_slack.py) separately checks two bounds. Both calculations use $\lambda=0.4506$, exact decimal parameters, and 128-bit Arb arithmetic:
+To run the smaller checks and verify the archive hash without reconstructing the large certificate, use:
 
-| $\alpha$ | Equal subintervals of $[0,1/2]$ | Certified inequality |
-|---|---:|---|
-| $0.6342$ | 512 | $J(0.6342,0.4506)<-1/20000$ |
-| $0.634161$ | 2,048 | $J(0.634161,0.4506)<-1/2500000$ |
+```sh
+uv run --frozen python supplement/joint-horizon-dimension/verify.py --quick
+```
 
-The first calculation reproduces Ye–Liu's Appendix B certificate. The second certifies a rational parameter closer to their reported numerical threshold. The returned interval encloses a computed upper bound for $J$ and may lie entirely above $J$. Floating-point calculations choose positive tangent points; the analytic tangent inequality is valid at every such point. The paper proves the tangent and quadrature inequalities used in the calculation.
+Quick mode omits the large upper-bound comparisons. The separate [small tree certificate](certificates/small-upper-trees.json) supplies the finite comparisons for the all-horizon upper bound with constant $(1+\sqrt2)/8$.
 
-The program also verifies:
-
-- Lower bounds on the reciprocal rate parameters $z$ of 1,020 saved composition trees with at most 511 leaves. In the paper's appendix “The constructive upper comparison,” the F-type trees give terminal objective bounds $1/(2z)$, and the S-type trees supply inputs to further compositions. The code [certify_upper_constants.py](arithmetic/certify_upper_constants.py) checks the saved parameter bounds from Grimmer–Shu–Wang's composition rules, the integer comparisons for the upper-bound constants, and rejection of a deliberately incorrect bound.
-- Eighty rational sample checks of the linear and cubic coefficient identities from odd Lagrange interpolation, and the resulting bounds from quadratic and Huber functions, including the exact one-step case. See the appendix “A sharper common scalar lower bound” and [verify_coefficient_huber_floor.py](arithmetic/verify_coefficient_huber_floor.py).
-- Ma–Chen and Jung–Cho–Yun examples: agreement between dynamic programming and direct enumeration, projection and interpolation inequalities, and the terminal-value identity for real steps. The checks are in [verify_dimension_chain.py](arithmetic/verify_dimension_chain.py) and [verify_checkpoint_chain.py](arithmetic/verify_checkpoint_chain.py). The latter also runs a floating-point diagnostic of the inequality in the paper's lemma “Checkpoint selection with fixed gaps.”
-
-## Mathematical inputs
-
-The general dimension bounds use the spectral estimates, weighted selection argument, and restriction to consecutive checkpoints proved in the paper. They also use the cited hard-instance constructions and sequence theorems of Ma–Chen, Jung–Cho–Yun, and Ye–Liu. The finite checks test implementations of those constructions on particular examples.
-
-In “Parameters for the sequence estimate,” the paper proves $J(4/5,1/2)<-3/28$ analytically. The asymptotic scalar coefficient bound also has an analytic proof, using trigonometric identities; its finite rational checks are listed above. The paper gives full references for the inequalities and composition rules.
-
-The mathematical programs are in [arithmetic/](arithmetic/). The file [certificates/upper-trees.json](certificates/upper-trees.json) records the selected trees and integer rate bounds; routine verification replays those saved trees. [SHA256SUMS](SHA256SUMS) records the files in this supplement, which are also covered by the [root manifest](../../SHA256SUMS).
+The paper supplies the smooth convex realizations, subset-selection arguments, and dimension estimates. The programs certify the finite arithmetic used in those proofs. Run with assertions enabled. The root environment fixes python-flint for directed interval arithmetic, and [SHA256SUMS](SHA256SUMS) records the supplement files.

@@ -1,36 +1,13 @@
-# Exact checker for the robust three-step constructions
+# Three-step interpolation and perturbation bounds
 
-This checker verifies the rational arithmetic for the two dimension-gap
-theorems in
-[Three-step dimension gaps for gradient descent](../../notes/three-step-dimension-gaps/three-step-dimension-gaps.tex).
-Both constructions use the same planar interpolation data at the schedule
-$a=(9/5,249/100,123/100)$. Schedule cubes are centered at $a$, with
-radius measured in the maximum norm.
+This supplement checks the rational calculations in [Three-step dimension gaps for gradient descent](../../notes/three-step-dimension-gaps/three-step-dimension-gaps.tex). Both constructions use the center schedule $a=(9/5,249/100,123/100)$ and the same planar starting point and gradients. The sampled function values differ.
 
-- For each schedule in the radius-$1/59$ cube, the theorem “Pointwise
-  gap; exact radius” constructs a planar interpolating function using fixed
-  function values, with terminal target $C=47267401/737500000$.
-  The checker verifies these values, the obstruction on the direct
-  interpolation edge beyond that radius, and the bounds that transfer the
-  scalar certificate across the cube. The scalar upper bound is
-  $S=15507969961/242347220000$, with exact positive gap $C-S$.
-- The theorem “A common adversary on a schedule cube” gives one explicit
-  convex function with a $1$-Lipschitz gradient that witnesses a dimension
-  gap throughout the radius-$3/196$ cube. Its terminal value at the center
-  schedule is $L=828889/12500000$.
+- On the cube $\|h-a\|_\infty\le1/59$, the fixed sample values interpolate for every schedule. Their terminal value is $C=47267401/737500000$, above the scalar upper bound $S=15507969961/242347220000$. The direct interpolation inequality from the minimizer to the terminal point rules out a larger radius for these gradients and this terminal target.
+- On the cube $\|h-a\|_\infty\le3/196$, one explicit function has terminal value above every scalar instance. Its center value is $L=828889/12500000$.
 
-The checker evaluates the slacks of all 20 directed interpolation edges at
-the 8 vertices of the radius-$1/59$ cube, for a total of
-$20\times8=160$ checks. It enumerates all 84 simple directed cycles and
-all 16 simple paths from the stationary node to the terminal node. It also
-verifies the interpolation data and iterate locations at the center schedule,
-the piecewise formulas defining the function by convex conjugation, and the
-step-size ranges and rational stability bounds used on the
-radius-$3/196$ cube.
+The program checks all 20 directed interpolation inequalities at each of the eight vertices of the larger cube. It also checks the 20 center inequalities, the quadratic branches defining the conjugate construction, the gradient norm bounds, and the rational trajectory and objective estimates. Additional graph checks enumerate the 84 simple directed cycles and the 16 simple paths from the minimizer to the terminal point.
 
-The checker uses only the Python standard library. The root
-[pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock) specify the
-shared environment for the collection. From the collection root, run:
+From the collection root, run:
 
 ```console
 uv run --frozen python \
@@ -39,12 +16,6 @@ uv run --frozen python -m unittest \
   supplement/robust-interpolation/test_robust_potential_gap.py
 ```
 
-To check the paper and supplement files against the release checksums, run
-`sha256sum -c SHA256SUMS` from this directory.
+The checker uses the Python standard library and rejects `python -O`. The shared environment is specified by the root [pyproject.toml](../../pyproject.toml) and [uv.lock](../../uv.lock). From this supplement directory, `sha256sum -c SHA256SUMS` checks the release files.
 
-The paper proves or cites the smooth-convex interpolation theorem,
-shortest-path characterization, cocoercivity argument, and interpretation of
-the scalar certificate. The full
-[scalar covering certificate](../dimension-gap/README.md) is in the
-dimension-gap supplement. The program uses explicit validation and rejects
-`python -O`.
+The paper proves the interpolation and stability arguments. The [scalar supplement](../scalar-schedules/README.md) computes the exact center value $W_1(a)=25/602$ used in the scalar perturbation estimate.
