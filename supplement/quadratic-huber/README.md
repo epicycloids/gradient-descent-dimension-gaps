@@ -1,28 +1,20 @@
-# Quadratic--Huber lower bound
+# Quadratic–Huber elliptic constant
 
-This supplement contains the rational certificate for
-[An elliptic constant in lower bounds for gradient descent](../../notes/quadratic-huber-constant/quadratic-huber-constant.tex).
+This supplement verifies the rational interval enclosures for [An elliptic constant in lower bounds for gradient descent](../../notes/quadratic-huber-constant/quadratic-huber-constant.tex).
 
-From this directory, run:
+From the repository root, run:
 
 ```sh
-python3 verify.py
+uv run --frozen python supplement/quadratic-huber/verify.py
 ```
 
-The program uses only Python's standard library and prints:
+(or run `python3 verify.py` directly from this directory). The script uses only Python's standard library (`fractions.Fraction`) and prints:
 
 ```text
 PASS: 0.58413072912712 < q_* < 0.58413072912713
 PASS: 0.304194775980 < C < 0.304194775981
 ```
 
-The elliptic integrals use the modulus `q`. The verifier bounds their
-power series through degree 60 with explicit geometric tails, encloses
-`pi` using rational alternating sums in Machin's identity, and checks
-opposite signs of the scalar equation at rational endpoints. The
-monotonicity proved in the paper then places its unique root between
-those endpoints. The resulting interval for the constant is compared
-directly with the displayed rational decimal bounds.
+For $`v(q)=2E(q)-K(q)`$ and $`H(q)=K(q)/v(q)-1+2q^2-v(q)^2`$, the verifier bounds the power series of the complete elliptic integrals $`K(q)`$ and $`E(q)`$ through degree $`60`$ in $`q^2`$ with explicit geometric series remainders, encloses $`\pi`$ via alternating partial sums in Machin's identity $`\pi=16\arctan(1/5)-4\arctan(1/239)`$, and checks that $`v(q_+)>0`$ and $`H(q_-)<0<H(q_+)`$ at the rational endpoints $`q_-=0.58413072912712`$ and $`q_+=0.58413072912713`$. By the strict monotonicity of $`H(q)`$ and $`K(q)/v(q)`$ on $`(0,q_0)`$ proved in the paper, this certifies the enclosures for $`q_*`$ and $`C=\frac18(K(q_*)/v(q_*))^2`$.
 
-The checks remain active with Python's `-O` option. No third-party
-packages, external data, or network access are required.
+The checks do not rely on `assert` statements and remain active under `python -O`. From this directory, `sha256sum -c SHA256SUMS` checks the supplement manifest.

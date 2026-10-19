@@ -1,1184 +1,1048 @@
-\section{Nonnegative schedules}\label{nn:section}
+\section{Lower bounds for nonnegative schedules}
+\label{nn:section}
 
-We adapt the backward-trajectory and adjacent-coordinate construction of
-Ye--Liu~\cite[Lemmas~2.2, 3.1, and 3.2; Appendix~A]{yl-silver}, which
-develops the checkpoint constructions of Ma--Chen~\cite[Theorem~4.1]{mc}
-and Jung--Cho--Yun~\cite[Section~2]{jcy}. We use an arcsine profile with
-explicit turning cost and allow its parameters to vary between checkpoints.
-A selection of $q$ steps, called checkpoints, gives a lower-bound
-instance in $q+1$ coordinates. The unselected steps between consecutive
-checkpoints form a gap; its mass is their sum. The local construction
-and the selection estimate below prove the following bound, with
-$s,D,\kappa_0,a_+$ as defined in Section~1.
-\begin{theorem}\label{nn:joint}
-There are positive constants $c,C,C_d,N_0$ such that, for
-$N\ge N_0$ and $d\ge C_d\log N$, writing $L=\log N$,
-\begin{equation}\label{nn:joint-bound}
- V^+_{N,d}\ge cN^{-s}L^{-\kappa_0}
- \exp\left\{-a_+\frac{L^2}{d}-C\frac{L^3}{d^2}\right\}.
+We adapt the backward-trajectory and adjacent-coordinate construction of Ye and
+Liu~\cite[Lemmas~2.2, 3.1, and 3.2; Appendix~A]{yl-silver}, which builds on the
+checkpoint constructions of Ma and Chen~\cite[Theorem~4.1]{mc} and Jung, Cho,
+and Yun~\cite[Section~2]{jcy}. Given a nonnegative schedule, selecting \(q\)
+large ``checkpoint'' steps \(b_1,\ldots,b_q\) partitions the remaining steps
+into \(q\) intervening gaps of sums \(S_1,\ldots,S_q\) and a terminal gap of sum
+\(T\). Each pair \((S_i,b_i)\) is realized by a two-dimensional local block that
+transfers activity from coordinate \(i\) to coordinate \(i+1\), producing a
+globally \(1\)-smooth convex instance in \(\R^{q+1}\). By choosing an arcsine
+turning profile whose parameters depend on the checkpoint size \(b_i\), we
+obtain a transfer kernel with leading factor \(c(b)=1+\pi^2/(4\log b)+o((\log b)^{-1})\),
+which together with our weighted splitting potential and finite checkpoint
+insertion yields the following theorem (with \(s,D,\kappa_0,a_+\) as in
+Section~1).
+
+\begin{theorem}[Joint horizon--dimension bound for nonnegative schedules]
+\label{nn:joint}
+There exist positive constants \(c,C,C_d,N_0\) such that for all \(N\ge N_0\)
+and \(d\ge C_d\log N\), writing \(L=\log N\),
+\begin{equation}
+  V^+_{N,d}\ge cN^{-s}L^{-\kappa_0}
+  \exp\left\{-a_+\frac{L^2}{d}-C\frac{L^3}{d^2}\right\}.
+  \label{nn:joint-bound}
 \end{equation}
-Also, for all $N\ge1$,
-\begin{equation}\label{nn:full-dimension}
- V^+_{N,N+1}\ge cN^{-s}[\log(N+2)]^{-\kappa_0}.
+Moreover, for every \(N\ge1\),
+\begin{equation}
+  V^+_{N,N+1}\ge cN^{-s}[\log(N+2)]^{-\kappa_0}.
+  \label{nn:full-dimension}
 \end{equation}
 \end{theorem}
-\subsection{A local arc and its smooth convex realization}
 
-\begin{lemma}[Discrete turning]\label{nn:turning}
-Let $P$ be a positive smooth function on $[0,1]$, with
-$P(1)=\epsilon>0$. Put
+\subsection{Arcsine turning and smooth convex realization}
+
+Consider a smooth curve \(v(q)=(P(q),-q)\) in the fourth quadrant of \(\R^2\)
+for \(q\in[0,1]\). When \(P\) is strictly decreasing and strictly concave, the
+convex body \(\mathcal K_0=\operatorname{conv}\bigl(\{0\}\cup v([0,1])\bigr)\)
+has outward normal \(n(q)=(1,-M(q))\) at each interior point \(v(q)\)
+(\(0<q<1\)), where \(M(q)=-P'(q)>0\), so a point \(r\) projects orthogonally
+onto \(\mathcal K_0\) at \(v(q)\) (\(0<q<1\)) if and only if
+\(r=v(q)+\tau n(q)\) for some \(\tau\ge0\). The next lemma constructs a
+gradient-descent trajectory backwards from \(v(1)=(\epsilon,-1)\) along these
+normal rays and bounds the total step mass spent while \(q>0\).
+
+\begin{lemma}[Discrete turning along a normal-cone arc]
+\label{nn:turning}
+Let \(P:[0,1]\to(0,\infty)\) be smooth with \(P(1)=\epsilon>0\), and set
 \[
- v(q)=(P(q),-q),\qquad M(q)=-P'(q),\qquad
- \omega(q)=P(q)M(q)-q.
+  v(q)=\bigl(P(q),-q\bigr),
+  \qquad
+  M(q)=-P'(q),
+  \qquad
+  \omega(q)=P(q)M(q)-q.
 \]
-Suppose $M>0$, $\omega>0$, and $\omega'\ge0$.
-For every finite list of nonnegative steps there is a backward
-trajectory ending at $v(1)$ whose gradient at each point is its
-projection onto $\operatorname{conv}(0,v([0,1]))$.
-The parameters $q$ decrease along the backward trajectory.
-If $H_{\rm turn}$ is the sum of steps whose projected point has $q>0$,
-then
-\begin{equation}\label{nn:turning-bound}
- \log(1+H_{\rm turn})
- \le I:=\int_0^1\frac{1+\omega'(q)+M(q)^2}{\omega(q)}\,dq.
+Suppose \(M>0\), \(\omega>0\), and \(\omega'\ge0\) on \([0,1]\). For every
+finite list of nonnegative steps, there exists a backward trajectory ending at
+\(v(1)\) whose gradient at each iterate is its Euclidean projection onto
+\(\operatorname{conv}\bigl(\{0\}\cup v([0,1])\bigr)\), with arc parameters \(q\)
+nonincreasing along the backward trajectory. If \(H_{\rm turn}\) denotes the sum
+of all steps whose projected gradient \(v(q)\) has \(q>0\), then
+\begin{equation}
+  \log(1+H_{\rm turn})
+  \le I:=\int_0^1\frac{1+\omega'(q)+M(q)^2}{\omega(q)}\,dq.
+  \label{nn:turning-bound}
 \end{equation}
 \end{lemma}
+
 \begin{proof}
-The identity $PM'=1+M^2+\omega'$ implies $M'>0$ and $P''<0$.
-The vector $n(q)=(1,-M(q))$ supports the gradient body at $v(q)$:
-the assertion against other arc points is the tangent inequality
-for $P$, and its support gap against zero is $P(q)+qM(q)>0$.
+Differentiating \(\omega=PM-q\) gives \(PM'=1+M^2+\omega'>0\), so \(M'>0\) and
+\(P''=-M'<0\). By strict concavity of \(P\), the vector \(n(q)=(1,-M(q))\) is an
+outward normal to \(\operatorname{conv}\bigl(\{0\}\cup v([0,1])\bigr)\) at
+\(v(q)\): its inner product with \(v(q)-v(\tilde q)\) is nonnegative by the
+tangent inequality for \(P\), and its inner product with \(v(q)-0\) is
+\(P(q)+qM(q)>0\).
 
-Suppose the current backward point is
-$r=v(Q)+\tau_Qn(Q)=(u,-y)$, where $Q>0$ and $\tau_Q\ge0$.
-For $0\le q\le Q$, define
+Suppose the current backward iterate is \(r=v(Q)+\tau_Qn(Q)=(u,-y)\) with
+\(Q\in(0,1]\) and \(\tau_Q\ge0\). To take a backward step \(r_{\rm new}=r+hv(q)\)
+that lies on the normal ray \(v(q)+\tau_{\rm new}n(q)\) at some \(q\in[0,Q]\),
+we require \(r+(h-1)v(q)=\tau_{\rm new}n(q)\), which equates to
 \[
- h(q)=\frac{(Q-q)+(P(q)-P(Q))M(q)+
-                    \tau_Q(M(Q)-M(q))}{\omega(q)}.
+  h=\frac{(Q-q)+\bigl(P(q)-P(Q)\bigr)M(q)+\tau_Q\bigl(M(Q)-M(q)\bigr)}{\omega(q)}
+  =:h(q).
 \]
-This continuous nonnegative function has $h(Q)=0$.
-For a prescribed step $0\le h<h(0)$, choose a root $h(q)=h$.
-The identity
-$h\omega(q)=y-uM(q)+\omega(q)$ gives
-$r+h v(q)-v(q)=\tau_{\rm new}n(q)$, where
+As \(q\) decreases from \(Q\) to \(0\), \(h(q)\) is continuous, nonnegative, and
+satisfies \(h(Q)=0\). For any prescribed step \(0\le h<h(0)\), the intermediate
+value theorem supplies a root \(q\in(0,Q]\) with \(h(q)=h\). At this root,
+\(h\omega(q)=y-uM(q)+\omega(q)\) and \(r+hv(q)=v(q)+\tau_{\rm new}n(q)\) with
 \[
- \tau_{\rm new}=u+(h-1)P(q)\ge\tau_Q.
+  \tau_{\rm new}=u+(h-1)P(q)\ge\tau_Q\ge0,
 \]
-Indeed, $h\omega(q)\ge(P(q)-P(Q))M(q)$ and
-$\omega(q)\le P(q)M(q)$ imply
-$hP(q)\ge P(q)-P(Q)$. Thus the required projection is valid.
-If $h\ge h(0)$, use $q=0$. The inequality is then
-$y\le M(0)[u+(h-1)P(0)]$; the residual is a nonnegative
-combination of $(1,-M(0))$ and $(1,0)$.
-Once $q=0$ is reached, all earlier steps use this endpoint.
-Starting at $(\epsilon,-1)$, the backward coordinates satisfy
-$u\ge\epsilon$, $y\ge1$, and $y/u\le1/\epsilon$.
+because \(h\omega(q)\ge(P(q)-P(Q))M(q)\) and \(\omega(q)\le P(q)M(q)\) imply
+\(hP(q)\ge P(q)-P(Q)\). If instead \(h\ge h(0)\), we set \(q=0\); then
+\(y\le M(0)[u+(h-1)P(0)]\), so the residual \(r+hv(0)-v(0)\) is a nonnegative
+linear combination of \((1,-M(0))\) and \((1,0)\) (and hence lies in the normal
+cone to \(\operatorname{conv}(\{0\}\cup v([0,1]))\) at \(v(0)\)), and all
+earlier steps remain at \(q=0\). Starting from \(r_{\rm end}=v(1)=(\epsilon,-1)\) (where \(Q=1\) and
+\(\tau_1=0\)), every backward iterate satisfies \(u\ge\epsilon\), \(y\ge1\), and
+\(y/u\le1/\epsilon\).
 
-At a curved step, the projection equation yields
+At each curved step (\(q>0\)), the relation
+\(h\omega(q)=u[M(Q)-M(q)]-\omega(Q)+\omega(q)\le u[M(Q)-M(q)]\) gives
 \[
- h\omega(q)=u[M(Q)-M(q)]-\omega(Q)+\omega(q),
- \qquad
- \frac{u_{\rm new}}u
- \le1+\frac{P(q)}{\omega(q)}[M(Q)-M(q)].
+  \frac{u_{\rm new}}{u}
+  =1+\frac{hP(q)}{u}
+  \le1+\frac{P(q)}{\omega(q)}\bigl[M(Q)-M(q)\bigr].
 \]
-Regarding $P,\omega$ as functions of $m=M(q)$, choose a positive
-function $B$ with $B'/B=P/\omega$. Direct differentiation gives
+Viewing \(P\) and \(\omega\) as functions of \(m=M(q)\) (since \(M'>0\)), choose
+a positive function \(B(m)\) satisfying \(B'(m)/B(m)=P(q)/\omega(q)\). Direct
+differentiation gives
 \[
- \frac{B''}{B}
- =\frac{P^2M'-M\omega-P\omega'}{\omega^2M'}
- =\frac{P+qM}{\omega^2M'}>0.
+  \frac{B''(m)}{B(m)}
+  =\frac{P^2M'-M\omega-P\omega'}{\omega^2M'}
+  =\frac{P+qM}{\omega^2M'}>0,
 \]
-The tangent inequality for $B$ bounds the preceding ratio by
-$B(M(Q))/B(M(q))$. These ratios telescope over all curved steps.
-Their first-coordinate increase is at least
-$\epsilon H_{\rm turn}$, so
+so \(B\) is strictly convex in \(m\). By the tangent inequality for \(B\),
 \[
- 1+H_{\rm turn}\le\frac{B(M(1))}{B(M(0))},\qquad
- \log\frac{B(M(1))}{B(M(0))}
- =\int_0^1\frac{PM'}{\omega}\,dq=I.
+  \frac{u_{\rm new}}{u}
+  \le1+\frac{B'(m)}{B(m)}(M(Q)-m)
+  \le\frac{B(M(Q))}{B(M(q))}.
+\]
+Multiplying these bounds over all curved backward steps telescopes the right-hand
+side to at most \(B(M(1))/B(M(0))\), while the first coordinate increases from
+\(\epsilon\) to at least \(\epsilon(1+H_{\rm turn})\). Therefore
+\[
+  \log(1+H_{\rm turn})
+  \le\log\frac{B(M(1))}{B(M(0))}
+  =\int_0^1\frac{P(q)M'(q)}{\omega(q)}\,dq=I.\qedhere
 \]
 \end{proof}
 
-\begin{lemma}[Arcsine transfer]\label{nn:arc}
-For $0<\epsilon,\gamma\le1/2$, put
+\begin{lemma}[Arcsine two-dimensional transfer block]
+\label{nn:arc}
+For \(0<\epsilon,\gamma\le1/2\), set
 \[
- c_{\rm arc}=\sqrt{1+2\gamma+\epsilon^2},\qquad
- a_{\rm arc}
- =8\exp\left\{\frac{\pi^2(1+\epsilon^2)}{4\gamma}+1\right\}
-       \epsilon^{-4}.
+  c_{\rm arc}=\sqrt{1+2\gamma+\epsilon^2},
+  \qquad
+  a_{\rm arc}
+  =8\exp\left\{\frac{\pi^2(1+\epsilon^2)}{4\gamma}+1\right\}\epsilon^{-4}.
 \]
-For any nonnegative gap of total mass $S$, a following step
-$\beta\ge1+\epsilon^{-2}$, and
-$C_{\rm off}\ge c_{\rm arc}a_{\rm arc}/2$, there is a nonnegative
-convex $1$-smooth function on $\R^2$ whose trajectory from $(1,0)$
-ends at $(U,Y+G)$, where
+For any finite list of nonnegative gap steps with sum \(S\), any following
+checkpoint step \(\beta\ge1+\epsilon^{-2}\), and any offset
+\(C_{\rm off}\ge c_{\rm arc}a_{\rm arc}/2\), there exists a nonnegative convex
+\(1\)-smooth function \(f:\R^2\to\R\) whose gradient-descent trajectory starting
+at \((1,0)\) traverses the gap and checkpoint to end at \((U,Y+G)\), where
 \[
- G=\frac{\beta}{c_{\rm arc}S+\epsilon\beta+C_{\rm off}},
- \qquad U,Y\ge0.
+  G=\frac{\beta}{c_{\rm arc}S+\epsilon\beta+C_{\rm off}},
+  \qquad U,Y\ge0.
 \]
-The function is zero on both rectangles
-$\{z_1\le0,z_2\ge0\}$ and $\{z_1\le U,z_2\ge Y\}$.
-During the gap the first coordinate decreases and remains at least
-$U$, while the second increases from zero to $Y$.
+Moreover, \(f\) vanishes identically on both rectangles
+\(\{z_1\le0,\ z_2\ge0\}\) and \(\{z_1\le U,\ z_2\ge Y\}\); during the gap, the
+first coordinate decreases while remaining at least \(U\), and the second
+coordinate increases from \(0\) to \(Y\).
 \end{lemma}
+
 \begin{proof}
-Write $C=1+\epsilon^2$, $A_\epsilon=\arcsin(C^{-1/2})$, and use
+Set \(C=1+\epsilon^2\) and \(A_\epsilon=\arcsin(C^{-1/2})<\pi/2\), and define
+\(\omega,P:[0,1]\to(0,\infty)\) by
 \[
- \omega(q)=\frac{\gamma}{A_\epsilon\sqrt{C-q^2}},\qquad
- P(q)^2=C-q^2+\frac{2\gamma}{A_\epsilon}
-       \left[A_\epsilon-\arcsin(q/\sqrt C)\right].
+  \omega(q)=\frac{\gamma}{A_\epsilon\sqrt{C-q^2}},
+  \qquad
+  P(q)^2=C-q^2+\frac{2\gamma}{A_\epsilon}
+        \bigl[A_\epsilon-\arcsin(q/\sqrt C)\bigr].
 \]
-Then $P(1)=\epsilon$, $P(0)=c_{\rm arc}$,
-$-PP'=q+\omega$, $\omega'\ge0$, and $\int_0^1\omega=\gamma$.
-The hypotheses of Lemma~\ref{nn:turning} hold. Since
-$M=(q+\omega)/P$ and $P^2\ge C-q^2$,
+Then \(P(1)=\epsilon\), \(P(0)=c_{\rm arc}\), \(-PP'=q+\omega\),
+\(\omega'\ge0\), and \(\int_0^1\omega(q)\,dq=\gamma\), so Lemma~\ref{nn:turning}
+applies. Using \(M=(q+\omega)/P\) and \(P^2\ge C-q^2\), we bound the three parts
+of the integral \(I\) in \eqref{nn:turning-bound}:
 \[
- \int_0^1\left(\frac1\omega+\frac{q^2}{\omega P^2}\right)dq
- \le\frac{C A_\epsilon^2}{\gamma},
- \quad
- \int_0^1\frac{\omega'}{\omega}\,dq=\log\frac{\sqrt C}{\epsilon},
- \quad
- \int_0^1\frac{2q+\omega}{P^2}\,dq
- \le\log\frac{c_{\rm arc}^2}{\epsilon^2}.
+  \int_0^1\left(\frac1\omega+\frac{q^2}{\omega P^2}\right)dq
+  \le\frac{C A_\epsilon^2}{\gamma},
+  \qquad
+  \int_0^1\frac{\omega'}{\omega}\,dq=\log\frac{\sqrt C}{\epsilon},
+  \qquad
+  \int_0^1\frac{2q+\omega}{P^2}\,dq
+  \le\log\frac{c_{\rm arc}^2}{\epsilon^2}.
 \]
-Here $c_{\rm arc}^2\sqrt C\le9\sqrt5/8<e$. Consequently
+Since \(c_{\rm arc}^2\sqrt C\le\frac94\cdot\frac{\sqrt5}{2}<e\) and
+\(A_\epsilon<\pi/2\), we obtain
 \[
- I<\frac{\pi^2(1+\epsilon^2)}{4\gamma}
-        +1+3\log(1/\epsilon).
+  I<\frac{\pi^2(1+\epsilon^2)}{4\gamma}+1+3\log\frac1\epsilon.
 \]
 
-Apply the backward construction to the gap. If its projected
-gradients are $v(q_j)$, write
-$P_{\rm sum}=\sum h_jP(q_j)$ and $Q_{\rm sum}=\sum h_jq_j$.
-Then $P_{\rm sum}\le c_{\rm arc}S$ and
-$Q_{\rm sum}\le H_{\rm turn}$. Set
+Apply Lemma~\ref{nn:turning} to the gap steps. Writing \(v(q_j)\) for the
+projected gradients along the gap, set \(P_{\rm sum}=\sum h_jP(q_j)\le c_{\rm arc}S\)
+and \(Q_{\rm sum}=\sum h_jq_j\le H_{\rm turn}\). Define the scale factor and
+translation
 \[
- \rho=(c_{\rm arc}S+\epsilon\beta+C_{\rm off})^{-1},
- \quad
- r_0=(\epsilon+P_{\rm sum},-1-Q_{\rm sum}),\quad
- z_\circ=(1,0)-\rho r_0.
+  \rho=\bigl(c_{\rm arc}S+\epsilon\beta+C_{\rm off}\bigr)^{-1},
+  \qquad
+  r_0=(\epsilon+P_{\rm sum},-1-Q_{\rm sum}),
+  \qquad
+  z_\circ=(1,0)-\rho r_0.
 \]
-Let $\mathcal K$ be the convex hull of zero and the finitely many
-gradients used, including $v(1)$, and define
+Let \(\mathcal K\) be the convex hull of \(0\) and the finitely many gradients
+\(v(q_j)\) used (including \(v(1)=(\epsilon,-1)\)), and define \(f:\R^2\to\R\) as
+the Moreau envelope of the support function of \(\rho\mathcal K\) centered at
+\(z_\circ\):
 \[
- f(z)=\max_{g\in\rho\mathcal K}
-       \left\{\langle g,z-z_\circ\rangle-\frac12\norm g^2\right\}.
+  f(z)=\max_{g\in\rho\mathcal K}
+       \left\{\ip{g}{z-z_\circ}-\frac12\norm g^2\right\}.
 \]
-This is the Moreau envelope of the translated support function.
-Its maximizing vector is $\Pi_{\rho\mathcal K}(z-z_\circ)$.
-The projection variational inequalities imply
-$\norm{\Pi x-\Pi y}^2\le\langle\Pi x-\Pi y,x-y\rangle$;
-thus $f$ is convex and $1$-smooth. The backward projection equations
-give exactly its prescribed gradient-descent trajectory.
+The unique maximizer is \(\nabla f(z)=\Pi_{\rho\mathcal K}(z-z_\circ)\), which is
+\(1\)-Lipschitz and cocoercive by the projection variational inequality, so \(f\)
+is convex and \(1\)-smooth. By construction of \(z_\circ\), the scaled backward
+trajectory from \((1,0)\) under the gap steps and checkpoint \(\beta\) has
+gradients \(\rho v(q_j)\) and \(\rho v(1)\).
 
-Put $C_{\rm req}=\epsilon+(1+H_{\rm turn})/\epsilon$.
-The bound on $I$ shows
-$c_{\rm arc}a_{\rm arc}/2\ge C_{\rm req}$.
-For every retained gradient,
+Since \(1+H_{\rm turn}\le e^I<\frac18\epsilon a_{\rm arc}\), we have
+\(C_{\rm off}\ge\frac12 c_{\rm arc}a_{\rm arc}\ge\epsilon+(1+H_{\rm turn})/\epsilon\).
+For every retained gradient \(v(q)=(P(q),-q)\),
 \[
- \langle v(q),z_\circ\rangle
- \ge\rho P(q)\left[
- C_{\rm off}-\epsilon-\frac{1+H_{\rm turn}}{\epsilon}\right]\ge0.
+  \ip{v(q)}{z_\circ}
+  \ge\rho P(q)\left[C_{\rm off}-\epsilon-\frac{1+H_{\rm turn}}{\epsilon}\right]
+  \ge0.
 \]
-Since its components have signs $(+,-)$, every supporting affine
-form is nonpositive on the first stated rectangle; there $f=0$.
-Immediately before the checkpoint the point is
-$(1-\rho P_{\rm sum},\rho Q_{\rm sum})$. After it, set
+Because \(P(q)>0\) and \(-q\le0\), every linear form \(\ip{g}{z-z_\circ}\)
+(\(g\in\rho\mathcal K\)) is nonpositive on \(\{z_1\le0,\ z_2\ge0\}\), so \(f=0\)
+there. Just before the checkpoint \(\beta\), the iterate is
+\((1-\rho P_{\rm sum},\rho Q_{\rm sum})\); after the checkpoint \(\beta\) with
+gradient \(\rho(\epsilon,-1)\), the iterate is \((U,Y+G)\) where
 \[
- U=1-\rho(P_{\rm sum}+\epsilon\beta)\ge0,\qquad
- Y=\rho Q_{\rm sum},\qquad G=\rho\beta.
+  U=1-\rho(P_{\rm sum}+\epsilon\beta)\ge0,
+  \qquad
+  Y=\rho Q_{\rm sum}\ge0,
+  \qquad
+  G=\rho\beta.
 \]
-For every retained gradient,
+At \((U,Y)\), every retained gradient satisfies
 \[
- \langle v(q),(U,Y)-z_\circ\rangle
- =\rho[(1-\beta)\epsilon P(q)+q]\le0,
+  \ip{v(q)}{(U,Y)-z_\circ}
+  =\rho\bigl[(1-\beta)\epsilon P(q)+q\bigr]\le0
 \]
-because $q/P(q)\le1/\epsilon$.
-This gives the second zero rectangle. The coordinate monotonicity
-follows from the signs of the gradients.
+because \(q/P(q)\le1/\epsilon\) and \(\beta\ge1+\epsilon^{-2}\). Thus \(f=0\) on
+\(\{z_1\le U,\ z_2\ge Y\}\) as well, and the signs \((+,-)\) of the gradients
+give the stated coordinate monotonicity.
 \end{proof}
 
-Fix $C_0=\pi^2/4$ and $B_*=\exp(4096)$. For $b\ge B_*$, define
-\begin{equation}\label{nn:kernel}
- c(b)=1+\frac{C_0}{\log b}
-             +\frac{24C_0\log\log b}{(\log b)^2},
- \qquad e(b)=\frac2{(\log b)^4},\qquad
- K_b(S)=\frac{c(b)(a+S)}b+e(b).
+Fix \(C_0=\pi^2/4\) and \(B_*=\exp(4096)\). For \(b\ge B_*\), define the
+size-dependent turning coefficient, additive error, and transfer kernel by
+\begin{equation}
+  c(b)=1+\frac{C_0}{\log b}
+         +\frac{24C_0\log\log b}{(\log b)^2},
+  \qquad
+  e(b)=\frac2{(\log b)^4},
+  \qquad
+  K_b(S)=\frac{c(b)(a+S)}b+e(b),
+  \label{nn:kernel}
 \end{equation}
-The fixed offset $a$ will be chosen below.
+where the fixed offset \(a\ge1\) will be chosen in Lemma~\ref{nn:scalar}.
 
-\begin{lemma}[Kernel and coordinate count]\label{nn:realization}
-For every $a\ge1$, every nonnegative schedule, and every selection
-of $q$ steps $b_i\ge B_*$, let $S_i$ be the intervening gap masses
-and $T$ the final gap. There is an admissible function on $\R^{q+1}$
-with initial point $e_1$, minimizer zero, and terminal value
-\begin{equation}\label{nn:objective}
- \frac1{4(1+T)}\prod_{i=1}^q K_{b_i}(S_i)^{-2}.
+\begin{lemma}[Adjacent-coordinate chaining and kernel realization]
+\label{nn:realization}
+For every \(a\ge1\), every nonnegative schedule, and every selection of \(q\)
+checkpoints \(b_1,\ldots,b_q\ge B_*\) with intervening gap sums
+\(S_1,\ldots,S_q\) and final gap sum \(T\), there is an admissible function
+\(F\in\mathcal F_{q+1}\) with initial point \(e_1\), minimizer \(0\), and
+terminal value
+\begin{equation}
+  F(x_N)-F(0)=\frac1{4(1+T)}\prod_{i=1}^q K_{b_i}(S_i)^{-2}
+  \label{nn:objective}
 \end{equation}
-For $q=0$ the empty product is one.
-The coefficient functions $c,e$ decrease, $c\le5/4$, and, writing
-$\Delta(b)=e(b)b/c(b)$ and $B(b)=b-\Delta(b)$,
-\begin{equation}\label{nn:moved-mass}
- 0<\Delta(b)<b/50,\qquad
- \Delta(b)\le\frac{3B(b)}{[\log B(b)]^4}.
+(where the empty product for \(q=0\) is \(1\)). Moreover, \(c(b)\) and \(e(b)\)
+are decreasing on \([B_*,\infty)\) with \(c(b)\le5/4\), and writing
+\(\Delta(b)=e(b)b/c(b)\) and \(B(b)=b-\Delta(b)\), we have
+\begin{equation}
+  0<\Delta(b)<\frac b{50},
+  \qquad
+  \Delta(b)\le\frac{3B(b)}{[\log B(b)]^4}.
+  \label{nn:moved-mass}
 \end{equation}
 \end{lemma}
+
 \begin{proof}
-For $t=\log b\ge4096$, use
-$\epsilon=t^{-4}$ and $\gamma=C_0/(t-22\log t)$ in
-Lemma~\ref{nn:arc}. Since $22\log t/t<1/20$,
+For \(t=\log b\ge4096\), set \(\epsilon=t^{-4}\) and
+\(\gamma=C_0/(t-22\log t)\) in Lemma~\ref{nn:arc}. Since \(22\log t/t<1/20\), we
+have
 \[
- a_{\rm arc}
- =8e\,\frac b{t^6}\exp\{(t-22\log t)t^{-8}\}
- <24b/t^6.
+  a_{\rm arc}
+  =8e\,\frac b{t^6}\exp\bigl\{(t-22\log t)t^{-8}\bigr\}
+  <\frac{24b}{t^6}
 \]
-Also
+and
 \[
- c(b)-1-\gamma-\epsilon^2/2
- =\frac{C_0\log t}{t^2}
-   \left(24-\frac{22}{1-22\log t/t}\right)-\frac1{2t^8}>0.
+  c(b)-1-\gamma-\frac{\epsilon^2}{2}
+  =\frac{C_0\log t}{t^2}\left(24-\frac{22}{1-22\log t/t}\right)-\frac1{2t^8}>0.
 \]
-Hence $c_{\rm arc}\le c(b)\le5/4$ and
-$c_{\rm arc}a_{\rm arc}+\epsilon b\le2b/t^4=e(b)b$.
-The condition $b\ge2(1+t^8)$ holds at $t=4096$ and persists,
-since $e^t/(1+t^8)$ increases for $t\ge8$.
-The estimates on $\Delta$ follow from
-$\Delta(b)/b\le2/t^4$ and $B(b)\ge49b/50$.
-The formulas directly give decreasing $c,e$.
+Hence \(c_{\rm arc}=\sqrt{1+2\gamma+\epsilon^2}\le1+\gamma+\epsilon^2/2<c(b)\le5/4\),
+and \(c_{\rm arc}a_{\rm arc}+\epsilon b\le2b/t^4=e(b)b\). Also
+\(b/2\ge1+t^8=1+\epsilon^{-2}\) holds for all \(t\ge4096\), and
+\(\Delta(b)/b\le2/t^4\) implies \(B(b)\ge49b/50\) and \eqref{nn:moved-mass}.
 
-Apply the local construction using half the original steps:
-$S=S_i/2$, $\beta=b_i/2$, and
+To chain \(q\) blocks with a global smoothness factor of \(1/2\), apply
+Lemma~\ref{nn:arc} to block \(i\) with halved steps \(S=S_i/2\),
+\(\beta=b_i/2\), and offset
 \[
- C_{{\rm off},i}
- =\frac12[c(b_i)(a+S_i)+e(b_i)b_i
-                     -c_{{\rm arc},i}S_i-\epsilon_i b_i].
+  C_{{\rm off},i}
+  =\frac12\bigl[c(b_i)(a+S_i)+e(b_i)b_i-c_{{\rm arc},i}S_i-\epsilon_i b_i\bigr]
+  \ge\frac12 c_{{\rm arc},i}a_{{\rm arc},i}.
 \]
-This is at least $c_{{\rm arc},i}a_{{\rm arc},i}/2$.
-Its exact transfer is $G_i=K_{b_i}(S_i)^{-1}$.
-Let $f_i,U_i,Y_i$ be its local data and define
+The resulting block gain is \(G_i=K_{b_i}(S_i)^{-1}\). Let \(f_i,U_i,Y_i\) be
+the local function and coordinates from Lemma~\ref{nn:arc}, and define the
+scales \(A_1=1\), \(\ell_1=0\), \(A_{i+1}=A_iG_i\), \(\ell_{i+1}=A_iY_i\), and
 \[
- A_1=1,\quad \ell_1=0,\quad
- A_{i+1}=A_iG_i,\quad \ell_{i+1}=A_iY_i,
- \quad
- F_i(x)=A_i^2 f_i\left(\frac{x_i-\ell_i}{A_i},
-                                  \frac{x_{i+1}}{A_i}\right).
+  F_i(x)=A_i^2 f_i\left(\frac{x_i-\ell_i}{A_i},\frac{x_{i+1}}{A_i}\right).
 \]
-Let $H_\delta$ be zero on $(-\infty,0]$, equal to $z^2/2$
-on $[0,\delta]$, and equal to $\delta z-\delta^2/2$ above
-$\delta$. With $\delta=A_{q+1}/(1+T)$, set
+Let \(H_\delta:\R\to[0,\infty)\) be \(0\) on \((-\infty,0]\), \(z^2/2\) on
+\([0,\delta]\), and \(\delta z-\delta^2/2\) on \([\delta,\infty)\), where
+\(\delta=A_{q+1}/(1+T)\). Set
 \[
- F(x)=\frac12\sum_{i=1}^qF_i(x)
-       +\frac12H_\delta(x_{q+1}-\ell_{q+1}).
+  F(x)=\frac12\sum_{i=1}^q F_i(x)+\frac12 H_\delta(x_{q+1}-\ell_{q+1}).
 \]
-Before a block's checkpoint, its output is at most its activation
-offset $\ell_{i+1}$, so the next block lies in its first zero
-rectangle. At the checkpoint that next block starts at normalized
-input $(1,0)$. During its evolution its first coordinate stays at
-least its offset, keeping the preceding block in its second zero
-rectangle. Induction shows that precisely the prescribed block is
-active. This also proves the assertion when the arcs differ between
-blocks.
+Because each coordinate \(x_j\) appears in at most two summands, the factor
+\(1/2\) makes \(F\) globally convex and \(1\)-smooth on \(\R^{q+1}\), with
+\(F(0)=\min F=0\) since \(\ell_i\ge0\).
 
-Each $F_i$ is $1$-smooth on two adjacent coordinates. After its
-coefficient $1/2$ is included, the sum of all quadratic upper
-remainders, including the Huber term, is at most $\norm v^2/2$:
-each coordinate occurs in at most two components. Thus $F$ is
-globally $1$-smooth and convex. Every component is nonnegative and
-vanishes at zero, since $\ell_i\ge0$.
-The initial distance from that minimizer is one.
-During the tail the final coordinate above its offset ends at
-$A_{q+1}-\delta T/2=\delta(1+T/2)\ge\delta$.
-All partial tail sums are at most $T$, so this coordinate stays on
-the affine Huber branch. Its final contribution is
-$A_{q+1}^2/[4(1+T)]$, proving \eqref{nn:objective}.
-The single Huber function gives the case $q=0$.
+Starting from \(x_0=e_1\), before block \(i\)'s checkpoint its output coordinate
+\(x_{i+1}\) is at most \(\ell_{i+1}\), keeping block \(i+1\) inside its first
+zero rectangle \(\{z_1\le0,\ z_2\ge0\}\). At checkpoint \(i\), \(x_{i+1}\) jumps
+to \(\ell_{i+1}+A_{i+1}\), so block \(i+1\) starts at normalized input \((1,0)\),
+and throughout its subsequent evolution \(x_{i+1}\) remains at least
+\(\ell_{i+1}+A_{i+1}U_{i+1}\ge\ell_{i+1}\), keeping block \(i\) inside its
+second zero rectangle \(\{z_1\le U_i,\ z_2\ge Y_i\}\). Thus at every step at
+most one term of \(F\) is active, and the factor \(1/2\) in \(F\) halves the
+effective steps, matching the local trajectories. During the terminal gap \(T\),
+\(x_{q+1}-\ell_{q+1}\) decreases from \(A_{q+1}\) to
+\(A_{q+1}-\delta T/2=\delta(1+T/2)\ge\delta\), remaining on the affine branch of
+\(H_\delta\) and ending with objective value
+\(\frac12 H_\delta(\delta(1+T/2))=A_{q+1}^2/[4(1+T)]\), which is
+\eqref{nn:objective}.
 \end{proof}
 
 \subsection{The critical splitting potential}
 
-For $0\le\theta\le\log4$, define
+For \(0\le\theta\le\log4\), define the shifted exponent and logarithmic
+parameters
 \[
- \begin{gathered}
- \chi_0=e^\theta,\quad z_0=\sqrt{1+\chi_0},\quad \rho=1+z_0,\quad
- p=p_\theta=\log_2\rho,\quad \nu=1/p,\\
- D_{\chi_0}=2z_0\rho\log2,\qquad
- A=A_\theta=\frac{C_0\chi_0}{D_{\chi_0}p^2},
- \quad \kappa_\theta=p_\theta A_\theta.
- \end{gathered}
+  \begin{gathered}
+    \chi_0=e^\theta,\quad z_0=\sqrt{1+\chi_0},\quad \rho=1+z_0,\quad
+    p=p_\theta=\log_2\rho,\quad \nu=\frac1p,\\
+    D_{\chi_0}=2z_0\rho\log2,\qquad
+    A=A_\theta=\frac{C_0\chi_0}{D_{\chi_0}p^2},\qquad
+    \kappa_\theta=p_\theta A_\theta.
+  \end{gathered}
 \]
-Here and below these parameters range over the indicated compact
-interval. Fix $H_0=e^{1024}$ and write $\ell(z)=\log(H_0+z)$.
-Set
-\begin{equation}\label{nn:potential}
- \begin{aligned}
- \phi_\theta(z)&=z^\nu\ell(z)^{-A}
-       \exp\left\{\frac{16(\log\ell(z)+1)}{\ell(z)}\right\},
- \\
- \psi_\theta(z)&=C_3\phi_\theta(z)\ell(z)^{-4\nu},
- \qquad \phi_\theta(0)=\psi_\theta(0)=0.
- \end{aligned}
+Fix \(H_0=e^{1024}\), write \(\ell(z)=\log(H_0+z)\), and define the potentials
+\begin{equation}
+  \begin{aligned}
+    \phi_\theta(z)&=z^\nu\ell(z)^{-A}
+      \exp\left\{\frac{16(\log\ell(z)+1)}{\ell(z)}\right\},\\
+    \psi_\theta(z)&=C_3\phi_\theta(z)\ell(z)^{-4\nu},
+    \qquad \phi_\theta(0)=\psi_\theta(0)=0,
+  \end{aligned}
+  \label{nn:potential}
 \end{equation}
-The positive constant $C_3$ will be fixed before $a$.
-
-Write $\widehat c(t)=1+C_0/t+24C_0\log t/t^2$ and
-$\delta_*=-\widehat c'(4096)/\widehat c(4096)>0$.
-Extend the coefficient to every $B>0$ by
-\begin{equation}\label{nn:chi}
- \chi_\theta(B)=
- \begin{cases}
- e^\theta c(B),&B\ge B_*,\\
- e^\theta c(B_*)(B_*/B)^{\delta_*},&0<B<B_*.
- \end{cases}
+where the constant \(C_3>0\) is chosen in Lemma~\ref{nn:properties}. Write
+\(\widehat c(t)=1+C_0/t+24C_0\log t/t^2\) and
+\(\delta_*=-\widehat c'(4096)/\widehat c(4096)>0\), and extend \(e^\theta c(B)\)
+to a \(C^1\) and piecewise-\(C^2\) function on \((0,\infty)\) by
+\begin{equation}
+  \chi_\theta(B)=
+  \begin{cases}
+    e^\theta c(B), & B\ge B_*,\\
+    e^\theta c(B_*)(B_*/B)^{\delta_*}, & 0<B<B_*.
+  \end{cases}
+  \label{nn:chi}
 \end{equation}
 
-\begin{lemma}[Coefficient and potential properties]\label{nn:properties}
-The functions $\phi_\theta,\psi_\theta$ are strictly increasing and
-concave. Their logarithmic derivatives $zf'(z)/f(z)$ exceed $1/2$, the ratio
-$\phi_\theta(z)/z^\nu$ decreases, and
-\begin{equation}\label{nn:charge-curvature}
- -\frac{z\psi_\theta''(z)}{\psi_\theta'(z)}
- \le1-\frac9{16}.
-\end{equation}
-The function
-$E(B)=1-d\log\chi_\theta(B)/d\log B$ is at least one and
-nonincreasing. Also
-\begin{equation}\label{nn:inflation}
- e^\theta[c(b)-e(b)]\le\chi_\theta(B(b)).
-\end{equation}
-One can fix $C_3$, uniformly in $\theta$, so that
-\begin{equation}\label{nn:charge}
- \phi_\theta(\Delta(b))\le\psi_\theta(B(b))\qquad(b\ge B_*).
-\end{equation}
+\begin{lemma}[Properties of the splitting potentials and coefficient]
+\label{nn:properties}
+Uniformly for \(\theta\in[0,\log4]\):
+\begin{enumerate}
+\item[(i)] The functions \(\phi_\theta\) and \(\psi_\theta\) are strictly
+  increasing and concave on \([0,\infty)\), their logarithmic derivatives
+  \(zf'(z)/f(z)\) exceed \(1/2\), the ratio \(\phi_\theta(z)/z^\nu\) is strictly
+  decreasing, and
+  \begin{equation}
+    -\frac{z\psi_\theta''(z)}{\psi_\theta'(z)}
+    \le1-\frac9{16}.
+    \label{nn:charge-curvature}
+  \end{equation}
+\item[(ii)] The elasticity \(E(B)=1-d\log\chi_\theta(B)/d\log B\) is
+  nonincreasing and satisfies \(E(B)\ge1\) for all \(B>0\), and
+  \begin{equation}
+    e^\theta\bigl[c(b)-e(b)\bigr]\le\chi_\theta(B(b))
+    \qquad(b\ge B_*).
+    \label{nn:inflation}
+  \end{equation}
+\item[(iii)] There is a constant \(C_3>0\), independent of \(\theta\), such that
+  \begin{equation}
+    \phi_\theta(\Delta(b))\le\psi_\theta(B(b))
+    \qquad(b\ge B_*).
+    \label{nn:charge}
+  \end{equation}
+\end{enumerate}
 \end{lemma}
+
 \begin{proof}
-First $5/4<p<7/4$, since
-$(1+\sqrt2)^4>2^5$ and $(1+\sqrt5)^4<2^7$.
-Thus $4/7<\nu<4/5$.
-We also have
-\begin{equation}\label{nn:parameter-bound}
- \frac{10\chi_0}{D_{\chi_0}p^2}<2.
+(i) Since \((1+\sqrt2)^4>2^5\) and \((1+\sqrt5)^4<2^7\), we have \(5/4<p<7/4\)
+and \(4/7<\nu<4/5\). Moreover,
+\begin{equation}
+  \frac{10\chi_0}{D_{\chi_0}p^2}<2.
+  \label{nn:parameter-bound}
 \end{equation}
-Indeed, with $z=\sqrt{1+\chi_0}$ the left side is
-$5\log2(1-1/z)/\log(1+z)^2$.
-For $z\le7/4$, the bounds $\log2<7/10$ and
-$\log(1+\sqrt2)>22/25$ make it less than $1875/968<2$.
-For $z\ge7/4$, use $\log(11/4)>1$ and
-$1-1/\sqrt5<553/1000$ to obtain $3871/2000<2$.
-These estimates follow from the exponential series and
-\[
- \log(1+\sqrt2)
- >2\left(u+\frac{u^3}{3}+\frac{u^5}{5}\right)
- =\frac{254\sqrt2-346}{15}>\frac{22}{25},\qquad u=\sqrt2-1.
-\]
-In particular $A<\pi^2/20<1/2$.
+Indeed, with \(z=\sqrt{1+\chi_0}\in[\sqrt2,\sqrt5]\), the left-hand side of
+\eqref{nn:parameter-bound} is \(5\log2\,(1-1/z)/[\log(1+z)]^2\). For
+\(z\le7/4\), using \(\log2<7/10\) and
+\(\log(1+\sqrt2)>2(u+u^3/3+u^5/5)=(254\sqrt2-346)/15>22/25\) (where
+\(u=\sqrt2-1\)) bounds it by \(1875/968<2\); for \(z\ge7/4\), using
+\(\log(11/4)>1\) and \(1-1/\sqrt5<553/1000\) bounds it by \(3871/2000<2\). Thus
+\(A<\pi^2/20<1/2\).
 
-Both potentials, apart from a positive constant, have the form
+Both \(\phi_\theta\) and \(\psi_\theta/C_3\) have the form
+\(f(z)=z^\nu\ell(z)^{-\alpha}\exp\{16(\log\ell(z)+1)/\ell(z)\}\) with
+\(\alpha\in\{A,A+4\nu\}\subset(0,4)\). Put \(v=z/(H_0+z)\in(0,1)\) and
+\(h(J)=\alpha/J+16\log J/J^2\). For \(J=\ell(z)\ge1024\), we have
+\(0<h(J)<1/200\) and \(0<-h'(J)<1/200\). The logarithmic derivative
+\(q(z)=zf'(z)/f(z)\) satisfies
 \[
- f(z)=z^\nu\ell(z)^{-\alpha}
- \exp\left\{\frac{16(\log\ell(z)+1)}{\ell(z)}\right\},
- \qquad \alpha\in\{A,A+4\nu\}\subset(0,4).
+  q(z)=\nu-vh(\ell),
+  \qquad
+  zq'(z)=-v(1-v)h(\ell)-v^2h'(\ell).
 \]
-Put $v=z/(H_0+z)$ and
-$h(J)=\alpha/J+16\log J/J^2$. For $J\ge1024$,
-$0<h<1/200$, $h'<0$, and $-h'<1/200$.
-If $q=zf'/f$, direct differentiation gives
-\[
- q=\nu-vh(\ell),\qquad
- zq'=-v(1-v)h(\ell)-v^2h'(\ell).
-\]
-It follows that $1/2<q<4/5$, $zq'<1/200$, and
-$q^2-q+zq'<-4/25+1/200<0$.
-These prove strict increase and concavity; continuity at zero
-extends concavity to the closed half-line.
-For $\psi_\theta$, the bound $zq'\ge-h/4$ also gives
-\[
- q+\frac{zq'}q>\frac47-\frac1{200}-\frac1{400}
- >\frac9{16}.
-\]
-This is \eqref{nn:charge-curvature}. The formula for $q$ proves
-the assertion about $\phi_\theta(z)/z^\nu$.
+Consequently \(1/2<q<4/5\), \(zq'<1/200\), and
+\(z^2f''/f=q^2-q+zq'<-4/25+1/200<0\), proving strict increase, concavity, and
+decrease of \(\phi_\theta(z)/z^\nu\). Since \(zq'\ge-h/4\), we also have
+\(1+z\psi_\theta''/\psi_\theta'=q+zq'/q>4/7-1/200-1/400>9/16\), which is
+\eqref{nn:charge-curvature}.
 
-For $t\ge4096$,
+(ii) For \(t\ge4096\),
 \[
- \widehat c'=-\frac{C_0}{t^2}
-              +\frac{24C_0(1-2\log t)}{t^3}<0,\qquad
- \widehat c''=\frac{2C_0}{t^3}
-              +\frac{24C_0(6\log t-5)}{t^4},
+  \widehat c'(t)=-\frac{C_0}{t^2}+\frac{24C_0(1-2\log t)}{t^3}<0,
+  \qquad
+  \widehat c''(t)=\frac{2C_0}{t^3}+\frac{24C_0(6\log t-5)}{t^4},
 \]
-and $|\widehat c'|\le2C_0/t^2$.
-Consequently
-$\widehat c''\widehat c-(\widehat c')^2
-\ge2C_0/t^3-4C_0^2/t^4>0$.
-This proves that $E=1-\widehat c'/\widehat c$ is at least one
-and decreasing above $B_*$. The extension in \eqref{nn:chi}
-matches its value and first derivative and has constant $E$ below
-$B_*$. Monotonicity of $c$, $B(b)\le b$, and the downward extension
-give \eqref{nn:inflation}.
+and \(|\widehat c'(t)|\le2C_0/t^2\), so
+\(\widehat c''\widehat c-(\widehat c')^2\ge2C_0/t^3-4C_0^2/t^4>0\). Hence
+\(E(B)=1-\widehat c'(\log B)/\widehat c(\log B)\ge1\) is decreasing on
+\([B_*,\infty)\) and constant on \((0,B_*]\). Since \(B(b)\le b\) and \(\chi_\theta\)
+is decreasing, \(e^\theta[c(b)-e(b)]\le e^\theta c(b)\le\chi_\theta(B(b))\).
 
-Finally \eqref{nn:moved-mass} and the explicit potentials imply,
-uniformly in $\theta$,
-\[
- \frac{\phi_\theta(\Delta(b))}{\phi_\theta(B(b))}
- \sim2^\nu[\log B(b)]^{-4\nu}.
-\]
-To verify uniformity, note that $\Delta(b)/B(b)\sim2/(\log B(b))^4$,
-$\log \Delta(b)/\log B(b)\to1$, and both exponents range in compact
-intervals. The final exponential factor in \eqref{nn:potential}
-tends to one. Choose $C_3$ for all sufficiently large $b$; the
-remaining compact interval is covered by a finite enlargement,
-using positivity and continuity.
+(iii) By \eqref{nn:moved-mass} and \eqref{nn:potential}, as \(b\to\infty\) we have
+\(\phi_\theta(\Delta(b))/\phi_\theta(B(b))\sim2^\nu[\log B(b)]^{-4\nu}\)
+uniformly in \(\theta\in[0,\log4]\), so a single constant \(C_3>0\) satisfies
+\eqref{nn:charge} for all \(b\ge B_*\) and all \(\theta\in[0,\log4]\).
 \end{proof}
 
-\begin{lemma}[Critical scalar inequality]\label{nn:scalar}
-For the fixed $C_3$ above, there is a fixed $a\ge3B_*$ such that,
-uniformly in $\theta$,
-\begin{equation}\label{nn:scalar-relation}
- x,y\ge a,\quad B>0,\quad w=x+y+B-a,\quad
- wB=\chi_\theta(B)xy
- \quad\Longrightarrow\quad
- \phi_\theta(w)+\psi_\theta(B)\le\phi_\theta(x)+\phi_\theta(y).
+\begin{lemma}[Critical two-variable splitting inequality]
+\label{nn:scalar}
+With \(C_3\) fixed as in Lemma~\ref{nn:properties}, there exists a threshold
+\(a\ge3B_*\) such that for every \(\theta\in[0,\log4]\),
+\begin{equation}
+  x,y\ge a,\quad B>0,\quad w=x+y+B-a,\quad
+  wB=\chi_\theta(B)xy
+  \quad\Longrightarrow\quad
+  \phi_\theta(w)+\psi_\theta(B)\le\phi_\theta(x)+\phi_\theta(y).
+  \label{nn:scalar-relation}
 \end{equation}
 \end{lemma}
+
 \begin{proof}
-We use the following parameterized form of Ye--Liu's silver inequality
-\cite[Lemma~3.9 and Appendix~B.6]{yl-silver}; its constant-coefficient
-splitting analogue appears in Jung--Cho--Yun~\cite[Lemma~C.4]{jcy}. If
-$p=\log_2(1+\sqrt{1+\chi_0})$, then
-\begin{equation}\label{nn:silver-scalar}
- t^p+(1-t)^p+\chi_0[t(1-t)]^p\le1\qquad(0\le t\le1),
+We begin with the parameterized silver scalar inequality~\cite[Lemma~3.9 and
+Appendix~B.6]{yl-silver} (see also~\cite[Lemma~C.4]{jcy}): for
+\(p=\log_2(1+\sqrt{1+\chi_0})\),
+\begin{equation}
+  t^p+(1-t)^p+\chi_0[t(1-t)]^p\le1
+  \qquad(0\le t\le1),
+  \label{nn:silver-scalar}
 \end{equation}
-with equality in the interior only at $t=1/2$.
-On $(0,1/2)$ the derivative has the sign of
-$g(t)=(1-t)^{1-p}-t^{1-p}+\chi_0(1-2t)$.
-This function is strictly concave, tends to $-\infty$ at zero,
-and has $g(1/2)=0$ and
-$g'(1/2)=2^{p+1}(p+1-2^p)<0$.
-Thus the left side of \eqref{nn:silver-scalar} first decreases
-and then increases between its equal endpoint values at $0$ and
-$1/2$. Symmetry proves the claim and its strictness.
+with equality on \((0,1)\) if and only if \(t=1/2\). Indeed, on \((0,1/2)\) the
+derivative of the left-hand side has the sign of
+\(g(t)=(1-t)^{1-p}-t^{1-p}+\chi_0(1-2t)\), which is strictly concave, tends to
+\(-\infty\) as \(t\to0^+\), and satisfies \(g(1/2)=0\) and
+\(g'(1/2)=2^{p+1}(p+1-2^p)<0\); hence the left-hand side of
+\eqref{nn:silver-scalar} decreases from \(1\) at \(t=0\) to a minimum and then
+increases back to \(1\) at \(t=1/2\).
 
-Assume $x\le y$. The scalar relation gives
+Assume without loss of generality that \(a\le x\le y\). Since \(x\ge a>0\), we
+have \(y<w=x+y+B-a\le x+y+B\). Dividing \(wB=\chi_\theta(B)xy\) by \(y\) and
+using \(x\le y\) gives
 \[
- \frac{B}{\chi_\theta(B)}\le x\le
- \frac{1+\sqrt{1+\chi_\theta(B)}}{\chi_\theta(B)}B.
+  B<\chi_\theta(B)x=\frac{wB}{y}\le B\left(\frac xy+1+\frac By\right)
+   \le B\left(2+\frac Bx\right),
 \]
-Since $\chi_\theta\ge1$, it forces
-$B\ge a/(1+\sqrt2)$. Increasing $a$ therefore makes $B$
-exceed any required fixed threshold. Thereafter
-$\chi_\theta(B)\le5$ and $B/5\le x\le(1+\sqrt2)B$.
-If $y/x\ge10^5$, concavity and the decreasing slowly varying
-factor give
+so \(\chi_\theta(B)x^2\le B(2x+B)\), which yields
 \[
- \phi(w)-\phi(y)
- \le\phi'(y)(x+B)
- \le6\nu\frac{x}{y}\phi(y)
- \le6\nu(y/x)^{\nu-1}\phi(x)<\frac12\phi(x).
+  \frac{B}{\chi_\theta(B)}\le x\le\frac{1+\sqrt{1+\chi_\theta(B)}}{\chi_\theta(B)}B.
 \]
-Also $\phi(x)\ge\phi(B)/5$. This leaves at least
-$\phi(B)/10$, whereas $\psi(B)/\phi(B)\to0$ uniformly.
+Since \(\chi_\theta(B)\ge1\), the second inequality forces
+\(B\ge a/(1+\sqrt2)\), so choosing \(a\) large makes \(B\) exceed any required
+threshold. Thereafter \(\chi_\theta(B)\le5\) and \(B/5\le x\le(1+\sqrt2)B\). If
+\(y/x\ge10^5\), concavity of \(\phi_\theta\) and decrease of
+\(\phi_\theta(z)/z^\nu\) give
+\[
+  \phi_\theta(w)-\phi_\theta(y)
+  \le\phi_\theta'(y)(x+B)
+  \le6\nu\frac xy\phi_\theta(y)
+  \le6\nu\left(\frac yx\right)^{\nu-1}\phi_\theta(x)
+  <\frac12\phi_\theta(x).
+\]
+Since \(\phi_\theta(x)\ge\phi_\theta(B/5)\ge\phi_\theta(B)/5\), this leaves a
+margin
+\(\phi_\theta(x)+\phi_\theta(y)-\phi_\theta(w)>\frac12\phi_\theta(x)\ge\frac1{10}\phi_\theta(B)\),
+whereas \(\psi_\theta(B)/\phi_\theta(B)=C_3\ell(B)^{-4\nu}\to0\) uniformly in
+\(\theta\) as \(B\to\infty\). Thus \(\psi_\theta(B)\le\frac1{10}\phi_\theta(B)\)
+for large \(B\), proving \eqref{nn:scalar-relation} when \(y/x\ge10^5\).
 
-It remains to treat the compact ratio range $1\le y/x\le10^5$.
-Write $T=\log B$, $X=x/B$, $Y=y/B$, and
+On the compact ratio range \(1\le y/x\le10^5\), set \(T=\log B\), \(X=x/B\),
+\(Y=y/B\), and
 \[
- Z=\sqrt{(X+Y)^2+4\chi_0XY},\qquad W=\frac{X+Y+Z}{2}.
+  Z=\sqrt{(X+Y)^2+4\chi_0XY},
+  \qquad
+  W=\frac{X+Y+Z}{2}.
 \]
-The positive root $w_0$ of
-$w_0^2=(x+y)w_0+\chi_\theta(B)xy$ is at least $w$.
-Uniform Taylor expansion on the compact set
-$1/5\le X\le1+\sqrt2$, $X\le Y\le10^5X$ gives
-\begin{equation}\label{nn:scalar-expansion}
- \frac{\phi(x)+\phi(y)-\phi(w_0)}{\phi(B)}
- =F_0+\frac{F_1}{T}
-       +\frac{\log T}{T^2}F_2+O(T^{-2}),
+The positive root \(w_0\) of \(w_0^2=(x+y)w_0+\chi_\theta(B)xy\) satisfies
+\(w_0\ge w\) and
+\[
+  \frac{w_0}{B}
+  =W+\frac{C_0\chi_0XY}{TZ}
+    +\frac{24C_0\chi_0XY\log T}{T^2Z}+O(T^{-2}).
+\]
+Combining this with the asymptotic expansion of \(\phi_\theta(Bt)/\phi_\theta(B)\)
+as \(T=\log B\to\infty\) yields, uniformly for
+\(1/5\le X\le1+\sqrt2\) and \(X\le Y\le10^5X\),
+\begin{equation}
+  \frac{\phi_\theta(x)+\phi_\theta(y)-\phi_\theta(w_0)}{\phi_\theta(B)}
+  =F_0+\frac{F_1}{T}+\frac{\log T}{T^2}F_2+O(T^{-2}),
+  \label{nn:scalar-expansion}
 \end{equation}
 where
 \[
- F_0=X^\nu+Y^\nu-W^\nu,\quad
- S=W^\nu\log W-X^\nu\log X-Y^\nu\log Y,\quad
- J=\chi_0\nu W^{\nu-1}\frac{XY}{Z},
+  \begin{gathered}
+    F_0=X^\nu+Y^\nu-W^\nu,\qquad
+    S=W^\nu\log W-X^\nu\log X-Y^\nu\log Y,\qquad
+    J=\chi_0\nu W^{\nu-1}\frac{XY}{Z},\\
+    F_1=AS-C_0J,\qquad
+    F_2=16S-24C_0J.
+  \end{gathered}
 \]
+Setting \(R=(X^\nu+Y^\nu)^{1/\nu}\) and \(t=X^\nu/(X^\nu+Y^\nu)\) in
+\eqref{nn:silver-scalar} gives \(R^2\ge(X+Y)R+\chi_0XY\), which is equivalent to
+\(F_0\ge0\) with equality if and only if \(X=Y\). Writing \(X=Me^{-r}\) and
+\(Y=Me^r\) near the diagonal \(r=0\) gives \(F_0=M^\nu G(r)\) with
+\(G(0)=G'(0)=0\) and \(G''(0)=2\nu(\nu-1/z_0)>0\). At \(r=0\), we have
+\(S=2M^\nu\log\rho\), \(J=\chi_0\nu M^\nu/(z_0\rho)\), and hence \(F_1=0\) by the
+choice of \(A=C_0\chi_0/(D_{\chi_0}p^2)\). Since \(F_1\) is smooth and even in
+\(r\), \(|F_1|\le Cr^2\) near \(r=0\), while \eqref{nn:parameter-bound} gives
 \[
- F_1=AS-C_0J,\qquad F_2=16S-24C_0J.
+  F_2(M,0)=2M^\nu\log\rho\left(16-\frac{24C_0\chi_0}{D_{\chi_0}p^2}\right)
+  >2M^\nu\log\rho\left(16-\frac{6\pi^2}{5}\right)>0.
 \]
-For completeness, the two expansions giving this identity are
-\[
- \frac{w_0}{B}
- =W+\frac{C_0\chi_0XY}{TZ}
-       +\frac{24C_0\chi_0XY\log T}{T^2Z}+O(T^{-2}),
-\]
-\[
- \frac{\phi(Bt)}{\phi(B)}
- =t^\nu\left[
- 1-\frac{A\log t}{T}
- -\frac{16\log t\log T}{T^2}
- +\frac{A(A+1)(\log t)^2}{2T^2}
- +O\left(\frac{\log T}{T^3}\right)\right]
-\]
-for $t$ in any fixed compact positive interval.
-Replacing $\log(H_0+Bt)$ by $T+\log t$ costs $O(H_0/B)$.
-All root, logarithm, and power derivatives are bounded on the
-compact ranges, so the remainders are uniform.
-
-Inequality \eqref{nn:silver-scalar} implies $F_0\ge0$, with
-equality exactly when $X=Y$. To see the equivalence, set
-$R=(X^\nu+Y^\nu)^{1/\nu}$ and
-$t=X^\nu/(X^\nu+Y^\nu)$ in \eqref{nn:silver-scalar};
-it gives $R^2\ge(X+Y)R+\chi_0XY$.
-Near equality write $X=Me^{-r}$, $Y=Me^r$. Then
-\[
- F_0=M^\nu G(r),\qquad
- G(r)=2\cosh(\nu r)
-       -\left(\cosh r+\sqrt{\cosh^2r+\chi_0}\right)^\nu,
-\]
-\[
- G(0)=G'(0)=0,\qquad
- G''(0)=2\nu(\nu-1/z_0)>0.
-\]
-Indeed $\log_2(1+z)<z$ for $z>1$, by differentiating
-$z\log2-\log(1+z)$. Compactness gives a uniform lower bound
-$F_0\ge c r^2$ in a fixed neighborhood of balance.
-At balance,
-\[
- S=2M^\nu\log\rho,\quad
- J=\frac{\chi_0\nu M^\nu}{z_0\rho},\quad F_1=0.
-\]
-The function $F_1$ is smooth and even in $r$; hence
-$|F_1|\le C r^2$ there. Moreover
-\[
- F_2(M,0)=2M^\nu\log\rho
-       \left(16-\frac{24C_0\chi_0}
-                         {D_{\chi_0}p^2}\right)>0,
-\]
-uniformly, since \eqref{nn:parameter-bound} bounds the subtracted
-term by $24C_0/5=6\pi^2/5<12$.
-Reduce the balanced neighborhood so that $F_2$ remains uniformly
-positive. For large $T$, $F_0+F_1/T\ge0$ there, and its positive
-$\log T/T^2$ term dominates the $O(T^{-2})$ remainder.
-Outside this neighborhood, $F_0$ has a positive compact minimum.
-Together the two regions give
-\[
- \phi(x)+\phi(y)-\phi(w)
- \ge c\,\phi(B)\frac{\log\log B}{(\log B)^2}.
-\]
-Finally $4\nu>16/7>2$, so this dominates $\psi(B)$ uniformly.
-Choose $a$, after $C_3$, large enough that the forced lower bound
-on $B$ exceeds the common threshold. This proves
-\eqref{nn:scalar-relation}.
+Thus \(F_0+F_1/T\ge0\) on a neighborhood of \(X=Y\) for large \(T\), where the
+positive term \((\log T/T^2)F_2\) dominates \(O(T^{-2})\); outside this
+neighborhood, \(F_0\) is bounded below by a positive constant. Hence
+\(\phi_\theta(x)+\phi_\theta(y)-\phi_\theta(w_0)\ge c\phi_\theta(B)\log T/T^2\),
+which dominates \(\psi_\theta(B)=C_3\phi_\theta(B)\ell(B)^{-4\nu}\) since
+\(4\nu>16/7>2\). Choosing \(a\) sufficiently large completes the proof.
 \end{proof}
 
-\subsection{Weighted splitting and fixed gaps}
+\subsection{Weighted subset splitting with fixed gaps}
 
-For a chronological list of candidates, a selection $T$ partitions
-the unselected candidates and fixed gaps into masses $s_i(T)$
-preceding the selected candidates and a final mass $s_{\rm tail}(T)$.
-The next lemma adapts the tight-set splitting argument of
-Jung--Cho--Yun~\cite[Section~3 and Appendix~C]{jcy} and its weighted form in
-Ye--Liu~\cite[Lemma~3.7 and Appendix~B.4]{yl-silver} to a size-dependent
-coefficient and concave potentials.
+Given \(m\) candidate checkpoints \(B_1,\ldots,B_m\) separated by \(m+1\) fixed
+nonnegative gaps \(g_0,\ldots,g_m\), any selected subset
+\(T\subseteq\{1,\ldots,m\}\) partitions the unselected candidates and fixed gaps
+into the gap sums \(s_i(T)\) preceding each \(i\in T\) and a final gap sum
+\(s_{\rm tail}(T)\). The following lemma extends the tight-set splitting
+argument of Jung--Cho--Yun~\cite[Section~3 and Appendix~C]{jcy} and Ye--Liu~\cite[Lemma~3.7
+and Appendix~B.4]{yl-silver} to size-dependent coefficients and concave
+potentials.
 
-\begin{lemma}[Weighted splitting]\label{nn:weighted}
-Let $\phi,\psi$ be increasing concave functions, continuous and zero
-at the origin and twice differentiable on $(0,\infty)$, with positive
-first derivatives. Suppose
-$-z\psi''(z)/\psi'(z)\le1-r$ for some $r>1/2$.
-Let $\chi>0$ be continuously differentiable and piecewise twice
-differentiable, with
-$E(B)=1-d\log\chi(B)/d\log B\ge1$ nonincreasing, and with
-$B/\chi(B)$ increasing from zero to infinity.
-Assume the scalar implication \eqref{nn:scalar-relation}.
-Fix $g_0,\ldots,g_m\ge0$, candidate sizes $B_1,\ldots,B_m>0$,
-and $\Lambda\ge a$. Define
+\begin{lemma}[Weighted splitting inequality]
+\label{nn:weighted}
+Let \(\phi,\psi:[0,\infty)\to[0,\infty)\) be increasing concave functions that
+are continuous on \([0,\infty)\) with \(\phi(0)=\psi(0)=0\), are \(C^2\) with
+positive first derivatives on \((0,\infty)\), and satisfy
+\(-z\psi''(z)/\psi'(z)\le1-r\) for some \(r>1/2\).
+Let \(\chi:(0,\infty)\to(0,\infty)\) be \(C^1\) and piecewise \(C^2\) such that
+\(E(B)=1-d\log\chi(B)/d\log B\ge1\) is nonincreasing and \(B/\chi(B)\) increases
+from \(0\) to \(\infty\). Assume the scalar implication
+\eqref{nn:scalar-relation} holds. For any \(g_0,\ldots,g_m\ge0\),
+\(B_1,\ldots,B_m>0\), and \(\Lambda\ge a\), define
 \[
- C_\Lambda(T)=(\Lambda+s_{\rm tail}(T))
-       \prod_{i\in T}\frac{\chi(B_i)(a+s_i(T))}{B_i},
- \qquad W=C_\Lambda(\varnothing)
-          =\Lambda+\sum_{j=0}^m g_j+\sum_{i=1}^m B_i.
+  C_\Lambda(T)=\bigl(\Lambda+s_{\rm tail}(T)\bigr)
+       \prod_{i\in T}\frac{\chi(B_i)\bigl(a+s_i(T)\bigr)}{B_i},
+  \qquad
+  W=C_\Lambda(\varnothing)
+   =\Lambda+\sum_{j=0}^m g_j+\sum_{i=1}^m B_i.
 \]
-If the empty set minimizes this cost, then
-\begin{equation}\label{nn:weighted-bound}
- \phi(W)+\sum_{i=1}^m\psi(B_i)
- \le\sum_{j=0}^{m-1}\phi(a+g_j)+\phi(\Lambda+g_m).
+If \(\min_{T\subseteq\{1,\ldots,m\}}C_\Lambda(T)=W\), then
+\begin{equation}
+  \phi(W)+\sum_{i=1}^m\psi(B_i)
+  \le\sum_{j=0}^{m-1}\phi(a+g_j)+\phi(\Lambda+g_m).
+  \label{nn:weighted-bound}
 \end{equation}
 \end{lemma}
+
 \begin{proof}
-We induct on $m$, with equality for $m=0$. For fixed gaps maximize
-the left side of \eqref{nn:weighted-bound} over candidate sizes
-subject to $C_\Lambda(T)\ge W$ for every $T$.
-The singleton constraint, with
-$x_i=a+\text{mass before }i$ and
-$y_i=\Lambda+\text{mass after }i$, is
-$WB_i\le\chi(B_i)x_iy_i$ and $W=x_i+y_i+B_i-a>y_i$.
-It bounds $B_i/\chi(B_i)<x_i$ successively in chronological
-order. Multiplying each subset constraint by
-$\prod_{i\in T}B_i/\chi(B_i)$ extends it continuously to zero
-sizes. Constraints containing a zero size are then automatic;
-the remaining constraints are those of the reduced problem.
-The feasible set is compact. At a zero size, deletion merges its
-neighboring fixed gaps; subadditivity and monotonicity of $\phi$
-make the reduced right side no larger than the original one.
-The induction hypothesis treats this boundary.
+We induct on \(m\); for \(m=0\) equality holds in \eqref{nn:weighted-bound}. For
+\(m\ge1\) and fixed \(g_0,\ldots,g_m\), maximize the left-hand side of
+\eqref{nn:weighted-bound} over \((B_1,\ldots,B_m)\in[0,\infty)^m\) subject to
+\(C_\Lambda(T)\ge W\) for all \(T\subseteq\{1,\ldots,m\}\) (cleared of
+denominators by multiplying by \(\prod_{i\in T}B_i/\chi(B_i)\)). The singleton
+constraints \(WB_i\le\chi(B_i)x_iy_i\) (where \(x_i\) is \(a\) plus the mass
+before \(i\) and \(y_i\) is \(\Lambda\) plus the mass after \(i\), so \(W>y_i\))
+bound \(B_i/\chi(B_i)<x_i\) inductively for \(i=1,\ldots,m\), making the
+feasible set compact. If a maximizer has some \(B_i=0\), deleting candidate \(i\)
+merges \(g_{i-1}\) and \(g_i\); subadditivity of \(\phi\) gives
+\(\phi(a+g_{i-1}+g_i)\le\phi(a+g_{i-1})+\phi(a+g_i)\) (with \(\Lambda\) in place
+of the second \(a\) when \(i=m\)), so the induction hypothesis applies.
 
-At an interior maximum, some nonempty set is tight: otherwise
-increasing one size slightly increases the objective and preserves
-all inequalities. We give the needed tight-set property directly.
-Inserting a candidate of size $B$ into a gap with left mass $\ell$
-and right terminal mass $y\ge a$ multiplies the cost by
-\begin{equation}\label{nn:aux-insertion}
- \frac{\chi(B)(a+\ell)y}{B(\ell+B+y)}.
+Suppose now that a maximizer lies in the open orthant \(B_1,\ldots,B_m>0\). We
+ call a nonempty subset \(T\) \emph{tight} if \(C_\Lambda(T)=W\). At least one
+nonempty tight set exists, since otherwise every \(B_i\) could be increased
+slightly. Inserting a candidate \(B\) into a gap with left mass \(\ell\) and
+right terminal mass \(y\ge a\) multiplies \(C_\Lambda\) by
+\begin{equation}
+  \frac{\chi(B)(a+\ell)y}{B(\ell+B+y)},
+  \label{nn:aux-insertion}
 \end{equation}
-This ratio strictly increases in both $\ell$ and $y$.
-Enlarging the background selection reduces those two masses.
-Multiplying successive insertion ratios therefore gives
-\[
- C_\Lambda(A\cup B)C_\Lambda(A\cap B)
- \le C_\Lambda(A)C_\Lambda(B).
-\]
-If $A,B$ are disjoint and nonempty, the inequality is strict:
-the first insertion from $B$ has a strictly shorter left or right
-gap when $A$ is present than when the background is empty.
-Thus tight sets are closed under union and intersection, and two
-nonempty tight sets cannot be disjoint. An inclusion-minimal
-nonempty tight set is contained in every nonempty tight set.
+which is strictly increasing in both \(\ell\) and \(y\). Enlarging a background
+selection \(A\) can only reduce the adjacent masses \(\ell\) and \(y\) seen by
+newly inserted elements, which yields the submodular inequality
+\(C_\Lambda(A\cup B)C_\Lambda(A\cap B)\le C_\Lambda(A)C_\Lambda(B)\), with strict
+inequality whenever \(A\) and \(B\) are nonempty and disjoint. Consequently, the
+family of nonempty tight sets is closed under union and intersection, so there is
+a unique inclusion-minimal nonempty tight set \(T_*\), contained in every
+nonempty tight set.
 
-Put $L(B)=E(B)/B=1/B-(\log\chi)'(B)$.
-Suppose this common set contains two unequal sizes $u<v$.
-Perturb them by $(-t,qt)$, leaving the other sizes fixed.
-Every nonempty tight cost has derivative
-$W[L(u)-qL(v)]$, whereas the empty cost has derivative $q-1$.
-All tight constraints gain slack if
+We claim that \(|T_*|=1\). Write \(L(B)=E(B)/B=1/B-(\log\chi)'(B)\). If \(T_*\)
+contained two unequal sizes \(u<v\), perturbing \((u,v)\mapsto(u-t,v+qt)\)
+changes every nonempty tight cost \(C_\Lambda(T)\) at rate
+\(W[L(u)-qL(v)]\) and the empty-set cost \(W\) at rate \(q-1\). Thus every
+tight difference \(C_\Lambda(T)-W\) increases to first order if
+\(q<A_*:=(L(u)+1/W)/(L(v)+1/W)\), while the objective increases at rate
+\((q-1)\phi'(W)-\psi'(u)+q\psi'(v)>0\) if
+\(q>D_*:=(\phi'(W)+\psi'(u))/(\phi'(W)+\psi'(v))\). Using \(E(u)\ge E(v)\ge1\),
+\(W>u+v\), and \(-z\psi''/\psi'\le1-r<1/2\), we have
 \[
- q<A_*:=\frac{L(u)+1/W}{L(v)+1/W}.
+  A_*\ge\frac{v(W+u)}{u(W+v)}
+     >\sqrt{\frac vu}
+     >\left(\frac vu\right)^{1-r}
+     \ge\frac{\psi'(u)}{\psi'(v)}\ge D_*,
 \]
-The objective increases if
-$q>D_*:=[\phi'(W)+\psi'(u)]/[\phi'(W)+\psi'(v)]$.
-The hypotheses imply
-\[
- A_*\ge\frac{v(W+u)}{u(W+v)}
-      >\sqrt{v/u}>(v/u)^{1-r}
-      \ge\frac{\psi'(u)}{\psi'(v)}\ge D_*.
-\]
-For the strict middle comparison use $W>u+v$; after setting
-$z=\sqrt{v/u}>1$, the remaining numerator is
-$(z-1)(z^2-z+1)>0$.
-The derivative ratio follows by integrating the hypothesis on
-$\psi''/\psi'$. A choice $D_*<q<A_*$ contradicts maximality.
+so any \(q\in(D_*,A_*)\) contradicts maximality. If instead \(T_*\) contained two
+equal sizes \(b\), perturbing them by \((b-t,b+t+t^2/(2b))\) increases every
+tight cost minus \(W\) by at least \((W-b)t^2/(2b^2)+o(t^2)\) (since
+\(L'\le-L/B\)), while the second-order change in the objective has positive
+coefficient \(\phi'(W)/(2b)+\psi'(b)/(2b)+\psi''(b)>0\) by \(r>1/2\), again
+contradicting maximality.
 
-For two equal sizes $b$, perturb to $b-t$ and
-$b+t+t^2/(2b)$. Since $L'\le-L/B$, the quadratic increase of
-their log factor product has coefficient
-$-L(b)/(2b)-L'(b)\ge1/(2b^2)$.
-Every tight cost minus $W$ gains at least
-$(W-b)t^2/(2b^2)+o(t^2)$, while the objective coefficient is
-\[
- \frac{\phi'(W)}{2b}+\frac{\psi'(b)}{2b}+\psi''(b)>0.
-\]
-The integrated inequality for $L$ gives the same lower expansion
-at a joining point of $\chi$.
-All nontight inequalities retain their slack for small perturbations,
-since there are finitely many.
-This again contradicts maximality.
-
-A tight singleton therefore exists. At that index the left and
-right empty subproblem costs $x,y\ge a$ satisfy
-$W=x+y+B-a$ and $WB=\chi(B)xy$.
-Both subproblems have empty-set optimality: replacing either side
-in the tight singleton selection would otherwise lower the full
-cost. Apply the scalar inequality and the induction hypothesis
-to the two sides. Their fixed-gap sums partition the right side
-of \eqref{nn:weighted-bound}; their correction terms, together with
-$\psi(B)$, give its left side.
+Thus \(T_*=\{i\}\) is a tight singleton. Splitting the sequence at \(i\) gives
+left and right subproblems with empty-set costs \(x,y\ge a\) satisfying
+\(W=x+y+B_i-a\) and \(WB_i=\chi(B_i)xy\), and the empty set minimizes both
+subproblems (otherwise \(C_\Lambda(\{i\})\) could be reduced below \(W\)).
+Applying \eqref{nn:scalar-relation} and the induction hypothesis to the two
+subproblems proves \eqref{nn:weighted-bound}.
 \end{proof}
 
-We use the change of variables and cancellation of moved checkpoint mass
-from Ye--Liu~\cite[Lemmas~3.6 and 3.8; Appendices~B.3 and B.5]{yl-silver},
-with the coefficient and potentials defined above.
+We now pass from \(\chi_\theta\) to the actual block kernel \(e^\theta K_b(S)\)
+using the mass-shift change of variables~\cite[Lemmas~3.6 and 3.8]{yl-silver}.
 
-\begin{proposition}[Selection with fixed gaps]\label{nn:fixed-gap}
-Fix $C_3$ as in Lemma~\ref{nn:properties}, and then fix $a\ge3B_*$
-large enough for Lemma~\ref{nn:scalar}. For every
-$0\le\theta\le\log4$, every $m\ge0$, every fixed
-$g_0,\ldots,g_m\ge0$, and every $\lambda\ge a$, set
+\begin{proposition}[Checkpoint selection with fixed gaps]
+\label{nn:fixed-gap}
+Fix \(C_3\) as in Lemma~\ref{nn:properties} and \(a\ge3B_*\) as in
+Lemma~\ref{nn:scalar}. For every \(\theta\in[0,\log4]\), \(m\ge0\),
+\(g_0,\ldots,g_m\ge0\), and \(\lambda\ge a\), define
 \[
- \Psi^\theta_\lambda(T)
- =(\lambda+s_{\rm tail}(T))
-       \prod_{i\in T} e^\theta K_{b_i}(s_i(T)),
+  \Psi^\theta_\lambda(T)
+  =\bigl(\lambda+s_{\rm tail}(T)\bigr)
+   \prod_{i\in T}e^\theta K_{b_i}\bigl(s_i(T)\bigr),
 \]
-where only candidates $b_i\ge B_*$ may be selected.
-If $V_\lambda$ is the supremum over all nonnegative candidate sizes
-of the minimum cost, then
-\begin{equation}\label{nn:fixed-gap-bound}
- \phi_\theta(V_\lambda)
- \le\sum_{j=0}^{m-1}\phi_\theta(a+g_j)
-       +\phi_\theta(\lambda+g_m).
+where only candidates with \(b_i\ge B_*\) may be selected in \(T\). If
+\(V_\lambda\) denotes the supremum of \(\min_T\Psi^\theta_\lambda(T)\) over all
+\(b_1,\ldots,b_m\ge0\), then
+\begin{equation}
+  \phi_\theta(V_\lambda)
+  \le\sum_{j=0}^{m-1}\phi_\theta(a+g_j)+\phi_\theta(\lambda+g_m).
+  \label{nn:fixed-gap-bound}
 \end{equation}
 \end{proposition}
+
 \begin{proof}
-The induction is simultaneous over all fixed-gap vectors and all
-terminal weights $\lambda\ge a$. It is immediate for $m=0$.
-For an eligible inserted size $b$, the original insertion ratio is
-\begin{equation}\label{nn:original-insertion}
- \frac{e^\theta c(b)(a+\ell+\Delta(b))y}
-             {b(\ell+b+y)},\qquad y\ge a.
+We induct on \(m\) simultaneously over all \(g_0,\ldots,g_m\ge0\) and
+\(\lambda\ge a\). For an eligible candidate \(b\ge B_*\), the insertion ratio is
+\begin{equation}
+  \frac{e^\theta c(b)\bigl(a+\ell+\Delta(b)\bigr)y}{b(\ell+b+y)},
+  \qquad y\ge a,
+  \label{nn:original-insertion}
 \end{equation}
-It increases strictly in each adjacent mass: the derivative signs
-are $b+y-a-\Delta(b)>0$ and $\ell+b>0$.
-If an added checkpoint changes the next selected checkpoint, its
-new right terminal offset is $a+\Delta(b_{\rm new})$; the old right
-mass included the full $b_{\rm new}>\Delta(b_{\rm new})$.
-Thus right mass still decreases when the background selection
-is enlarged. The tight-set conclusions in the proof of
-Lemma~\ref{nn:weighted} hold for these costs as well.
-Also $K_b(S)$ strictly decreases in its own size $b$.
+which strictly increases in \(\ell\) and \(y\) because
+\(b+y-a-\Delta(b)>0\). Moreover, if inserting a checkpoint changes the next
+selected checkpoint to \(b_{\rm new}\), the new effective right offset is
+\(a+\Delta(b_{\rm new})\), whereas the previous right mass included the full
+\(b_{\rm new}>\Delta(b_{\rm new})\); hence \(\Psi^\theta_\lambda\) enjoys the
+same strict submodularity of tight sets as in Lemma~\ref{nn:weighted}.
 
-For $b\le a/2$, the ratio in \eqref{nn:original-insertion} is at
-least
-$a^2/[b(a+b)]\ge4/3$, so such a size never occurs in a minimum.
-Unselectable sizes have the same property by definition.
-Deleting a size $b\le a$ and merging its two gaps is covered by
+Any candidate with \(b\le a/2\) has insertion ratio at least
+\(a^2/[b(a+b)]\ge4/3>1\) and therefore never belongs to a minimizing set, and any
+candidate with \(b\le a\) can be deleted and merged into its neighboring gaps by
+subadditivity of \(\phi_\theta\) and the induction hypothesis. On the remaining
+region \(b_1,\ldots,b_m>a/2\), \(\min_T\Psi^\theta_\lambda(T)\to0\) whenever
+\(\max_i b_i\to\infty\) (by selecting the first divergent candidate and applying
+the induction hypothesis to its suffix), so any violation of
+\eqref{nn:fixed-gap-bound} would attain an interior maximum with all
+\(b_i>a/2\).
+
+At such an interior maximizer, both \(\varnothing\) and at least one nonempty
+subset \(T\) must attain the minimum \(W=\min\Psi^\theta_\lambda\) (if only
+\(\varnothing\) were minimal, increasing a \(b_i\) would increase \(W\); if all
+minimizers were nonempty, decreasing an element in their intersection would
+increase \(W\) since \(K_b(S)\) decreases in \(b\)). Fix a nonempty tight set
+\(T\). For each \(i\in T\), shift \(\Delta_i=\Delta(b_i)\) into its preceding gap
+and set \(B_i=b_i-\Delta_i\). This leaves all skipped masses unchanged and
+rewrites the factor at \(i\in T\) as
 \[
- \phi(a+g_L+g_R+b)\le\phi(a+g_L)+\phi(a+g_R);
+  \frac{e^\theta\bigl(c(b_i)-e(b_i)\bigr)}{B_i}(a+s_i+\Delta_i)
+  \le\frac{\chi_\theta(B_i)}{B_i}(a+s_i+\Delta_i)
 \]
-at the terminal gap replace the second $a$ by $\lambda$.
-These follow from subadditivity. Thus the induction treats the
-eligibility boundary, and the minimum cost is continuous across it.
-
-It remains to consider sizes $b_i>a/2$. The supremum on this
-region is finite. To see this, select a largest candidate.
-Its preceding mass is at most the total fixed mass plus $m-1$
-times that size, so its factor is uniformly bounded.
-The induction hypothesis bounds the minimum on its suffix.
-If some sizes tend to infinity, pass to a subsequence and select
-the first divergent one. Its prefix remains bounded and its
-factor tends to zero, while its suffix minimum is uniformly
-bounded by induction. The full minimum then tends to zero.
-Consequently a violation of \eqref{nn:fixed-gap-bound} would have
-an interior maximum with all sizes greater than $a/2$.
-
-At such a maximum both the empty set and a nonempty set are
-minimizers. If only the empty set were minimizing, increasing a
-size would improve the minimum. If every minimizing set were
-nonempty, their common candidate could be decreased: its selected
-factor strictly increases in every minimizing cost, again improving
-the minimum. Finite-set continuity justifies both perturbations.
-Write $W$ for the empty cost at this maximum and choose a nonempty
-tight selection $T$.
-
-For each $i\in T$, move $\Delta_i=\Delta(b_i)$ into its preceding gap and
-replace $b_i$ by $B_i=b_i-\Delta_i$. This preserves every subset's
-total skipped mass and changes its selected factor to
+by \eqref{nn:inflation}. Treating the unselected indices outside \(T\) as part of
+the fixed gaps and applying Lemma~\ref{nn:weighted} gives
 \[
- \frac{e^\theta(c(b_i)-e(b_i))}{B_i}
-                 (a+s_i+\Delta_i).
+  \phi_\theta(W)+\sum_{i\in T}\psi_\theta(B_i)
+  \le\sum_{i\in T}\phi_\theta(a+\Delta_i+u_i)+\phi_\theta(\lambda+u_{\rm tail}),
 \]
-Inflating its coefficient to $\chi_\theta(B_i)$ preserves
-empty-set optimality by \eqref{nn:inflation}.
-Treat the original unselected candidates as part of the fixed
-gaps and apply Lemma~\ref{nn:weighted}. If $u_i$ are the original
-masses before the selected indices and $u_{\rm tail}$ the final
-mass, this gives
+where \(u_i\) and \(u_{\rm tail}\) are the total masses of the intervals between
+consecutive elements of \(T\). Because \(T\) is tight for
+\(\Psi^\theta_\lambda\), the empty selection is optimal on each sub-interval
+between elements of \(T\) with terminal weight \(a+\Delta_i\) (and \(\lambda\) on
+the final interval). Applying the induction hypothesis to each sub-interval and
+bounding the shift increments by
 \[
- \phi(W)+\sum_{i\in T}\psi(B_i)
- \le\sum_{i\in T}\phi(a+\Delta_i+u_i)
-          +\phi(\lambda+u_{\rm tail}).
+  \phi_\theta(a+g+\Delta_i)-\phi_\theta(a+g)\le\phi_\theta(\Delta_i)\le\psi_\theta(B_i)
 \]
-
-Original tightness supplies an induction problem in each original
-interval between selected indices. The next selected factor is
-a fixed positive multiple of $a+\Delta_i+s_i$, so the terminal weight
-in that interval is exactly $a+\Delta_i$. Its empty selection is
-optimal; otherwise $T$ could be improved. The final interval uses
-terminal weight $\lambda$. Apply the induction hypothesis to these
-smaller original problems. Their original fixed gaps partition
-$g_0,\ldots,g_m$. At index $i$ the additional term is
-\[
- \phi(a+g+\Delta_i)-\phi(a+g)\le\phi(\Delta_i)\le\psi(B_i).
-\]
-These increments are bounded by the terms $\psi(B_i)$ on the left, so
-$\phi(W)$ is at most the right side of
-\eqref{nn:fixed-gap-bound}, contradicting the violation.
+via subadditivity and \eqref{nn:charge} cancels \(\sum_{i\in T}\psi_\theta(B_i)\)
+and yields \eqref{nn:fixed-gap-bound}.
 \end{proof}
 
-\begin{lemma}[Inverse potential and prefix bounds]\label{nn:inverse}
-For $k\ge1$ define
-\begin{equation}\label{nn:lambda}
- \lambda_{k,\theta}
- =\phi_\theta^{-1}\bigl((k+1)\phi_\theta(a+1)\bigr).
+\begin{lemma}[Inverse potential and prefix amplification]
+\label{nn:inverse}
+For \(k\ge1\) and \(\theta\in[0,\log4]\), define
+\begin{equation}
+  \lambda_{k,\theta}
+  =\phi_\theta^{-1}\bigl((k+1)\phi_\theta(a+1)\bigr).
+  \label{nn:lambda}
 \end{equation}
-For $k\ge1$ and $0\le\theta\le\log4$,
+Then \(a k^{p_\theta}\le\lambda_{k,\theta}\le(a+1)(k+1)^2\), and as
+\(k\to\infty\), uniformly in \(\theta\in[0,\log4]\),
 \[
- a k^{p_\theta}\le\lambda_{k,\theta}\le(a+1)(k+1)^2.
+  \log\lambda_{k,\theta}
+  =p_\theta\log k+\kappa_\theta\log\log k+O(1),
+  \qquad
+  \bigl|\partial_\theta\log\lambda_{k,\theta}\bigr|=O(\log k).
 \]
-As $k\to\infty$, uniformly in $\theta$,
-\[
- \log\lambda_{k,\theta}
- =p_\theta\log k+\kappa_\theta\log\log k+O(1),
-\]
-and $|\partial_\theta\log\lambda_{k,\theta}|=O(\log k)$.
-If there are at most $k$ candidates and their fixed gaps have total
-mass at most $27k/64$, then every original candidate prefix has
-\begin{equation}\label{nn:prefix-budget}
- \min_T\Psi^\theta_\mu(T)
- \le4\max(\lambda_{k,\theta},\mu)\qquad(\mu\ge a).
+Furthermore, if a sequence has at most \(k\) candidates and its fixed gaps have
+total sum at most \(27k/64\), then every candidate prefix satisfies
+\begin{equation}
+  \min_T\Psi^\theta_\mu(T)
+  \le4\max(\lambda_{k,\theta},\mu)
+  \qquad\text{for all }\mu\ge a.
+  \label{nn:prefix-budget}
 \end{equation}
 \end{lemma}
-\begin{proof}
-The bound $z\phi'(z)/\phi(z)>1/2$ implies $\phi(4t)\ge2\phi(t)$ and
-$\lambda\le(a+1)(k+1)^2$.
-The decreasing ratio $\phi(t)/t^{1/p}$ gives
-$\lambda\ge(a+1)(k+1)^p\ge ak^p$.
-These bounds first give $\log\lambda=\Theta(\log k)$.
-Taking logarithms of \eqref{nn:lambda} and substituting this
-comparison proves the displayed expansion, uniformly in $\theta$.
-The exponential correction in \eqref{nn:potential} is bounded
-and tends to one. If $q_\theta(z)=z\phi_\theta'(z)/\phi_\theta(z)$,
-implicit differentiation gives
-\[
- \partial_\theta\log\lambda
- =\frac1{q_\theta(\lambda)}
- \left[
- \frac{p_\theta'}{p_\theta^2}\log\frac{\lambda}{a+1}
- +A_\theta'\log\frac{\ell(\lambda)}{\ell(a+1)}
- \right],
-\]
-which proves the derivative bound.
 
-Pad the fixed-gap list to length $k+1$ with zeros.
-Concavity gives
-$G:=\sum_j\phi(a+g_j)\le
-(k+1)\phi(a+27k/[64(k+1)])\le\phi(\lambda)$.
-For every prefix, Proposition~\ref{nn:fixed-gap} at terminal
-weight $\mu$ has right side at most $G+\phi(\mu)$:
-use subadditivity for the terminal term.
-This is at most $2\phi(\max(\lambda,\mu))$, hence
-\eqref{nn:prefix-budget}.
+\begin{proof}
+Since \(z\phi_\theta'(z)/\phi_\theta(z)>1/2\) and \(\phi_\theta(z)/z^{1/p_\theta}\)
+is decreasing, we have \(\phi_\theta(4t)\ge2\phi_\theta(t)\) and
+\(ak^{p_\theta}\le(a+1)(k+1)^{p_\theta}\le\lambda_{k,\theta}\le(a+1)(k+1)^2\).
+Taking logarithms in \eqref{nn:lambda} and differentiating implicitly with
+respect to \(\theta\) yield the asymptotic expansion and derivative bound.
+
+For \eqref{nn:prefix-budget}, pad the fixed gaps with zeros to count \(k+1\). By
+concavity of \(\phi_\theta\),
+\(\sum_{j=0}^k\phi_\theta(a+g_j)\le(k+1)\phi_\theta(a+1)=\phi_\theta(\lambda_{k,\theta})\).
+Applying Proposition~\ref{nn:fixed-gap} to any prefix with terminal weight
+\(\mu\ge a\) bounds \(\phi_\theta(\min_T\Psi^\theta_\mu(T))\) by
+\(\phi_\theta(\lambda_{k,\theta})+\phi_\theta(\mu)\le2\phi_\theta(\max(\lambda_{k,\theta},\mu))\le\phi_\theta(4\max(\lambda_{k,\theta},\mu))\).
 \end{proof}
 
-\subsection{A finite insertion theorem}
+\subsection{Finite checkpoint insertion and proof of Theorem~\ref{nn:joint}}
 
-For $C>E\ge0$, $E<1$, let $x>e$ solve
-$x(\log x-1)=C-E$ and put $u(C,E)=2C/x$.
-The tangent inequality for the logarithm gives
-\begin{equation}\label{nn:affine-tangent}
- 2\log(Cz+E)\le u(C,E)(1+z)\qquad(z\ge0).
+For \(C>E\ge0\) with \(E<1\), let \(x>e\) be the unique root of
+\(x(\log x-1)=C-E\) and set \(u(C,E)=2C/x\). By concavity of the logarithm, the
+tangent line at \(Cz+E=x\) gives
+\begin{equation}
+  2\log(Cz+E)\le u(C,E)(1+z)
+  \qquad(z\ge0).
+  \label{nn:affine-tangent}
 \end{equation}
-Indeed, the tangent at $x$ has constant term
-$2\log x+2E/x-2=2C/x$.
-Equality holds at $z=(x-E)/C>0$.
-For $H>64a$, define
-\begin{equation}\label{nn:insertion-coefficient}
- C_H=e^\theta c(H)\frac{H-a}{H},\qquad
- E_H=e^\theta e(H),\qquad u_H=u(C_H,E_H).
+For \(H>64a\), set
+\begin{equation}
+  C_H=e^\theta c(H)\frac{H-a}{H},
+  \qquad
+  E_H=e^\theta e(H),
+  \qquad
+  u_H=u(C_H,E_H)>\frac12.
+  \label{nn:insertion-coefficient}
 \end{equation}
-Our fixed choice $a\ge3B_*$ ensures $C_H>E_H$, $E_H<1$.
-Also $C_H\ge63/64$, so \eqref{nn:affine-tangent} at $z=3$,
-or its equality characterization, gives
-$u_H\ge\frac12\log(189/64)>1/2$.
 
-\begin{theorem}[Finite checkpoint insertion]\label{nn:finite}
-Use the fixed constants and functions above. Let
-$0\le\theta\le\log4$, $N\ge k\ge2$, $t=\log k$,
-$p=p_\theta$, $\lambda=\lambda_{k,\theta}$, and $K=2N+1$.
-Suppose an integer $M\ge1$ and a real $H$ satisfy
+\begin{theorem}[Finite checkpoint insertion for nonnegative schedules]
+\label{nn:finite}
+Let \(0\le\theta\le\log4\), \(N\ge k\ge2\), \(t=\log k\), \(p=p_\theta\),
+\(\lambda=\lambda_{k,\theta}\), and \(K=2N+1\). Suppose an integer \(M\ge1\) and
+a threshold \(H\) satisfy
 \[
- H\ge k^2,\qquad H>64a,\qquad
- M\log(1+H/k^2)\ge1+\frac{2-p}{2}t.
+  H\ge k^2,\qquad
+  H>64a,\qquad
+  M\log\left(1+\frac{H}{k^2}\right)\ge1+\frac{2-p}{2}t.
 \]
-If $d\ge M+1$ and
-\begin{equation}\label{nn:finite-condition}
- 2\theta(d-1)\ge
- \log(\lambda/a^2)+\log H+u_H\frac{MH}{H-a},
+If \(d\ge M+1\) and
+\begin{equation}
+  2\theta(d-1)\ge\log\frac{\lambda}{a^2}+\log H+u_H\frac{MH}{H-a},
+  \label{nn:finite-condition}
 \end{equation}
 then
-\begin{equation}\label{nn:finite-bound}
- V^+_{N,d}\ge\frac{k^2}{128\lambda(2N+1)^2}.
+\begin{equation}
+  V^+_{N,d}\ge\frac{k^2}{128\lambda(2N+1)^2}.
+  \label{nn:finite-bound}
 \end{equation}
 \end{theorem}
+
 \begin{proof}
-Fix a nonnegative schedule with worst-case gap $w$ strictly below
-the proposed bound and scale its steps by $\zeta=k^2/K^2$.
-Write $s_j=\zeta h_j$. Lemma~\ref{lem:cutoff} supplies at most
-$k$ positive candidates whose complementary fixed-gap mass is at
-most $27k/64$. Its hypothesis holds because
-$w<k^2/(128\lambda K^2)<k^2/(2K^2)$.
-Using Lemma~\ref{lem:spectral} at $y=1/K$, and
-$\lambda\ge ak^p$, gives
+Suppose that a nonnegative schedule \(h\) has worst-case gap
+\(w=W_{N,d}(h)<k^2/(128\lambda K^2)\), and set \(s_j=(k^2/K^2)h_j\). By
+Lemma~\ref{lem:cutoff}, at most \(k\) candidates have complementary tail sum at
+most \(27k/64\). By Lemma~\ref{lem:spectral} at \(y=1/K\) and
+\(\lambda\ge ak^p\),
 \[
- \sum_j\log(1+s_j/k^2)
- \le K\arsinh(1/K)+\log(K\sqrt{2w})
- <1+\frac{2-p}{2}t=:B_t.
+  \sum_{j=1}^N\log\left(1+\frac{s_j}{k^2}\right)
+  \le1+\log(K\sqrt{2w})
+  <1+\frac{2-p}{2}t.
 \]
-Let $\mathcal E=\{j:s_j>H\}$, $m=|\mathcal E|$, and let
-$R$ be the sum of the other steps. Concavity of
-$\log(1+x/k^2)$ on $[0,H]$ and monotonicity above $H$ imply
-\[
- \log(1+x/k^2)\ge
- \frac{\min(x,H)}{H}\log(1+H/k^2).
-\]
-Consequently
-\begin{equation}\label{nn:coupled-mass}
- R+mH\le MH.
+Let \(\mathcal E=\{j:s_j>H\}\) be the set of exceptional steps, with
+\(m=|\mathcal E|\), and let \(R=\sum_{j\notin\mathcal E}s_j\) be the total
+ordinary mass. Since \(\log(1+x/k^2)\ge\frac{\min(x,H)}{H}\log(1+H/k^2)\) for all
+\(x\ge0\) by concavity on \([0,H]\), the hypothesis on \(M\) implies
+\begin{equation}
+  R+mH\le MH,
+  \qquad m\le M\le d-1.
+  \label{nn:coupled-mass}
 \end{equation}
-Every exceptional step is a candidate, since its size
-$H\ge k^2>27k/64$ exceeds the total omitted candidate mass.
+Every step in \(\mathcal E\) exceeds \(H\ge k^2>27k/64\) and therefore belongs
+to the \(k\) largest candidates.
 
-Choose a minimizing selection $I$ at terminal weight $\lambda$.
-Lemma~\ref{nn:inverse} gives $\Psi^\theta_\lambda(I)\le4\lambda$.
-Write $A(I)=\prod_{i\in I}K_{b_i}(s_i)^{-1}$ and let $T$ be
-its last gap. Since
-$\Psi^\theta_\lambda(I)=e^{\theta|I|}(\lambda+T)/A(I)$ and
+Let \(I\) be a minimizing checkpoint selection for \(\Psi^\theta_\lambda\), so
+\(\Psi^\theta_\lambda(I)\le4\lambda\) by Lemma~\ref{nn:inverse}. Write
+\(A(I)=\prod_{i\in I}K_{b_i}(s_i)^{-1}\) and \(T\) for its final gap. Since
+\(\Psi^\theta_\lambda(I)=e^{\theta|I|}(\lambda+T)/A(I)\) and
+\((\lambda+T)^2\ge4(\lambda-1)(1+T)\), Lemma~\ref{nn:realization} and step
+rescaling \eqref{eq:scale} yield an instance in \(\R^{|I|+1}\) with gap at least
+\((k^2/K^2)/(32\lambda)>w\) whenever \(|I|\le d-1\).
+
+Hence \(|I|\ge d\). Let \(I_r\) denote the first \(r\) checkpoints of \(I\), and
+choose the largest \(r\) such that \(P=I_r\) satisfies
+\(|P\cup\mathcal E|\le d-1\). Since \(|I_r\cup\mathcal E|\) starts at \(m\le d-1\),
+increases by at most \(1\) per step, and ends at least \(d\), this prefix \(P\)
+satisfies
+\begin{equation}
+  r+j=d-1,
+  \qquad
+  r=|P|,\quad j=|\mathcal E\setminus P|.
+  \label{nn:actual-count}
+\end{equation}
+Let \(b_{\rm next}\) be the \((r+1)\)st checkpoint of \(I\) and set
+\(\mu=a+\Delta(b_{\rm next})\). Because \(I\) is minimal, \(P\) is optimal on the
+candidate prefix preceding \(b_{\rm next}\) with terminal weight \(\mu\), so
+\eqref{nn:prefix-budget} gives
+\begin{equation}
+  A(P)\ge\frac{e^{\theta r}}{4}\frac{\mu}{\max(\lambda,\mu)}
+      \ge\frac{e^{\theta r}a}{4\lambda}.
+  \label{nn:prefix-amplification}
+\end{equation}
+
+Now insert the \(j\) missing exceptional steps \(\mathcal E\setminus P\) into
+\(P\). Their preceding unselected gap masses \(v_i\) consist only of ordinary
+steps and are pairwise disjoint and disjoint from the final ordinary tail \(T\),
+so
+\begin{equation}
+  \sum_{i=1}^j v_i+T\le R.
+  \label{nn:disjoint-tail}
+\end{equation}
+Inserting checkpoints only decreases the gap masses seen by the already selected
+checkpoints in \(P\). For each inserted exceptional step \(b_i>H\), monotonicity
+of \(c,e\) and \eqref{nn:affine-tangent} give
 \[
- \frac{(\lambda+T)^2}{4(1+T)}\ge\lambda-1,
+  2\theta j+2\sum_{i=1}^j\log K_{b_i}(v_i)
+  \le u_H\frac{jH+\sum_{i=1}^j v_i}{H-a}
+  \le u_H\frac{MH-T}{H-a},
 \]
-its realized objective is at least $1/(32\lambda)$ whenever
-$|I|\le d-1$. This contradicts the assumption on $w$ after
+and \((1+T)e^{-u_HT/(H-a)}\le1+(H-a)/(eu_H)\le H\). By Lemma~\ref{nn:realization},
+the combined selection \(P\cup\mathcal E\) of size \(d-1\) realizes in \(\R^d\)
+the objective value
+\[
+  \frac1{4(1+T)}A(P\cup\mathcal E)^2
+  \ge\frac{e^{2\theta(d-1)}a^2}{64\lambda^2H\exp\{u_HMH/(H-a)\}}
+  \ge\frac1{64\lambda}
+\]
+by \eqref{nn:finite-condition}, contradicting \(w<k^2/(128\lambda K^2)\) after
 rescaling by \eqref{eq:scale}.
-
-Otherwise $|I|\ge d$. Let $I_r$ be the first $r$ selected
-checkpoints. The integer $|I_r\cup\mathcal E|$ starts at
-$m\le M\le d-1$, eventually exceeds $d-1$, and increases by
-zero or one. Choose its largest fitting prefix $P=I_r$.
-There is a following selected checkpoint, and with
-$j=|\mathcal E\setminus P|$,
-\begin{equation}\label{nn:actual-count}
- r+j=d-1.
-\end{equation}
-If the next selected size is $b_{\rm next}$, put
-$\mu=a+\Delta(b_{\rm next})$.
-Its factor is a fixed multiple of $\mu+u_P$, where $u_P$
-is the mass following $P$ in the original candidate prefix.
-Replacing that prefix in $I$ proves exact prefix optimality at
-terminal weight $\mu$. Therefore \eqref{nn:prefix-budget} gives
-\begin{equation}\label{nn:prefix-amplification}
- A(P)\ge\frac{e^{\theta r}}4
-                 \frac{\mu}{\max(\lambda,\mu)}
-       \ge\frac{e^{\theta r}a}{4\lambda}.
-\end{equation}
-The last inequality also holds when $P$ is empty.
-
-Insert the $j$ missing exceptional checkpoints in chronological
-order. Their preceding unselected masses $v_i$ are ordinary and
-pairwise disjoint: every earlier exceptional step is already
-selected when a later one is inserted. The final tail is ordinary
-and disjoint from these intervals, so
-\begin{equation}\label{nn:disjoint-tail}
- \sum_i v_i+T\le R.
-\end{equation}
-Old selected factors decrease when their preceding gaps shrink.
-For each inserted $b_i>H$, decreasing $c,e$ give
-\[
- e^\theta K_{b_i}(v_i)
- \le C_H\frac{a+v_i}{H-a}+E_H.
-\]
-Apply \eqref{nn:affine-tangent}, sum, and use
-\eqref{nn:coupled-mass}--\eqref{nn:disjoint-tail}:
-\[
- 2\theta j+2\sum_i\log K_{b_i}(v_i)
- \le u_H\frac{jH+\sum_i v_i}{H-a}
- \le u_H\frac{MH-T}{H-a}.
-\]
-For every $T\ge0$,
-\[
- (1+T)e^{-u_HT/(H-a)}
- \le1+\frac{H-a}{e u_H}\le H,
-\]
-using $u_H>1/2$ and $H>64a\ge128$.
-Combining this with \eqref{nn:actual-count},
-\eqref{nn:prefix-amplification}, and the exact objective
-\eqref{nn:objective}, the selection $P\cup\mathcal E$ has value
-at least
-\[
- \frac{e^{2\theta(d-1)}a^2}
- {64\lambda^2H\exp\{u_HMH/(H-a)\}}
- \ge\frac1{64\lambda}.
-\]
-It has exactly $d-1$ checkpoints and uses at most $d$ coordinates.
-Rescaling contradicts $w<\zeta/(128\lambda)$.
 \end{proof}
 
-Define the positive Lambert function by
-$W(z)e^{W(z)}=z$, and set
-\begin{equation}\label{nn:shortening}
- u_\theta=2W(e^{\theta-1}),\qquad
- \eta_\theta=\sqrt{2(2-p_\theta)u_\theta}.
+Let \(W(z)\) denote the principal Lambert function \(W(z)e^{W(z)}=z\), and set
+\begin{equation}
+  u_\theta=2W(e^{\theta-1}),
+  \qquad
+  \eta_\theta=\sqrt{2(2-p_\theta)u_\theta}.
+  \label{nn:shortening}
 \end{equation}
-\begin{corollary}[Asymptotic insertion bound]\label{nn:shortening-cor}
-There are fixed $t_0,C>0$ such that, uniformly for
-$0\le\theta\le\log4$, the bound \eqref{nn:finite-bound} holds
-whenever $N\ge k$, $t=\log k\ge t_0$,
-$d\ge M+1$, where
-\[
- M=\left\lceil\sqrt{\frac{1+(2-p_\theta)t/2}{u_\theta}}\right\rceil,
-\]
-and
-\begin{equation}\label{nn:asymptotic-condition}
- 2\theta(d-1)\ge
- (p_\theta+2)t+\kappa_\theta\log t+\eta_\theta\sqrt t+C.
+
+\begin{corollary}[Asymptotic insertion condition]
+\label{nn:shortening-cor}
+There exist absolute constants \(t_0,C>0\) such that, uniformly for
+\(\theta\in[0,\log4]\), the lower bound \eqref{nn:finite-bound} holds whenever
+\(N\ge k\), \(t=\log k\ge t_0\), \(d\ge M+1\) with
+\(M=\bigl\lceil\sqrt{(1+(2-p_\theta)t/2)/u_\theta}\bigr\rceil\), and
+\begin{equation}
+  2\theta(d-1)\ge(p_\theta+2)t+\kappa_\theta\log t+\eta_\theta\sqrt t+C.
+  \label{nn:asymptotic-condition}
 \end{equation}
 \end{corollary}
+
 \begin{proof}
-Put $B_t=1+(2-p_\theta)t/2$ and
-$H=k^2\exp(B_t/M)$. Then
-$M\log(1+H/k^2)>B_t$ and $H>64a$ for large fixed $t_0$.
-The defining equation for $u(C,E)$ is smooth on a neighborhood
-of the compact set $(C,E)=(e^\theta,0)$.
-Since $c(H)=1+O(1/\log H)$ and
-$e(H)=O((\log H)^{-4})$,
+Set \(B_t=1+(2-p_\theta)t/2\) and \(H=k^2\exp(B_t/M)\). For \(t\ge t_0\) large,
+\(M\log(1+H/k^2)>B_t\) and \(H>64a\). Since \(c(H)=1+O(1/\log H)\) and
+\(e(H)=O((\log H)^{-4})\), smooth dependence of \(u(C,E)\) near \((e^\theta,0)\)
+gives \(u_HH/(H-a)=u_\theta+O(1/\log H)\) uniformly in \(\theta\). Because
+\(M=\Theta(\sqrt t)\), we have
 \[
- u_H\frac{H}{H-a}=u_\theta+O(1/\log H)
+  \frac{B_t}{M}+u_H\frac{MH}{H-a}
+  \le2\sqrt{B_tu_\theta}+u_\theta+O(t^{-1/2})
+  =\eta_\theta\sqrt t+O(1).
 \]
-uniformly. Here $M=\Theta(\sqrt t)$, so
-\[
- \frac{B_t}{M}+u_H\frac{MH}{H-a}
- \le2\sqrt{B_tu_\theta}+u_\theta+O(M/t)
- =\eta_\theta\sqrt t+O(1).
-\]
-Insert the uniform inverse expansion from Lemma~\ref{nn:inverse}
-into \eqref{nn:finite-condition}.
+Substituting this and the expansion of \(\log\lambda_{k,\theta}\) from
+Lemma~\ref{nn:inverse} into \eqref{nn:finite-condition} yields
+\eqref{nn:asymptotic-condition}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{nn:joint}]
-First take all $N$ steps as candidates, all fixed gaps zero, and
-$\theta=0$. Choose $\lambda$ from $\phi_0(\lambda)=N\phi_0(a)$.
-Proposition~\ref{nn:fixed-gap} and $\phi_0(4t)\ge2\phi_0(t)$ give a
-selection with $\Psi^0_\lambda\le4\lambda$.
-The objective calculation in the proof of Theorem~\ref{nn:finite}
-gives $1/(32\lambda)$ in at most $N+1$ coordinates.
-Inverting the explicit potential,
-\[
- \lambda\asymp N^s[\log(N+2)]^{sA_0},\qquad
- sA_0=\frac{\pi^2}{4D s}=\kappa_0.
-\]
-This proves \eqref{nn:full-dimension}; adjusting a fixed constant
-covers the initial horizons.
+For the unrestricted bound \eqref{nn:full-dimension}, take \(\theta=0\), all
+\(N\) steps as candidates with zero fixed gaps, and \(\lambda\) defined by
+\(\phi_0(\lambda)=N\phi_0(a)\). Proposition~\ref{nn:fixed-gap} gives a selection
+\(I\subseteq\{1,\ldots,N\}\) with \(\Psi^0_\lambda(I)\le4\lambda\), which
+realizes objective value at least \(1/(32\lambda)\) in dimension
+\(|I|+1\le N+1\). Inverting \(\phi_0\) gives
+\(\lambda\asymp N^s[\log(N+2)]^{\kappa_0}\), proving \eqref{nn:full-dimension}.
 
-For the joint bound set $k=N$ in
-Corollary~\ref{nn:shortening-cor}. Choose the small positive
-solution of
-\begin{equation}\label{nn:theta-equation}
- 2\theta(d-1)
- =(p_\theta+2)L+\kappa_\theta\log L+\eta_\theta\sqrt L+C.
+For the joint bound \eqref{nn:joint-bound}, set \(k=N\) and \(L=\log N\) in
+Corollary~\ref{nn:shortening-cor}. For \(C_d\) and \(N_0\) sufficiently large and
+\(d\ge C_dL\), the equation
+\begin{equation}
+  2\theta(d-1)=(p_\theta+2)L+\kappa_\theta\log L+\eta_\theta\sqrt L+C
+  \label{nn:theta-equation}
 \end{equation}
-For a sufficiently large fixed $C_d$ and all large $N$ this
-solution exists uniquely in a fixed small interval:
-the derivative of the right side is $O(L)$, while that of the
-left side is $2(d-1)$. The difference is negative at zero and
-positive at the fixed upper endpoint. Also
-$\theta=O(L/d)$ and $d\ge M+1$.
-Direct differentiation gives
+has a unique solution \(\theta\in(0,\log4]\) satisfying \(\theta=O(L/d)\) and
+\(d\ge M+1\). Differentiating \(p_\theta=\log_2(1+\sqrt{1+e^\theta})\) at
+\(\theta=0\) gives
 \[
- p_\theta'=\frac{1-(1+e^\theta)^{-1/2}}{2\log2},\qquad
- p_\theta=s+\theta/D+O(\theta^2).
+  p_\theta'=\frac{1-(1+e^\theta)^{-1/2}}{2\log2},
+  \qquad
+  p_\theta=s+\frac\theta D+O(\theta^2).
 \]
-The smooth functions $\kappa_\theta,\eta_\theta$ and
-\eqref{nn:theta-equation} yield
+Write \(X=L^2/d\). Expanding \eqref{nn:theta-equation} around \(\theta=0\) yields
 \[
- \theta L=\frac{s+2}{2}X
-       +O\left(\frac{X}{\sqrt L}+\frac{X^2}{L}\right).
+  \theta L=\frac{s+2}{2}X+O\left(\frac{X}{\sqrt L}+\frac{X^2}{L}\right),
 \]
-Here $X\log L/L$ is absorbed in $X/\sqrt L$.
-Lemma~\ref{nn:inverse} now gives
+where \(X\log L/L\) is absorbed into \(X/\sqrt L\). Substituting this into
+Lemma~\ref{nn:inverse} gives
 \[
- \log\lambda_{N,\theta}
- =sL+\kappa_0\log L+a_+X
-       +O\left(1+\frac{X}{\sqrt L}+\frac{X^2}{L}\right).
+  \log\lambda_{N,\theta}
+  =sL+\kappa_0\log L+a_+X+O\left(1+\frac{X}{\sqrt L}+\frac{X^2}{L}\right).
 \]
-Apply \eqref{nn:finite-bound} and $(2N+1)^2\le9N^2$.
-Finally $X/\sqrt L\le1+X^2/L$ gives \eqref{nn:joint-bound}
-after changing $c,C$.
+Using \(X/\sqrt L\le1+X^2/L\) and \((2N+1)^2\le9N^2\) in \eqref{nn:finite-bound}
+completes the proof of \eqref{nn:joint-bound}.
 \end{proof}
 
-\subsection{Logarithmic and sublogarithmic dimensions}
+\subsection{Logarithmic and sublogarithmic dimension regimes}
 
-For $0<\theta\le\log4$, put
+For \(0<\theta\le\log4\), define
 \[
- \beta_\theta=2-p_\theta,\qquad
- b_\theta=\frac{2\theta}{p_\theta+2},\qquad
- g_\theta=\beta_\theta b_\theta.
+  \beta_\theta=2-p_\theta,
+  \qquad
+  b_\theta=\frac{2\theta}{p_\theta+2},
+  \qquad
+  g_\theta=\beta_\theta b_\theta.
 \]
-\begin{theorem}[Optimized dimension curve]\label{nn:curve}
-There is a unique $\theta_*\in(0,\log4)$ satisfying
-\begin{equation}\label{nn:optimizer}
- 4-p_{\theta_*}^2=4\theta_*p_{\theta_*}'.
+
+\begin{theorem}[Exponent curve for logarithmic and sublogarithmic dimensions]
+\label{nn:curve}
+There is a unique \(\theta_*\in(0,\log4)\) solving
+\begin{equation}
+  4-p_{\theta_*}^2=4\theta_*p_{\theta_*}'.
+  \label{nn:optimizer}
 \end{equation}
-Write $g_*=g_{\theta_*}$ and $c_*=1/b_{\theta_*}$, and define
+Write \(g_*=g_{\theta_*}\approx0.2546088726\) and \(c_*=1/b_{\theta_*}\), and
+define
 \[
- E_+(c)=
- \begin{cases}
- 2-g_*c,&0<c\le c_*,\\
- p_{\theta_c},&c\ge c_*,
- \end{cases}
- \qquad 2c\theta_c=p_{\theta_c}+2,\quad 0<\theta_c\le\theta_*.
+  E_+(c)=
+  \begin{cases}
+    2-g_*c, & 0<c\le c_*,\\
+    p_{\theta_c}, & c\ge c_*,
+  \end{cases}
+  \qquad
+  \text{where }2c\theta_c=p_{\theta_c}+2\quad(0<\theta_c\le\theta_*).
 \]
-If $d_N/\log N\to c\in(0,\infty)$, then
-$V^+_{N,d_N}\ge N^{-E_+(c)-o(1)}$.
-For $d=\lceil c\log N\rceil$ the stronger statement is
+If \(d_N/\log N\to c\in(0,\infty)\), then
+\(V^+_{N,d_N}\ge N^{-E_+(c)-o(1)}\). For \(d=\lceil c\log N\rceil\),
 \[
- V^+_{N,d}\ge N^{-E_+(c)}
-                    \exp\{-O_c(\sqrt{\log N})\}.
- \]
-Moreover, for every fixed $\theta\in(0,\log4]$, as
-$d\to\infty$ with $d=o(\log N)$,
-\begin{equation}\label{nn:sublog}
- \log(N^2V^+_{N,d})\ge
- g_\theta d-q_\theta\sqrt d
- -\frac{4\kappa_\theta}{p_\theta+2}\log d-O_\theta(1),
- \qquad
- q_\theta=
- \frac{2\beta_\theta\sqrt{\beta_\theta\theta u_\theta}}
-      {(p_\theta+2)^{3/2}}.
+  V^+_{N,d}\ge N^{-E_+(c)}\exp\bigl\{-O_c(\sqrt{\log N})\bigr\}.
+\]
+Furthermore, for every fixed \(\theta\in(0,\log4]\), as \(d\to\infty\) with
+\(d=o(\log N)\),
+\begin{equation}
+  \log(N^2V^+_{N,d})\ge
+  g_\theta d-q_\theta\sqrt d
+  -\frac{4\kappa_\theta}{p_\theta+2}\log d-O_\theta(1),
+  \qquad
+  q_\theta=\frac{2\beta_\theta\sqrt{\beta_\theta\theta u_\theta}}{(p_\theta+2)^{3/2}}.
+  \label{nn:sublog}
 \end{equation}
-In particular the leading sublogarithmic gain is
-$g_*\approx0.2546088726$.
 \end{theorem}
-\begin{proof}
-Fix $\theta>0$ and put $u=\min(\log N,b_\theta d)$.
-For large $u$, choose
-$k=\lfloor\exp(u-C_\theta\sqrt u)\rfloor$.
-A sufficiently large fixed $C_\theta$ makes
-\eqref{nn:asymptotic-condition} hold; its positive margin of
-order $\sqrt u$ absorbs the shortening and logarithmic terms.
-Also $d\ge M+1$ eventually. The finite theorem gives
-\begin{equation}\label{nn:fixed-penalty}
- \log(N^2V^+_{N,d})
- \ge\beta_\theta\min(\log N,b_\theta d)-O_\theta(\sqrt u).
-\end{equation}
 
-We optimize this expression explicitly. Its derivative formulas are
+\begin{proof}
+Fix \(\theta\in(0,\log4]\) and set \(u=\min(\log N,b_\theta d)\). Choosing
+\(k=\lfloor\exp(u-C_\theta\sqrt u)\rfloor\) with \(C_\theta>0\) sufficiently
+large satisfies \eqref{nn:asymptotic-condition} and gives
+\begin{equation}
+  \log(N^2V^+_{N,d})\ge\beta_\theta\min(\log N,b_\theta d)-O_\theta(\sqrt u).
+  \label{nn:fixed-penalty}
+\end{equation}
+The derivative \(g_\theta'\) has the sign of
+\(F(\theta)=4-p_\theta^2-4\theta p_\theta'\), which is strictly decreasing on
+\([0,\log4]\) (since \(p_\theta'>0\) and \(p_\theta''>0\)) with \(F(0)>0\) and
+\(F(\log4)<0\). Thus \(\theta_*\) in \eqref{nn:optimizer} is the unique
+maximizer of \(g_\theta\). Since \(b_\theta\) is strictly increasing and
+\(\beta_\theta\) is strictly decreasing, maximizing \eqref{nn:fixed-penalty}
+over \(\theta\) chooses \(\theta=\theta_*\) when \(c\le c_*\) and the saturation
+root \(\theta=\theta_c\) when \(c>c_*\).
+
+Finally, when \(d\to\infty\) with \(d=o(\log N)\), choosing \(k\) in
+Corollary~\ref{nn:shortening-cor} with
 \[
- p_\theta'=\frac{1-(1+e^\theta)^{-1/2}}{2\log2},
- \qquad
- p_\theta''=\frac{e^\theta}{4\log2(1+e^\theta)^{3/2}}>0.
+  \log k=b_\theta d-\frac{\eta_\theta\sqrt{b_\theta}}{p_\theta+2}\sqrt d
+         -\frac{\kappa_\theta}{p_\theta+2}\log d-O_\theta(1)
 \]
-The sign of $g_\theta'$ is the sign of
-$F(\theta)=4-p_\theta^2-4\theta p_\theta'$.
-Since $F'=-(2p_\theta+4)p_\theta'-4\theta p_\theta''<0$,
-there is at most one critical point.
-We have $F(0)>0$. At $\theta=\log4$,
-$p_\theta>3/2$ and
-$4\theta p_\theta'=4(1-1/\sqrt5)>2$, so $F(\log4)<0$.
-This proves \eqref{nn:optimizer} and unique maximality.
-The function $b_\theta$ strictly increases, because
-$\theta p_\theta'\le1<p_\theta+2$ on this interval.
-Before saturation, the gain in \eqref{nn:fixed-penalty} is
-$c g_\theta$; after saturation it is $\beta_\theta$, which
-strictly decreases. If $c\le c_*$ the maximum is at $\theta_*$;
-if $c>c_*$ it is at the unique saturation point $\theta_c$.
-This proves both assertions for logarithmic dimensions.
-For the finer sublogarithmic statement, abbreviate
-$p=p_\theta$, $\beta=\beta_\theta$, $\kappa=\kappa_\theta$.
-Choose an integer $k$ with
-\[
- \log k=b_\theta d
- -\frac{\eta_\theta\sqrt{b_\theta}}{p+2}\sqrt d
- -\frac{\kappa}{p+2}\log d-O_\theta(1).
-\]
-Substitution in \eqref{nn:asymptotic-condition} proves it for
-a sufficiently large constant in the last term; all remaining
-errors are bounded. Here $k\le N$ and $d\ge M+1$ eventually.
-The finite theorem and inverse expansion give
-$\log(N^2V^+_{N,d})\ge\beta\log k-\kappa\log\log k-O_\theta(1)$.
-The square-root coefficient is
-$\beta\eta_\theta\sqrt{b_\theta}/(p+2)=q_\theta$ and the
-logarithmic coefficient is
-$\kappa+\beta\kappa/(p+2)=4\kappa/(p+2)$.
+satisfies \eqref{nn:asymptotic-condition} and substitutes into
+\(\log(N^2V^+_{N,d})\ge\beta_\theta\log k-\kappa_\theta\log\log k-O_\theta(1)\)
+to give \eqref{nn:sublog}.
 \end{proof}

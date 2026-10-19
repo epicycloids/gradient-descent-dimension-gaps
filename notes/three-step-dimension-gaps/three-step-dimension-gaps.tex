@@ -11,14 +11,14 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{remark}[theorem]{Remark}
 \newtheorem{corollary}[theorem]{Corollary}
 
-\newcommand{\R}{\mathbf R}
-\newcommand{\F}{\mathcal F}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathcal{F}}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
 \newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
 \newcommand{\Lip}{\operatorname{Lip}}
+\DeclareMathOperator*{\argmin}{arg\,min}
 
 \title{Three-step dimension gaps for gradient descent}
 \author{Logan Bell}
@@ -28,136 +28,168 @@
 \maketitle
 
 \begin{abstract}
-For a prescribed three-step schedule, the worst terminal objective value of
-gradient descent can be strictly larger in two dimensions than in one. We
-establish this separation throughout two explicit neighborhoods of a rational
-schedule. On the larger cube, of radius \(1/59\), the same planar gradients and
-function values are interpolable along every schedule's trajectory and give a
-common terminal value above a certified scalar upper bound; the interpolating
-function may depend on the schedule. This radius is maximal for that geometry
-and terminal target. On the smaller cube, of radius \(3/196\), a single
-explicit planar function chosen before the schedule witnesses the strict gap
-throughout. The scalar estimates combine an exact evaluation at the
-center with a perturbation bound, while the planar estimates use
-smooth-convex interpolation.
+For a prescribed three-step schedule, the worst-case terminal objective gap of
+gradient descent on a convex function with a \(1\)-Lipschitz gradient can be
+strictly larger in two dimensions than in one. We establish this separation
+throughout two explicit \(\ell_\infty\)-cubes centered at the rational schedule
+\(a=(9/5,\allowbreak249/100,\allowbreak123/100)\), where the exact scalar worst-case value is
+\(25/602\approx0.041528\). On the cube of radius \(1/59\), a fixed set of planar
+gradients and function values is interpolable along every schedule's trajectory
+and yields a terminal objective gap of \(47267401/737500000\approx0.064091\),
+strictly above the scalar worst case; we also show that \(1/59\) is the largest
+radius for which these gradients admit this terminal value. On the smaller cube
+of radius \(3/196\), a single explicit planar function chosen before the
+schedule witnesses the strict separation throughout. The scalar bounds combine
+a finite rational enumeration for the exact center value with a trajectory
+perturbation estimate, while the planar bounds use smooth-convex interpolation.
 \end{abstract}
 
-\section{Introduction}
+\section{Introduction and main results}
 \label{sec:dimension-gap}
 
-Let \(\F_d\) be the class of differentiable convex functions
-\(f:\R^d\to\R\) whose gradients are \(1\)-Lipschitz and whose sets of
-minimizers are nonempty. For a three-step schedule \(h=(h_1,h_2,h_3)\),
-gradient descent forms
+For \(d\geq1\), let \(\F_d\) denote the class of differentiable convex functions
+\(f:\R^d\to\R\) whose gradients are \(1\)-Lipschitz and whose sets of minimizers
+are nonempty. Given a horizon \(N\geq1\) and a step schedule
+\(h=(h_1,\ldots,h_N)\in\R^N\), gradient descent generates the trajectory
 \begin{equation}
   x_{k+1}=x_k-h_{k+1}\nabla f(x_k),
-  \qquad k=0,1,2,
+  \qquad 0\leq k<N,
   \label{eq:gradient-descent-recurrence}
 \end{equation}
-and its normalized worst case in dimension \(d\) is
+and its normalized worst-case terminal objective gap in dimension \(d\) is
 \begin{equation}
-  W_d(h)=
+  W_{N,d}(h)=
   \sup\left\{
-    f(x_3)-f(x_\star):
+    f(x_N)-f(x_\star):
     \begin{array}{l}
       f\in\F_d,\quad x_0\in\R^d,\quad
-      x_\star\in\operatorname*{argmin}f,\quad
+      x_\star\in\argmin f,\quad
       \norm{x_0-x_\star}\leq1,\\
-      x_1,x_2,x_3\text{ obey \eqref{eq:gradient-descent-recurrence}}
+      x_1,\ldots,x_N\text{ satisfy \eqref{eq:gradient-descent-recurrence}}
     \end{array}
   \right\}.
   \label{eq:dimension-restricted-worst-case}
 \end{equation}
-Every \(d\)-dimensional instance embeds in \(\R^{d+1}\), so
-\(W_d(h)\leq W_{d+1}(h)\). Both constructions below are centered at the
-rational schedule
+For three-step schedules we abbreviate \(W_d(h)=W_{3,d}(h)\). Because any
+\(d\)-dimensional function can be extended constantly into additional
+coordinates, \(W_{N,1}(h)\leq W_{N,2}(h)\leq\cdots\leq W_{N,d}(h)\), and the
+sequence stabilizes at \(d=N+1\) (so \(W_d(h)=W_4(h)\) for \(d\geq4\))
+\cite{bell-ceiling}.
+
+This paper proves a strict gap \(W_1(h)<W_2(h)\) on explicit neighborhoods of
+the rational three-step schedule
 \begin{equation}
   a=\left(\frac95,\frac{249}{100},\frac{123}{100}\right).
   \label{eq:center-schedule}
 \end{equation}
-At this schedule, $W_1(a)=25/602=0.041528\ldots$, while the planar constructions attain terminal
-values above \(0.064\). We extend this separation to neighborhoods of the
-center schedule.
+At the center schedule \(a\), we show by finite rational enumeration that
+\(W_1(a)=25/602\approx0.041528\), whereas explicit planar instances attain
+terminal values above \(0.064\).
 
-The two main theorems differ in the order of their quantifiers.
-Theorem~\ref{thm:pointwise-gap} treats every schedule in the closed cube of
-radius \(1/59\): it uses the same sampled values and gradients throughout the
-cube, and interpolation supplies a function \(f_h\) after \(h\) is specified.
-Theorem~\ref{thm:common-adversary} instead chooses an explicit function
-\(f^\circ\) before the schedule and proves the gap on the smaller cube of
-radius \(3/196\); its off-center samples follow the trajectory of that
-fixed function.
+Our two main theorems extend this separation to closed cubes centered at \(a\)
+under two different quantifier orders:
+\begin{itemize}
+\item \textbf{Schedule-dependent planar interpolants (Theorem~\ref{thm:pointwise-gap}).}
+  For every schedule \(h\) in the cube \(\norm{h-a}_\infty\leq1/59\), a fixed
+  configuration of planar gradients and function values is interpolable by a
+  function \(f_h\in\F_2\) whose trajectory attains the terminal gap
+  \(C=47267401/737500000\approx0.0640914\), strictly exceeding the uniform
+  scalar upper bound \(S=15507969961/242347220000\approx0.0639907\). Moreover,
+  \(1/59\) is the exact maximal cube radius on which this gradient geometry can
+  achieve terminal value at least \(C\).
+\item \textbf{A single fixed planar function (Theorem~\ref{thm:common-adversary}).}
+  We construct a single explicit function \(f^\circ\in\F_2\) and initial point
+  \(x_0\in\R^2\) (\(\norm{x_0}<1\)), independent of \(h\), such that for every
+  schedule in the cube \(\norm{h-a}_\infty\leq3/196\), the trajectory of
+  \(f^\circ\) under \(h\) achieves a terminal value above \(770017/12500000\),
+  strictly exceeding the scalar worst case \(W_1(h)\) throughout the cube.
+\end{itemize}
 
-Smooth-convex interpolation represents finitely many sampled iterates and
-gradients by a positive semidefinite Gram matrix, whose rank determines the
-required ambient dimension \cite{taylor-hendrickx-glineur}.
-Daccache produced a numerical regime map for arbitrary fixed step sizes, and
-Eloi later reported rank-two solutions for three-step schedules
-\cite{daccache-thesis,eloi-thesis}. Luner and Grimmer reported a numerical
-dimension effect for an extrapolated output after seven unit steps
-\cite{luner-grimmer}. Das Gupta, Van Parys, and Ryu developed computational
-global optimization for unrestricted three-step performance estimation
-\cite{das-gupta-van-parys-ryu}, while Grimmer, Shu, and Wang derived an exact
-value for another three-step schedule that is attained in one dimension
-\cite{grimmer-shu-wang}. We prove an exact separation between scalar and
-planar worst cases for the ordinary terminal iterate on explicit schedule
-neighborhoods.
+\paragraph{Related work.}
+In the performance-estimation framework of Taylor, Hendrickx, and Glineur
+\cite{taylor-hendrickx-glineur}, worst-case instances are represented by a
+positive semidefinite Gram matrix of the initial displacement and sampled
+gradients, and the rank of this Gram matrix determines the ambient Euclidean
+dimension required for realization. Daccache mapped numerical regimes for
+two-step schedules, and Eloi reported numerical rank-two Gram solutions for
+three-step schedules \cite{daccache-thesis,eloi-thesis}. Luner and Grimmer
+observed a numerical dimension effect for an extrapolated output after seven
+unit steps \cite{luner-grimmer}. Das Gupta, Van Parys, and Ryu developed
+branch-and-bound global optimization for unrestricted performance estimation
+\cite{das-gupta-van-parys-ryu}, while Grimmer, Shu, and Wang established exact
+one-dimensional worst-case values for composed schedules
+\cite{grimmer-shu-wang}. Here we prove rigorous separations between one- and
+two-dimensional worst cases for the terminal iterate across open neighborhoods
+of positive schedules, and in a companion paper \cite{bell-all-horizon} we extend
+the fixed-function construction of Theorem~\ref{thm:common-adversary} to every
+horizon \(M\geq3\).
 
-\section{Planar interpolation data}
+\paragraph{Organization.}
+Section~\ref{sec:planar-seed} introduces the smooth-convex interpolation
+conditions and the planar trajectory geometry shared by both constructions.
+Section~\ref{sec:scalar-certificate} reduces the scalar worst-case problem
+\(W_{N,1}(h)\) for any fixed rational schedule to a finite enumeration of linear
+stationarity systems and evaluates \(W_1(a)=25/602\).
+Section~\ref{sec:scalar-stability} establishes Lipschitz bounds for the
+gradient-descent step map and derives a perturbation bound for \(W_1(h)\) around
+\(h=a\). Sections~\ref{sec:pointwise-gap} and~\ref{sec:common-adversary} prove
+Theorems~\ref{thm:pointwise-gap} and~\ref{thm:common-adversary}, respectively.
+
+\section{Planar interpolation geometry}
 \label{sec:planar-seed}
 
-A finite collection \((x_i,g_i,F_i)\) is interpolable by a convex function
-with a \(1\)-Lipschitz gradient if and only if
+By the smooth-convex interpolation theorem of Taylor, Hendrickx, and Glineur
+\cite[Corollary~1]{taylor-hendrickx-glineur}, a finite family of triples
+\((x_i,g_i,F_i)_{i\in\mathcal I}\) in \(\R^d\times\R^d\times\R\) is interpolable
+by a convex function \(f:\R^d\to\R\) with a \(1\)-Lipschitz gradient (meaning
+\(f(x_i)=F_i\) and \(\nabla f(x_i)=g_i\) for all \(i\in\mathcal I\)) if and only
+if
 \begin{equation}
   F_i-F_j-\ip{g_j}{x_i-x_j}
   -\frac12\norm{g_i-g_j}^2\geq0
-  \qquad\text{for every ordered pair }(i,j).
+  \qquad\text{for every ordered pair }(i,j)\in\mathcal I\times\mathcal I.
   \label{eq:smooth-convex-interpolation}
 \end{equation}
-This is the smooth-convex interpolation theorem of Taylor, Hendrickx, and
-Glineur~\cite[Corollary~1]{taylor-hendrickx-glineur}, with smoothness
-constant one. It is convenient to rewrite
-\eqref{eq:smooth-convex-interpolation} as the difference constraint
+We write \eqref{eq:smooth-convex-interpolation} as the directed difference
+constraint
 \begin{equation}
   F_j-F_i\leq
   w_{ij}
   :=\ip{g_j}{x_j-x_i}-\frac12\norm{g_i-g_j}^2,
   \label{eq:difference-constraint}
 \end{equation}
-where the weights \(w_{ij}\) depend on the sampled locations and gradients.
+where the edge weights \(w_{ij}\) depend only on the positions \(x_i\) and
+gradients \(g_i\).
 
-\begin{samepage}
-Both constructions use the following points and gradients. In \(\R^2\), fix
-the initial point and four gradients
+Both planar constructions in this paper use the index set
+\(\mathcal I=\{\star,0,1,2,3\}\), a stationary origin sample
+\((x_\star,g_\star,F_\star)=(0,0,0)\), and the fixed rational initial point and
+gradients in \(\R^2\) given by
 \begin{equation}
   \begin{aligned}
     x_0&=\frac1{1000}(-995,95),\\
     g_0&=\frac1{1000}(-993,87),&
     g_1&=\frac1{1000}(442,304),\\
     g_2&=\frac1{1000}(-240,-170),&
-    g_3&=\frac1{1000}(-50,-122),
+    g_3&=\frac1{1000}(-50,-122).
   \end{aligned}
   \label{eq:seed-geometry}
 \end{equation}
-\end{samepage}
-adjoin a stationary sample \((x_\star,g_\star,F_\star)=(0,0,0)\), and let
-the remaining locations follow the gradient-descent recurrence with the
-prescribed gradients:
+For any schedule \(h=(h_1,h_2,h_3)\in\R^3\), define the sample locations by the
+gradient-descent recurrence driven by these prescribed gradients:
 \begin{equation}
-  x_i(h)=x_0-\sum_{k<i}h_{k+1}g_k,
+  x_i(h)=x_0-\sum_{k=0}^{i-1}h_{k+1}g_k,
   \qquad i=1,2,3.
   \label{eq:seed-locations}
 \end{equation}
-The gradients are fixed while the locations move affinely with the
-schedule. Whenever a convex \(1\)-smooth function interpolates these data,
-its gradient-descent trajectory from \(x_0\) under \(h\) passes exactly
-through the locations \eqref{eq:seed-locations}, because the prescribed
-gradients drive the recurrence \eqref{eq:gradient-descent-recurrence}.
-The stationary sample forces the interpolant to be minimized at the
-origin with value zero.
-
-Figure~\ref{fig:center-trajectory} shows the resulting trajectory at the
-center schedule. Its iterates are not collinear.
+The gradients \(g_i\) remain fixed while the positions \(x_i(h)\) vary affinely
+with \(h\). Whenever a function \(f\in\F_2\) interpolates the data
+\((x_i(h),g_i,F_i)_{i\in\mathcal I}\), the stationary condition
+\((x_\star,g_\star,F_\star)=(0,0,0)\) ensures that \(0\in\argmin f\) with
+\(f(0)=0\), and the gradient conditions \(\nabla f(x_k(h))=g_k\) ensure that the
+gradient-descent trajectory of \(f\) from \(x_0\) under \(h\) visits the points
+\(x_1(h),x_2(h),x_3(h)\) and terminates with objective gap
+\(f(x_3(h))-f(0)=F_3\).
 
 \begin{figure}[H]
   \centering
@@ -178,221 +210,274 @@ center schedule. Its iterates are not collinear.
     \fill (xthree) circle (0.7pt) node[below right] {$x_3(a)$};
     \fill (xstar) circle (0.7pt) node[above right] {$x_\star$};
   \end{tikzpicture}
-  \caption{The planar trajectory at the center schedule \(a\). The arrows
-  show the three gradient-descent updates, and the origin is the stationary
-  minimizer.}
+  \caption{The planar trajectory \(x_0\to x_1(a)\to x_2(a)\to x_3(a)\) at the
+  center schedule \(a=(9/5,\allowbreak249/100,\allowbreak123/100)\), with minimizer at the origin
+  \(x_\star=0\).}
   \label{fig:center-trajectory}
 \end{figure}
 
-The initial norm and the determinant of the first two gradients are
+Direct calculation from \eqref{eq:seed-geometry} gives
 \begin{equation}
   \norm{x_0}^2=\frac{19981}{20000}<1,
   \qquad
   \det[g_0\ g_1]=-\frac{170163}{500000}\neq0.
   \label{eq:seed-margins}
 \end{equation}
-The first inequality is the normalized initial-radius constraint in
-\eqref{eq:dimension-restricted-worst-case}; the nonzero determinant shows
-that the sampled gradients span two dimensions.
+Thus \(x_0\) lies strictly inside the unit disk around the minimizer \(x_\star=0\),
+and the first two gradients span \(\R^2\) (see Figure~\ref{fig:center-trajectory}).
 
-The two constructions assign different values to these samples.
-Section~\ref{sec:pointwise-gap} assigns values that interpolate throughout
-the larger cube. Section~\ref{sec:common-adversary} uses another value vector
-to define a fixed function at the center.
-
-\section{Exact scalar values}
+\section{Exact scalar evaluation by order enumeration}
 \label{sec:scalar-certificate}
-We compute the scalar value at the center schedule exactly. The
-finite enumeration below also applies to an arbitrary rational schedule.
-For a horizon $N$, write $W_{N,1}(h)$ for its scalar worst case;
-thus $W_{3,1}(h)=W_1(h)$ in the notation of this paper.
-\subsection{Orders and interpolation polytopes}
-Translate a minimizer to zero and reflect the line if necessary.
-It suffices to start at $1$. Indeed, an instance starting at
-$r\in(0,1]$ rescales to $F(u)=(f(ru)-f(0))/r^2$ starting at $1$;
-the same schedule applies and its gap is divided by $r^2$.
-The zero starting point has zero gap.
 
-Fix $h\in\R^N$ and write $g_i=f'(x_i)$, $0\le i\le N$. Set
-$x_*=g_*=0$ and
+To upper-bound the one-dimensional worst case \(W_1(h)\), we first show how to
+compute \(W_{N,1}(h)\) exactly for any fixed horizon \(N\geq1\) and any rational
+schedule \(h\in\R^N\) by solving a finite collection of linear systems.
+
+\subsection{Spatial orderings and gradient polytopes}
+
+In one dimension, translating a minimizer to \(x_\star=0\) and reflecting across
+the origin if necessary allows us to assume \(x_0\in[0,1]\). Any instance with
+\(x_0=r\in(0,1]\) rescales via \(F(u)=(f(ru)-f(0))/r^2\) to an instance in
+\(\F_1\) starting at \(u_0=1\) under the same schedule \(h\), with terminal gap
+multiplied by \(r^{-2}\geq1\) (while \(x_0=0\) gives zero gap). Thus the supremum
+defining \(W_{N,1}(h)\) is unchanged if we fix \(x_\star=0\), \(f(0)=f'(0)=0\),
+and \(x_0=1\).
+
+Fix \(h=(h_1,\ldots,h_N)\in\R^N\). For any \(f\in\F_1\) with \(f'(0)=0\), write
+\(g_i=f'(x_i)\) for \(0\leq i\leq N\) and \((x_\star,g_\star)=(0,0)\). The
+iterates are affine functions of the gradient vector \(g=(g_0,\ldots,g_N)\):
 \[
- x_i=1-\sum_{j=0}^{i-1}h_{j+1}g_j.
+  x_i=1-\sum_{j=0}^{i-1}h_{j+1}g_j,
+  \qquad 0\leq i\leq N.
 \]
-Consider each ordering $\pi$ of $*,0,\ldots,N$ in which
-$*$ precedes $0$. Ties may be broken arbitrarily.
-For adjacent labels $i,j$ in this increasing order impose
+A derivative \(f':\R\to\R\) of a function \(f\in\F_1\) is characterized by being
+nondecreasing and \(1\)-Lipschitz. Consequently, if \(\pi\) is any ordering of
+the \(N+2\) labels \(\{\star,0,\ldots,N\}\) in which \(\star\) precedes \(0\)
+(since \(x_\star=0<1=x_0\)), then the points \(x_i\) are ordered according to
+\(\pi\) and admit a nondecreasing \(1\)-Lipschitz interpolating derivative if
+and only if every pair of adjacent labels \((i,j)\) in \(\pi\) satisfies
 \begin{equation}
- 0\le g_j-g_i\le x_j-x_i.
- \label{sc-eq:adjacent}
+  0\leq g_j-g_i\leq x_j-x_i.
+  \label{sc-eq:adjacent}
 \end{equation}
-These $2(N+1)$ linear inequalities define a polytope $P_\pi$ in
-$g_0,\ldots,g_N$. They ensure the required spatial order as well as a
-nondecreasing $1$-Lipschitz interpolating derivative. Conversely every
-scalar trajectory satisfies them for a suitable order.
+These \(2(N+1)\) linear inequalities in \(g=(g_0,\ldots,g_N)\) define a closed
+polyhedron \(P_\pi\subset\R^{N+1}\).
 
-Each nonempty $P_\pi$ is compact. The interpolation inequalities with
-$(x_*,g_*)=(0,0)$ imply $g_i=c_i x_i$ with $0\le c_i\le1$, so
+Every nonempty \(P_\pi\) is compact. Indeed, comparing each \(i\) with \(\star\)
+via \eqref{sc-eq:adjacent} shows that \(g_i\) and \(x_i\) have the same sign and
+\(|g_i|\leq|x_i|\), so \(g_i=c_i x_i\) for some \(c_i\in[0,1]\). Hence
 \[
- |x_{i+1}|\le\max\{1,|1-h_{i+1}|\}|x_i|,
- \qquad |g_i|\le|x_i|.
+  |x_{i+1}|=|1-c_i h_{i+1}|\,|x_i|\leq\max\{1,|1-h_{i+1}|\}|x_i|,
+  \qquad |g_i|\leq|x_i|,
 \]
-Starting at $1$ gives finite bounds on all variables. Closedness follows
-from \eqref{sc-eq:adjacent}.
+which inductively bounds all \(|x_i|\) and \(|g_i|\) beginning from \(x_0=1\).
 
-\subsection{The objective on an order}
-On an interval $[a,b]$ of length $\ell$, prescribe derivative values
-$u\le v$ with $\Delta=v-u\le\ell$. Monotonicity and Lipschitz continuity give
-\begin{equation}
- u\ell+\frac{\Delta^2}{2}
- \ \le\ \int_a^b f'(x)\,dx\
- \le v\ell-\frac{\Delta^2}{2}.
- \label{sc-eq:integral}
-\end{equation}
-For the upper bound the derivative rises with slope one immediately and
-then stays constant; for the lower bound it stays constant and rises at
-the end. These choices attain the two bounds.
+\subsection{Extremal integration on each order}
 
-Follow the adjacent intervals from $*$ to the terminal label $N$,
-to the right if $x_N\ge0$ and to the left otherwise. In each pair
-$(i,j)$, $i$ is the starting endpoint and $j$ the ending endpoint
-in this traversal; thus $x_j-x_i\le0$ on a leftward interval. The
-largest possible terminal gap for the prescribed gradient data is
+On any compact interval \([a,b]\) of length \(\ell=b-a\geq0\), suppose the
+endpoint derivatives \(f'(a)=u\) and \(f'(b)=v\) are prescribed with
+\(0\leq\Delta:=v-u\leq\ell\). Every nondecreasing \(1\)-Lipschitz function
+\(f'\) on \([a,b]\) with these endpoint values is pointwise bracketed between
+\(u+\max\{0,x-(b-\Delta)\}\) and \(\min\{v,u+(x-a)\}\). Integrating over
+\([a,b]\) yields the sharp bounds
 \begin{equation}
- Q_\pi(g)=\sum_{(i,j)\text{ on }*\to N}
- \left[g_j(x_j-x_i)-\frac{(g_j-g_i)^2}{2}\right].
- \label{sc-eq:order-objective}
+  u\ell+\frac{\Delta^2}{2}
+  \leq\int_a^b f'(x)\,dx
+  \leq v\ell-\frac{\Delta^2}{2}.
+  \label{sc-eq:integral}
 \end{equation}
-For a leftward interval this uses the negative of the lower integral in
-\eqref{sc-eq:integral}. Thus the same expression covers both orientations.
-The derivative values agree at shared endpoints, so these interval
-choices can be combined. Choose the maximizing derivative on the intervals
-between zero and $x_N$, either extremal derivative from
-\eqref{sc-eq:integral} on the other intervals,
-and a constant derivative outside the extreme sample points.
-Integrating with $f(0)=0$
-gives a convex $1$-smooth function minimized at zero. At coincident points,
-\eqref{sc-eq:adjacent} forces the prescribed derivatives to coincide.
+Both bounds in \eqref{sc-eq:integral} are attained by piecewise-affine
+derivatives with slopes in \(\{0,1\}\): the upper bound by rising with slope
+\(1\) on \([a,a+\Delta]\) and remaining constant on \([a+\Delta,b]\); the lower
+bound by remaining constant on \([a,b-\Delta]\) and rising with slope \(1\) on
+\([b-\Delta,b]\).
+
+Given an ordering \(\pi\) and a feasible vector \(g\in P_\pi\), traverse the
+adjacent intervals of \(\pi\) from \(\star\) to \(N\) (moving rightward if
+\(x_N\geq0\) and leftward if \(x_N<0\)). For each directed step \((i,j)\) along
+this path from \(\star\) to \(N\), the increment \(f(x_j)-f(x_i)\) is bounded
+above by the upper bound in \eqref{sc-eq:integral} when \(x_i\leq x_j\), and by
+the negative of the lower bound in \eqref{sc-eq:integral} when \(x_j\leq x_i\).
+In both orientations, the resulting upper bound on \(f(x_j)-f(x_i)\) is given by
+the same algebraic expression, so the terminal value \(f(x_N)-f(0)\) is bounded
+above by the quadratic function
+\begin{equation}
+  Q_\pi(g)=\sum_{(i,j)\text{ on }\star\to N}
+  \left[g_j(x_j-x_i)-\frac{(g_j-g_i)^2}{2}\right].
+  \label{sc-eq:order-objective}
+\end{equation}
+Because the extremal piecewise-affine derivatives on adjacent intervals agree at
+their shared endpoints (and \eqref{sc-eq:adjacent} forces \(g_i=g_j\) whenever
+\(x_i=x_j\)), concatenating them---and extending \(f'\) constantly outside the
+outermost sample points---produces a valid function \(f\in\F_1\) that attains
+\(f(x_N)-f(0)=Q_\pi(g)\).
 
 \begin{theorem}[Finite order representation]
-For any fixed real schedule,
-\begin{equation}
- W_{N,1}(h)=\max_\pi\ \max_{g\in P_\pi}Q_\pi(g).
- \label{sc-eq:finite-oracle}
-\end{equation}
-A maximizing function can be chosen piecewise quadratic, with derivative
-slopes only zero and one and at most $N+1$ intervals of positive slope.
 \label{sc-thm:oracle}
+For every integer \(N\geq1\) and every schedule \(h\in\R^N\),
+\begin{equation}
+  W_{N,1}(h)=\max_\pi\ \max_{g\in P_\pi}Q_\pi(g).
+  \label{sc-eq:finite-oracle}
+\end{equation}
+Furthermore, the supremum in \eqref{eq:dimension-restricted-worst-case} for
+\(d=1\) is attained by a piecewise-quadratic function whose derivative has
+slopes only in \(\{0,1\}\) and at most \(N+1\) intervals of slope \(1\).
 \end{theorem}
+
 \begin{proof}
-Every instance is bounded by its order objective through
-\eqref{sc-eq:integral}. Conversely the construction just given realizes
-each feasible order objective, with the prescribed gradient descent trajectory.
-Compactness and the finite number of orders give attainment.
+Every admissible scalar trajectory induces some spatial ordering \(\pi\) of
+\(\{\star,0,\ldots,N\}\) with \(\star\) preceding \(0\) (after reflection if
+needed), and its terminal gap is bounded by \(Q_\pi(g)\) via
+\eqref{sc-eq:integral}--\eqref{sc-eq:order-objective}. Conversely, for every
+\(\pi\) and \(g\in P_\pi\), the piecewise-quadratic construction above belongs to
+\(\F_1\), follows the prescribed gradient-descent trajectory, and attains
+\(Q_\pi(g)\). Since there are finitely many orderings \(\pi\) and each nonempty
+\(P_\pi\) is compact, the maximum in \eqref{sc-eq:finite-oracle} is attained.
 \end{proof}
 
-\subsection{Enumeration by stationarity equations}
-Write an order objective as $c+b^\top g+\tfrac12g^\top Hg$.
-Among its maximizers choose one in the relative interior of a face of
-smallest dimension. On the tangent space of this face, stationarity
-holds and the Hessian is negative semidefinite. If the restricted Hessian
-has a nonzero null direction, both the linear and quadratic terms in the
-variation along that direction vanish. The objective is therefore
-constant on the corresponding line. Compactness lets us follow this
-line to the boundary of the face and obtain a
-maximizer on a smaller face, a contradiction. Therefore the restricted
-Hessian is negative definite, unless the face is a vertex.
+\subsection{Exact enumeration by facial stationarity equations}
 
-Choose independent active constraint rows $A$ defining that face's
-affine hull, with $Ag=a$. The corresponding system
-\begin{equation}
- \begin{pmatrix}H&A^\top\\A&0\end{pmatrix}
- \binom{g}{\mu}=\binom{-b}{a}
- \label{sc-eq:kkt}
-\end{equation}
-is nonsingular: its homogeneous equations imply $Av=0$ and
-$v^\top Hv=0$, whence $v=0$ and then $\mu=0$.
-Enumerate every subset of at most $N+1$ active constraints, solve
-the nonsingular systems, discard infeasible solutions, and maximize
-their objective values. Multiplier signs need not be tested: every
-retained point is feasible, and at least one global maximizer is retained.
-
-\begin{corollary}[Rational fixed-schedule values]
-If $h$ is rational, $W_{N,1}(h)$ and a maximizing gradient vector are
-rational. A worst-case function has rational breakpoints and coefficients.
-\end{corollary}
-There are $(N+2)!/2$ orders and at most
+For a fixed ordering \(\pi\), write the quadratic objective
+\eqref{sc-eq:order-objective} as
 \[
- \frac{(N+2)!}{2}\sum_{j=0}^{N+1}\binom{2(N+1)}j
+  Q_\pi(g)=c+b^\top g+\frac12 g^\top Hg.
 \]
-systems in this enumeration. At $N=3$ there are 9,780 systems.
+Among all maximizers of \(Q_\pi\) on the compact polytope \(P_\pi\), choose a
+maximizer \(g^\star\) lying in the relative interior of a face \(F\subset P_\pi\)
+of minimal dimension. On the tangent space of \(F\), the first variation of
+\(Q_\pi\) vanishes and its restricted Hessian is negative semidefinite. If the
+restricted Hessian had a nonzero kernel vector \(v\) tangent to \(F\), both the
+first and second variations of \(Q_\pi\) along \(v\) would vanish, making
+\(Q_\pi\) constant along the line \(g^\star+tv\). Moving along this line until it
+hits the relative boundary of \(F\) would produce a maximizer on a face of
+strictly smaller dimension, contradicting the minimality of \(\dim F\). Thus the
+restricted Hessian is strictly negative definite on the tangent space of \(F\).
 
-\subsection{Two exact three-step evaluations}
-\begin{proposition}[Exact three-step values]
-\label{lem:scalar-center-bound}
-The following schedules have the stated scalar worst-case values:
-\begin{center}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Schedule & Exact scalar worst case\\
-\midrule
-$(9/5,\ 249/100,\ 123/100)$ & $25/602$\\[2pt]
-$(18353756,\ 25119018,\ 12271572)/10^7$ & $1250000/30372173$\\
-\bottomrule
-\end{tabular}
-\end{center}
-In particular,
+Let \(A\) be a matrix of linearly independent active constraint rows from
+\eqref{sc-eq:adjacent} whose affine hull is \(\operatorname{aff}F\), written as
+\(Ag=d_A\). Then the stationarity system
 \begin{equation}
- W_1(a)=U:=\frac{25}{602},
- \qquad
- \inf_{h\in[0,\infty)^3}W_1(h)\leq\frac{1250000}{30372173}.
- \label{eq:scalar-center-bound}
+  \begin{pmatrix}H&A^\top\\A&0\end{pmatrix}
+  \begin{pmatrix}g\\\mu\end{pmatrix}
+  =\begin{pmatrix}-b\\d_A\end{pmatrix}
+  \label{sc-eq:kkt}
+\end{equation}
+is nonsingular: any solution \((v,\mu)\) to the homogeneous system satisfies
+\(Av=0\) and \(v^\top Hv=0\), which forces \(v=0\) by negative definiteness of
+\(H\) on \(\ker A\), and then \(A^\top\mu=0\) forces \(\mu=0\) by row
+independence of \(A\).
+
+Consequently, we can compute \(W_{N,1}(h)\) exactly by enumerating every ordering
+\(\pi\) and every subset of at most \(N+1\) constraints from
+\eqref{sc-eq:adjacent}, solving all nonsingular linear systems
+\eqref{sc-eq:kkt}, retaining those solutions \(g\) that satisfy all constraints
+of \(P_\pi\), and taking the maximum of \(Q_\pi(g)\) over all retained feasible
+points. Dual multiplier signs need not be checked because every retained point
+\(g\) is primal feasible in \(P_\pi\) and at least one global maximizer is
+guaranteed to appear among the solutions.
+
+\begin{corollary}[Rationality for rational schedules]
+If \(h\in\mathbf Q^N\), then \(W_{N,1}(h)\) is rational and is attained by a
+rational gradient vector \(g\in\mathbf Q^{N+1}\) and a piecewise-quadratic
+function with rational breakpoints and coefficients.
+\end{corollary}
+
+Since \(\star\) precedes \(0\), there are \((N+2)!/2\) orderings \(\pi\) and at
+most
+\[
+  \frac{(N+2)!}{2}\sum_{j=0}^{N+1}\binom{2(N+1)}{j}
+\]
+candidate linear systems \eqref{sc-eq:kkt}. For \(N=3\), this bound is
+\(60\times163=9{,}780\) systems.
+
+\subsection{Exact evaluation at the center schedule}
+
+\begin{proposition}[Scalar worst case at the center schedule]
+\label{lem:scalar-center-bound}
+At the center schedule \(a=(9/5,\allowbreak249/100,\allowbreak123/100)\), the exact one-dimensional
+worst-case terminal gap is
+\begin{equation}
+  W_1(a)=U:=\frac{25}{602}.
+  \label{eq:scalar-center-bound}
 \end{equation}
 \end{proposition}
-\begin{proof}
-For each schedule, the enumeration in
-\path{supplement/scalar-schedules/verify.py} solves the 9,780 rational
-systems described above and gives the displayed maximum. In both cases,
-a maximizing gradient vector is constant at all four iterates. Its value
-is $25/301$ for the first schedule and $2500000/30372173$ for the second.
 
-These values are attained by the Huber function
+\begin{proof}
+The verifier in \path{supplement/scalar-schedules/verify.py} enumerates all
+\(9{,}780\) candidate linear systems \eqref{sc-eq:kkt} at the schedule \(a\) in
+exact rational arithmetic (discarding singular systems) and confirms that the
+maximum of \(Q_\pi(g)\) over all feasible solutions is \(25/602\), attained by
+the constant gradient vector \(g_0=g_1=g_2=g_3=25/301\).
+
+Conversely, the Huber function
 \[
- f_\delta(x)=
- \begin{cases}
- x^2/2,&|x|\leq\delta,\\
- \delta|x|-\delta^2/2,&|x|\geq\delta,
- \end{cases}
- \qquad
- \delta=\frac{1}{1+2\sum_{i=1}^3h_i}.
+  f_\delta(x)=
+  \begin{cases}
+    x^2/2, & |x|\leq\delta,\\
+    \delta|x|-\delta^2/2, & |x|\geq\delta,
+  \end{cases}
+  \qquad
+  \delta=\frac{1}{1+2(a_1+a_2+a_3)}=\frac{25}{301},
 \]
-Starting from $x_0=1$, all three updates remain on the positive affine
-branch. The terminal value is $\delta/2$, which gives the stated lower
-bounds and agrees with the enumeration.
+belongs to \(\F_1\), is minimized at \(0\), and keeps all iterates starting at
+\(x_0=1\) on the affine branch \([\delta,\infty)\), where \(f_\delta'(x)=\delta\).
+Its terminal value is \(f_\delta(x_3)=\delta/2=25/602\), matching the upper bound
+from the enumeration.
 \end{proof}
 
-\section{Stability of the scalar bound}
+\section{Stability with respect to the step schedule}
 \label{sec:scalar-stability}
 
-We transfer the scalar bound to nearby schedules by comparing terminal
-iterates under schedules that change one step at a time.
+To extend bounds from the center schedule \(a\) to surrounding cubes, we bound
+the sensitivity of gradient-descent trajectories to perturbations of the step
+schedule. We first record the Lipschitz constant of a single gradient step in
+arbitrary dimension.
 
-For a scalar convex function with a \(1\)-Lipschitz derivative, every
-secant slope of \(f'\) belongs to \([0,1]\). Hence the update
-\[
-  T_t(x)=x-tf'(x)
-\]
-has universal Lipschitz factor
+\begin{lemma}[Update stability in every dimension]
+\label{lem:dimension-free-update-bound}
+For every \(d\geq1\), every \(f\in\F_d\), and every step size \(t\in\R\), the
+one-step update map \(T_t(x)=x-t\nabla f(x)\) satisfies
 \begin{equation}
-  \Lip(T_t)
-  \leq\ell(t):=\max\{1,|1-t|\}.
-  \label{eq:scalar-update-factor}
+  \Lip(T_t)\leq\ell(t):=\max\{1,|1-t|\}.
+  \label{eq:update-map-bound}
 \end{equation}
-The same secant argument applied between \(x\) and \(T_t(x)\) gives
+Furthermore, when \(d=1\), every \(x\in\R\) satisfies
 \begin{equation}
   |f'(T_t(x))|\leq\ell(t)|f'(x)|.
   \label{eq:scalar-gradient-propagation}
 \end{equation}
-The function \(\ell\) is \(1\)-Lipschitz, and at the center schedule
+\end{lemma}
+
+\begin{proof}
+For \(x,y\in\R^d\), set \(u=x-y\) and \(v=\nabla f(x)-\nabla f(y)\). Adding the
+two smooth-convex interpolation inequalities
+\eqref{eq:smooth-convex-interpolation} between \(x\) and \(y\) gives the
+cocoercivity inequality \(\ip{u}{v}\geq\norm{v}^2\), which also implies
+\(\norm{v}\leq\norm{u}\). For \(t\geq0\), expanding \(\norm{u-tv}^2\) and using
+\(\ip{u}{v}\geq\norm{v}^2\) gives
+\[
+  \norm{u-tv}^2=\norm{u}^2-2t\ip{u}{v}+t^2\norm{v}^2
+  \leq\norm{u}^2+(t^2-2t)\norm{v}^2.
+\]
+When \(0\leq t\leq2\), we have \(t^2-2t\leq0\), so \(\norm{u-tv}\leq\norm{u}\).
+When \(t>2\), using \(\norm{v}\leq\norm{u}\) bounds the right-hand side by
+\((1+t^2-2t)\norm{u}^2=(t-1)^2\norm{u}^2\). Finally, when \(t<0\), the triangle
+inequality gives \(\norm{u-tv}\leq\norm{u}+|t|\norm{v}\leq(1-t)\norm{u}\). Combining
+these three regimes proves \eqref{eq:update-map-bound}.
+
+When \(d=1\), if \(t=0\) or \(f'(x)=0\), then \(T_t(x)=x\) and
+\eqref{eq:scalar-gradient-propagation} holds with equality. If \(t\neq0\) and
+\(f'(x)\neq0\), the secant slope
+\[
+  s=\frac{f'(x)-f'(T_t(x))}{x-T_t(x)}=\frac{f'(x)-f'(T_t(x))}{tf'(x)}
+\]
+lies in \([0,1]\) because \(f'\) is nondecreasing and \(1\)-Lipschitz. Hence
+\(f'(T_t(x))=(1-st)f'(x)\) with \(1-st\) between \(1\) and \(1-t\), which gives
+\eqref{eq:scalar-gradient-propagation}.
+\end{proof}
+
+We note that \(\ell:\R\to[1,\infty)\) is \(1\)-Lipschitz, and at the center
+schedule \(a\) in \eqref{eq:center-schedule} its values are
 \[
   \ell(a_1)=1,
   \qquad
@@ -403,8 +488,8 @@ The function \(\ell\) is \(1\)-Lipschitz, and at the center schedule
 
 \begin{lemma}[Scalar schedule transfer]
 \label{lem:scalar-schedule-transfer}
-Let \(h\) be a three-step schedule, write \(d_i=|h_i-a_i|\), and suppose
-\(d_3\leq77/100\). Define
+Let \(h=(h_1,h_2,h_3)\in\R^3\), write \(d_i=|h_i-a_i|\) for \(i=1,2,3\), and
+suppose \(d_3\leq77/100\). Define
 \begin{equation}
   \Delta(h)
   =d_1\left(\frac{149}{100}+d_2\right)
@@ -423,84 +508,85 @@ Then
 \end{lemma}
 
 \begin{proof}
-Fix an admissible scalar function and starting point, and introduce the
-hybrid schedules
+Fix an admissible scalar instance \((f,x_0,x_\star)\) with
+\(|x_0-x_\star|\leq1\), and consider the four interpolating schedules
 \[
   a^{(0)}=a,\qquad
   a^{(1)}=(a_1,a_2,h_3),\qquad
   a^{(2)}=(a_1,h_2,h_3),\qquad
   a^{(3)}=h.
 \]
-Compare the four terminal points consecutively. Using
-\eqref{eq:scalar-update-factor} and
-\eqref{eq:scalar-gradient-propagation}, the change from \(a^{(0)}\) to
-\(a^{(1)}\) is at most
-\[
-  d_3\,\ell(a_1)\ell(a_2)|f'(x_0)|
-  \leq\frac{149}{100}d_3.
-\]
-The change from \(a^{(1)}\) to \(a^{(2)}\) is propagated through the
-common final update with factor \(\ell(h_3)=1\), because
-\(h_3\in[0,2]\), and contributes at most \(d_2\). The change from
-\(a^{(2)}\) to \(a^{(3)}\) is propagated through the common last two
-updates and contributes at most
-\[
-  d_1\ell(h_2)\ell(h_3)
-  \leq d_1\left(\frac{149}{100}+d_2\right).
-\]
-Here \(|f'(x_0)|\leq1\), since \(f'(x_\star)=0\) and \(f'\) is
-\(1\)-Lipschitz. The triangle inequality therefore gives
-\[
-  |x_3^h-x_3^a|\leq\Delta(h).
-\]
-For a convex \(1\)-smooth function, the smoothness inequality shows that a
-unit gradient step decreases the function value by at least half the squared
-gradient norm. The new value is at least the minimum. Applying this at the
-center endpoint and using \eqref{eq:scalar-center-bound} gives
+Since \(f'(x_\star)=0\) and \(f'\) is \(1\)-Lipschitz, we have
+\(|f'(x_0)|\leq|x_0-x_\star|\leq1\). Also, \(d_3\leq77/100\) implies
+\(h_3\in[46/100,2]\subset[0,2]\), so \(\ell(h_3)=1\), while
+\(\ell(h_2)\leq\ell(a_2)+d_2=149/100+d_2\).
+
+We bound the terminal differences between consecutive hybrid schedules using
+Lemma~\ref{lem:dimension-free-update-bound}:
+\begin{itemize}
+\item Between \(a^{(0)}\) and \(a^{(1)}\), the first two steps coincide, so the
+  terminal points differ by
+  \[
+    d_3|f'(x_2^a)|\leq d_3\ell(a_2)\ell(a_1)|f'(x_0)|\leq\frac{149}{100}d_3.
+  \]
+\item Between \(a^{(1)}\) and \(a^{(2)}\), the first step coincides and the
+  final step \(T_{h_3}\) is \(1\)-Lipschitz, so the endpoints differ by at most
+  \(\ell(h_3)d_2|f'(x_1^a)|\leq d_2\ell(a_1)|f'(x_0)|\leq d_2\).
+\item Between \(a^{(2)}\) and \(a^{(3)}\), the common last two steps have
+  Lipschitz product \(\ell(h_3)\ell(h_2)\leq149/100+d_2\), so the terminal
+  points differ by at most \(d_1(149/100+d_2)\).
+\end{itemize}
+Summing these three bounds via the triangle inequality gives
+\(|x_3^h-x_3^a|\leq\Delta(h)\).
+
+By the \(1\)-smoothness of \(f\) and \(f(x_3^a)-f(x_\star)\leq W_1(a)=U=25/602\),
+the terminal derivative at the center schedule satisfies
 \[
   |f'(x_3^a)|
-  \leq\sqrt{2(f(x_3^a)-f_\star)}
+  \leq\sqrt{2\bigl(f(x_3^a)-f(x_\star)\bigr)}
   \leq\sqrt{2U}
   =\sqrt{\frac{25}{301}}.
 \]
-The smoothness inequality from \(x_3^a\) to \(x_3^h\) therefore gives
+Applying the quadratic upper bound from \(1\)-smoothness between \(x_3^a\) and
+\(x_3^h\) therefore gives
 \[
-  f(x_3^h)-f_\star
-  \leq U+\sqrt{2U}\,\Delta(h)+\frac12\Delta(h)^2
-  =\frac12\bigl(\sqrt{2U}+\Delta(h)\bigr)^2.
+  f(x_3^h)-f(x_\star)
+  \leq\bigl(f(x_3^a)-f(x_\star)\bigr)+|f'(x_3^a)|\,|x_3^h-x_3^a|
+      +\frac12|x_3^h-x_3^a|^2
+  \leq\frac12\bigl(\sqrt{2U}+\Delta(h)\bigr)^2.
 \]
-This holds for every admissible scalar instance. Taking the supremum gives
+Taking the supremum over all admissible scalar instances proves
 \eqref{eq:scalar-performance-transfer}.
 \end{proof}
 
-If \(\norm{h-a}_\infty\leq r\), then
+In particular, on any closed cube \(\norm{h-a}_\infty\leq r\) with
+\(r\leq77/100\), we have
 \begin{equation}
   \Delta(h)
   \leq r\left(\frac{149}{100}+r\right)+r+\frac{149}{100}r
   =\frac{199}{50}r+r^2.
   \label{eq:cube-delta-bound}
 \end{equation}
-Both theorems apply Lemma~\ref{lem:scalar-schedule-transfer} through this
-cube form, at the radii \(1/59\) and \(3/196\).
 
 \section{A dimension gap on the cube of radius \texorpdfstring{\(1/59\)}{1/59}}
 \label{sec:pointwise-gap}
 
-For the geometry \eqref{eq:seed-geometry}, fix the sampled values
+For our first theorem, we pair the fixed planar positions and gradients in
+\eqref{eq:seed-geometry}--\eqref{eq:seed-locations} with the schedule-independent
+function values
 \begin{equation}
+  F_\star=0,
+  \qquad
   \begin{aligned}
     F_0&=\frac{499491}{1000000},&
     F_1&=\frac{13321727}{73750000},\\
     F_2&=\frac{220981977}{1475000000},&
-    F_3&=\frac{47267401}{737500000},
+    F_3&=\frac{47267401}{737500000}.
   \end{aligned}
   \label{eq:pointwise-values}
 \end{equation}
-together with \(F_\star=0\). We use these values for every schedule. The
-proof verifies that all twenty directed interpolation slacks remain
-nonnegative throughout the cube and that the constraint for \((\star,3)\) is tight at its boundary.
 
-\begin{theorem}[A dimension gap and its maximal radius]
+\begin{theorem}[Schedule-dependent planar interpolants and maximal cube radius]
 \label{thm:pointwise-gap}
 Set
 \[
@@ -510,89 +596,74 @@ Set
 \]
 \begin{enumerate}
 \item[(i)]
-For every schedule \(h\) with \(\norm{h-a}_\infty\leq1/59\), the geometry
-\eqref{eq:seed-geometry}, the locations \eqref{eq:seed-locations}, and the
-fixed values \eqref{eq:pointwise-values} are interpolable by a convex
-\(1\)-smooth function on \(\R^2\), and
-\begin{equation}
-  W_1(h)<S<C\leq W_2(h),
-  \qquad
-  C-S>10^{-4}.
-  \label{eq:pointwise-gap-chain}
-\end{equation}
+  For every schedule \(h\in\R^3\) satisfying \(\norm{h-a}_\infty\leq1/59\), the
+  planar data \((x_i(h),g_i,F_i)_{i\in\mathcal I}\) defined by
+  \eqref{eq:seed-geometry}, \eqref{eq:seed-locations}, and
+  \eqref{eq:pointwise-values} are interpolable by a function \(f_h\in\F_2\), and
+  \begin{equation}
+    W_1(h)<S<C\leq W_2(h),
+    \qquad
+    C-S=\frac{7625162177}{75733506250000}>10^{-4}.
+    \label{eq:pointwise-gap-chain}
+  \end{equation}
 \item[(ii)]
-The radius \(1/59\) is the largest centered radius for this geometry and
-the terminal target \(C\). More precisely, if \(r>1/59\), then some
-schedule with \(\norm{h-a}_\infty\leq r\) admits no interpolating values
-satisfying \(F_\star=0\) and \(F_3\geq C\), even when all nonterminal
-values may depend on \(h\).
+  The radius \(1/59\) is maximal for the gradient geometry
+  \eqref{eq:seed-geometry}--\eqref{eq:seed-locations} and terminal target \(C\):
+  for every \(r>1/59\), there is a schedule \(h\) with
+  \(\norm{h-a}_\infty\leq r\) that admits no interpolating values
+  \((F_i)_{i\in\mathcal I}\) with \(F_\star=0\) and \(F_3\geq C\), even if
+  \(F_0,F_1,F_2\) are allowed to depend on \(h\).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For each ordered pair of distinct nodes, the slack of the difference
-constraint \eqref{eq:difference-constraint} under the fixed values
-\eqref{eq:pointwise-values} is affine in \(h\), because the gradients are
-fixed and the locations \eqref{eq:seed-locations} are affine in \(h\).
-Consequently its minimum over the cube occurs at one of the eight
-vertices. Exact substitution at those vertices gives a nonnegative
-minimum for every ordered pair: all \(20\times8=160\) directed slacks are
-nonnegative.\footnote{The function \texttt{verify} in
-\nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}
-checks these interpolation slacks and the center data used below.} The four minima that vanish correspond to the pairs
+(i) For each of the \(20\) ordered pairs \((i,j)\) of distinct indices in
+\(\mathcal I=\{\star,0,1,2,3\}\), the interpolation slack
 \[
-  \star\mathbin{\to}0,
-  \qquad
-  \star\mathbin{\to}1,
-  \qquad
-  \star\mathbin{\to}3,
-  \qquad
-  3\mathbin{\to}2;
+  s_{ij}(h)=w_{ij}(h)-(F_j-F_i)
+  =\ip{g_j}{x_j(h)-x_i(h)}-\frac12\norm{g_i-g_j}^2-(F_j-F_i)
 \]
-among the remaining minima, the smallest slack is
-\(567/500000>0\). Thus all interpolation inequalities hold throughout the
-closed cube, and the interpolation theorem supplies a convex \(1\)-smooth
-function \(f_h\) for each schedule. By the margins
-\eqref{eq:seed-margins} and the stationary sample, each pair
-\((f_h,x_0)\) is an admissible planar instance whose iterates under \(h\)
-are the locations \eqref{eq:seed-locations}, and
-\[
-  f_h(x_3(h))-f_h(0)=C.
-\]
-Hence \(W_2(h)\geq C\) on the closed cube.
+is an affine function of \(h=(h_1,h_2,h_3)\), because the gradients \(g_i\) and
+values \(F_i\) are fixed while \(x_i(h)\) is affine in \(h\). An affine function
+on a cube attains its minimum at one of the eight vertices. Evaluating all
+\(20\) slacks at the eight vertices of the cube \(\norm{h-a}_\infty\leq1/59\) in
+exact rational arithmetic shows that all \(160\) vertex slacks are
+nonnegative.\footnote{Checked in
+\nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}.}
+Four of the \(20\) edge minima equal zero on the cube (namely \(\star\to0\),
+\(\star\to1\), \(\star\to3\), and \(3\to2\)), and the smallest among the
+remaining \(16\) edge minima is \(567/500000>0\).
 
-For the scalar bound, note \(1/59<77/100\), so
-Lemma~\ref{lem:scalar-schedule-transfer} applies throughout the cube, and
-the cube bound \eqref{eq:cube-delta-bound} gives
+By the smooth-convex interpolation theorem, for every \(h\) in the cube there
+exists a function \(f_h\in\F_2\) interpolating \((x_i(h),g_i,F_i)_{i\in\mathcal I}\).
+Since \(\norm{x_0}<1\) by \eqref{eq:seed-margins} and
+\((x_\star,g_\star,F_\star)=(0,0,0)\), the pair \((f_h,x_0)\) is an admissible
+planar instance with terminal gap \(f_h(x_3(h))-f_h(0)=F_3=C\), proving
+\(W_2(h)\geq C\).
+
+On the scalar side, \(r=1/59<77/100\), so Lemma~\ref{lem:scalar-schedule-transfer}
+and \eqref{eq:cube-delta-bound} give
 \[
   \Delta(h)
   \leq\frac{199}{50}\cdot\frac1{59}+\frac1{59^2}
   =\frac{11791}{174050}.
 \]
-The radical has the exact rational cap
-\[
-  \sqrt{\frac{25}{301}}<\frac{29}{100},
-  \qquad
-  \left(\frac{29}{100}\right)^2-\frac{25}{301}
-  =\frac{3141}{3010000}>0,
-\]
-so \eqref{eq:scalar-performance-transfer} yields
+Since \((29/100)^2-25/301=3141/3010000>0\), we have \(\sqrt{25/301}<29/100\),
+and \eqref{eq:scalar-performance-transfer} yields
 \[
   W_1(h)
   <\frac12\left(
     \frac{29}{100}+\frac{11791}{174050}
   \right)^2
   =\frac{15507969961}{242347220000}
-  =S.
+  =S<C.
 \]
-Exact subtraction gives
-\[
-  C-S=\frac{7625162177}{75733506250000}>\frac1{10000}.
-\]
-This proves the chain \eqref{eq:pointwise-gap-chain}.
 
-For the ordered pair \((\star,3)\), the weight in
-\eqref{eq:difference-constraint} satisfies
+(ii) Consider the direct interpolation constraint \eqref{eq:difference-constraint}
+from \(i=\star\) to \(j=3\), which requires \(F_3-F_\star\leq w_{\star3}(h)\).
+Because \(x_3(h)=x_0-h_1g_0-h_2g_1-h_3g_2\), the weight
+\(w_{\star3}(h)=\ip{g_3}{x_3(h)}-\frac12\norm{g_3}^2\) is affine in \(h\) and
+satisfies
 \begin{equation}
   \begin{aligned}
     w_{\star3}(a)-C&=\frac{32741}{14750000},\\
@@ -606,25 +677,24 @@ For the ordered pair \((\star,3)\), the weight in
   \end{aligned}
   \label{eq:direct-edge-certificate}
 \end{equation}
-The ratio of the center margin to the sensitivity norm in
-\eqref{eq:direct-edge-certificate} is \(1/59\). For the sign choice
-\(h-a=(r,-r,r)\), one has
+The ratio \((w_{\star3}(a)-C)/\norm{\beta_{\star3}}_1\) equals \(1/59\). At the
+corner \(h=a+(r,-r,r)\), we have
 \[
-  w_{\star3}(h)=w_{\star3}(a)-r\norm{\beta_{\star3}}_1.
+  w_{\star3}(h)=w_{\star3}(a)-r\norm{\beta_{\star3}}_1
+  =C+\frac{32741}{250000}\left(\frac1{59}-r\right).
 \]
-At \(r=1/59\) the weight equals \(C\); for every larger \(r\) it is
-strictly less than \(C\). The interpolation constraint
-\(F_3-F_\star\leq w_{\star3}(h)\) then rules out \(F_3\geq C\), regardless
-of the remaining function values.
+Whenever \(r>1/59\), this corner satisfies \(w_{\star3}(h)<C\), which violates
+\(F_3-F_\star\leq w_{\star3}(h)\) for any \(F_\star=0\) and \(F_3\geq C\),
+regardless of how \(F_0,F_1,F_2\) are chosen.
 \end{proof}
 
-\section{A fixed planar function}
+\section{A single planar function on the cube of radius \texorpdfstring{\(3/196\)}{3/196}}
 \label{sec:common-adversary}
 
-We define a single function from interpolation data at the center schedule
-and bound its terminal value throughout the cube of radius \(3/196\).
-Let \(y_i=x_i(a)\) be the center locations from
-\eqref{eq:seed-locations}---explicitly,
+We now reverse the quantifier order and construct a single function
+\(f^\circ\in\F_2\) before specifying the schedule \(h\). Let \(y_i=x_i(a)\)
+denote the sample locations \eqref{eq:seed-locations} at the center schedule
+\(a\), namely \(y_\star=(0,0)\) and
 \begin{equation}
   \begin{aligned}
     y_0&=\left(-\frac{199}{200},\frac{19}{200}\right),&
@@ -634,7 +704,7 @@ Let \(y_i=x_i(a)\) be the center locations from
   \end{aligned}
   \label{eq:center-trajectory-locations}
 \end{equation}
-with \(y_\star=0\), and assign the values
+and assign the center function values
 \begin{equation}
   P_\star=0,
   \qquad
@@ -642,84 +712,68 @@ with \(y_\star=0\), and assign the values
     P_0&=\frac{499491}{1000000},&
     P_1&=\frac{469061}{2500000},\\
     P_2&=\frac{3837603}{25000000},&
-    P_3&=L=\frac{828889}{12500000}.
+    P_3&=L:=\frac{828889}{12500000}.
   \end{aligned}
   \label{eq:common-adversary-values}
 \end{equation}
-We use the conjugate construction of Taylor, Hendrickx, and Glineur
-\cite[Remark~2]{taylor-hendrickx-glineur}. With
-\(\mathcal I=\{\star,0,1,2,3\}\), define
+Following the canonical conjugate construction of Taylor, Hendrickx, and Glineur
+\cite[Remark~2]{taylor-hendrickx-glineur}, define \(\Phi:\R^2\to\R\) and its
+Fenchel conjugate \(f^\circ=\Phi^*:\R^2\to\R\) by
 \begin{equation}
   \Phi(p)=\max_{i\in\mathcal I}
   \left\{
     \ip{y_i}{p}-P_i+\frac12\norm{p-g_i}^2
   \right\},
   \qquad
-  f^\circ=\Phi^*.
+  f^\circ(x)=\sup_{p\in\R^2}\bigl\{\ip{x}{p}-\Phi(p)\bigr\}.
   \label{eq:explicit-common-adversary}
 \end{equation}
-Here \(\Phi^*\) is the Fenchel conjugate,
-\[
-  \Phi^*(x)=\sup_{p\in\R^2}\{\ip{x}{p}-\Phi(p)\}.
-\]
-\begin{proposition}[An explicit interpolating function]
+
+\begin{proposition}[Properties of the explicit interpolant \(f^\circ\)]
 \label{prop:fixed-conjugate-interpolation}
-The function \(f^\circ\) in \eqref{eq:explicit-common-adversary} is convex
-and has a \(1\)-Lipschitz gradient. It satisfies
+The function \(f^\circ:\R^2\to\R\) defined in
+\eqref{eq:explicit-common-adversary} belongs to \(\F_2\) and satisfies
 \begin{equation}
   \nabla f^\circ(y_i)=g_i,
   \qquad
   f^\circ(y_i)=P_i
-  \qquad(i\in\mathcal I).
+  \qquad\text{for all }i\in\mathcal I=\{\star,0,1,2,3\}.
   \label{eq:fixed-conjugate-interpolation}
 \end{equation}
-In particular, \(0\) minimizes \(f^\circ\) and \(f^\circ(0)=0\).
+In particular, \(0\) minimizes \(f^\circ\) with \(f^\circ(0)=0\), and the
+center trajectory of \(f^\circ\) from \(x_0=y_0\) under \(a\) has terminal value
+\(f^\circ(y_3)-f^\circ(0)=L=828889/12500000\).
 \end{proposition}
 
 \begin{proof}
-Every branch of \(\Phi\) has quadratic part \(\norm{p}^2/2\), so \(\Phi\)
-is \(1\)-strongly convex. Its conjugate is therefore differentiable,
-convex, and \(1\)-smooth.
+Each of the five quadratic branches in \eqref{eq:explicit-common-adversary} has
+Hessian \(I_2\), so their pointwise maximum \(\Phi\) is \(1\)-strongly convex on
+\(\R^2\). Its Fenchel conjugate \(f^\circ=\Phi^*\) is therefore finite, convex,
+and differentiable on \(\R^2\), with a \(1\)-Lipschitz gradient.
 
-For distinct nodes \(i,j\in\mathcal I\), put
+For distinct \(i,j\in\mathcal I\), the center interpolation slack
 \begin{equation}
-  \sigma_{ij}=w_{ij}(a)-(P_j-P_i),
+  \sigma_{ij}=w_{ij}(a)-(P_j-P_i)
   \label{eq:center-interpolation-slacks}
 \end{equation}
-with the weights \(w_{ij}\) of \eqref{eq:difference-constraint} taken
-at the center locations. Exact rational substitution gives
-\(\sigma_{ij}\geq0\) for all twenty ordered pairs. The tight pairs are
-\begin{equation}
-  \star\mathbin{\to}0,
-  \qquad
-  \star\mathbin{\to}1,
-  \qquad
-  \star\mathbin{\to}3,
-  \qquad
-  3\mathbin{\to}2,
-  \label{eq:tight-center-interpolation-pairs}
-\end{equation}
-and the smallest positive slack is \(567/500000\).
-
-At \(p=g_i\), the value of branch \(i\) of \(\Phi\) minus the value of
-branch \(j\) is \(\sigma_{ji}\). Hence branch \(i\) is active at \(g_i\),
-and its gradient there is \(y_i\). It follows that
-\(y_i\in\partial\Phi(g_i)\). Fenchel conjugacy gives
-\(g_i\in\partial f^\circ(y_i)\), and the differentiability of \(f^\circ\)
-gives the gradient identity in
-\eqref{eq:fixed-conjugate-interpolation}. Fenchel equality then yields
+is nonnegative for all \(20\) ordered pairs by exact rational evaluation (with
+equality on the four pairs \(\star\to0\), \(\star\to1\), \(\star\to3\), and
+\(3\to2\), and minimum positive slack \(567/500000\)). At \(p=g_i\), the value
+of branch \(i\) in \eqref{eq:explicit-common-adversary} is
+\(\ip{y_i}{g_i}-P_i\), and subtracting the value of branch \(j\) at \(p=g_i\)
+gives exactly \(\sigma_{ji}\geq0\). Hence branch \(i\) achieves the maximum in
+\(\Phi(g_i)\), so its gradient \(y_i\) at \(p=g_i\) belongs to the subdifferential
+\(\partial\Phi(g_i)\). By Fenchel--Rockafellar duality and the differentiability
+of \(f^\circ=\Phi^*\), we obtain \(\nabla f^\circ(y_i)=g_i\) and
 \[
-  f^\circ(y_i)
-  =\ip{y_i}{g_i}-\Phi(g_i)
-  =P_i.
+  f^\circ(y_i)=\ip{y_i}{g_i}-\Phi(g_i)=P_i
 \]
-The stationary node gives \(\nabla f^\circ(0)=0\) and
-\(f^\circ(0)=0\), completing the proof.
+for every \(i\in\mathcal I\).
 \end{proof}
 
-By \eqref{eq:seed-margins}, the pair \((f^\circ,x_0)\) is admissible and
-its sampled gradients span two dimensions. For any schedule \(h\), let its
-iterates under the fixed function be
+For an arbitrary three-step schedule \(h=(h_1,h_2,h_3)\in\R^3\), let
+\(z_0^h,z_1^h,z_2^h,z_3^h\) denote the gradient-descent trajectory of the fixed
+function \(f^\circ\) starting from \(z_0^h=x_0\):
 \begin{equation}
   z_0^h=x_0,
   \qquad
@@ -727,77 +781,25 @@ iterates under the fixed function be
   \qquad k=0,1,2.
   \label{eq:fixed-function-trajectory}
 \end{equation}
-Proposition~\ref{prop:fixed-conjugate-interpolation} gives
-\(z_i^a=y_i\) for \(0\leq i\leq3\); in particular, the fixed function
-attains the terminal value \(L\) at the center. We compare this trajectory
-with the trajectories of the same function under nearby schedules.
+At \(h=a\), Proposition~\ref{prop:fixed-conjugate-interpolation} implies that
+\(z_k^a=y_k\) for \(k=0,1,2,3\). The next lemma bounds the deviation
+\(\norm{z_3^h-y_3}\) and the resulting terminal objective value of \(f^\circ\)
+over the cube \(\norm{h-a}_\infty\leq3/196\).
 
-\begin{theorem}[A fixed function on a schedule cube]
-\label{thm:common-adversary}
-Let \(f^\circ\) be the single function defined in
-\eqref{eq:explicit-common-adversary}, and start it from the fixed point
-\(x_0\) in \eqref{eq:seed-geometry}. For every schedule satisfying
-\begin{equation}
-  \norm{h-a}_\infty\leq\frac3{196},
-  \label{eq:common-adversary-cube}
-\end{equation}
-the trajectory \eqref{eq:fixed-function-trajectory} obeys
-\begin{equation}
-  W_1(h)
-  <\frac{1231939801}{20000000000}
-  <\frac{770017}{12500000}
-  <f^\circ(z_3^h)-f^\circ(0)
-  \leq W_2(h).
-  \label{eq:common-adversary-gap-chain}
-\end{equation}
-The scalar upper bound and planar lower bound in this chain are approximately
-\(0.0615970\) and \(0.0616014\), respectively.
-\end{theorem}
-
-The proof needs a dimension-free version of the update factor
-\eqref{eq:scalar-update-factor}.
-
-\begin{lemma}[Dimension-free update bound]
-\label{lem:dimension-free-update-bound}
-If \(f\) is convex with a \(1\)-Lipschitz gradient, then
-\begin{equation}
-  \Lip(I-t\nabla f)\leq\ell(t)=\max\{1,|1-t|\}
-  \label{eq:update-map-bound}
-\end{equation}
-in every Euclidean dimension.
-\end{lemma}
-
-\begin{proof}
-Set \(u=x-y\) and \(v=\nabla f(x)-\nabla f(y)\). Adding the two
-interpolation inequalities \eqref{eq:smooth-convex-interpolation} for
-\(x,y\) gives the cocoercivity bound \(\ip{u}{v}\geq\norm{v}^2\).
-Lipschitz continuity gives \(\norm{v}\leq\norm{u}\). For \(t\geq0\),
-expanding \(\norm{u-tv}^2\) and using cocoercivity bounds the change from
-\(\norm{u}^2\) by
-\((t^2-2t)\norm{v}^2\), which is nonpositive when \(0\leq t\leq2\). When
-\(t>2\), the same expansion is at most
-\[
-  \norm{u}^2+(t^2-2t)\norm{v}^2
-  \leq(t-1)^2\norm{u}^2.
-\]
-For \(t<0\), the triangle inequality gives
-\(\norm{u-tv}\leq(1-t)\norm{u}\). This proves
-\eqref{eq:update-map-bound}.
-\end{proof}
-
-\begin{lemma}[The fixed planar trajectory]
+\begin{lemma}[Trajectory and objective stability of \(f^\circ\)]
 \label{lem:fixed-planar-trajectory}
-If \(r=\norm{h-a}_\infty\leq3/196\), then
+For every schedule \(h\in\R^3\) with \(r=\norm{h-a}_\infty\leq3/196\), the
+trajectory \eqref{eq:fixed-function-trajectory} satisfies
 \begin{equation}
   \norm{z_3^h-y_3}
   \leq r\left[
     \left(\frac{149}{100}+r\right)\norm{g_0}
     +\norm{g_1}+\norm{g_2}
   \right]
-  <\frac{223}{6250}.
+  <\frac{223}{6250},
   \label{eq:fixed-planar-trajectory-bound}
 \end{equation}
-Consequently,
+and consequently
 \begin{equation}
   f^\circ(z_3^h)-f^\circ(0)
   >\frac{770017}{12500000}.
@@ -806,36 +808,30 @@ Consequently,
 \end{lemma}
 
 \begin{proof}
-Compare the terminal points under the four schedules
+Compare the terminal iterates of \(f^\circ\) under the four hybrid schedules
 \[
   a,\qquad (a_1,a_2,h_3),\qquad
   (a_1,h_2,h_3),\qquad h.
 \]
-Changing the third step contributes at most
-\(r\norm{g_2}\). Changing the second step contributes at most
-\(r\norm{g_1}\), because the common third update has Lipschitz factor one.
-Changing the first step contributes at most
-\(r(149/100+r)\norm{g_0}\), because it passes through the common second
-and third updates. Indeed, throughout the cube, \(h_2>2\) and
-\(0<h_3<2\), so
+For \(\norm{h-a}_\infty\leq3/196\), we have
 \[
-  h_2\geq\frac{249}{100}-\frac3{196}
-      =\frac{6063}{2450}>2,
+  h_2\geq\frac{249}{100}-\frac3{196}=\frac{6063}{2450}>2,
   \qquad
-  0<\frac{1488}{1225}\leq h_3
-      \leq\frac{3051}{2450}<2,
+  0<\frac{1488}{1225}\leq h_3\leq\frac{3051}{2450}<2,
 \]
-and therefore
-\[
-  \ell(h_2)\leq\frac{149}{100}+r,
-  \qquad
-  \ell(h_3)=1.
-\]
-Lemma~\ref{lem:dimension-free-update-bound} and the center interpolation
-identities \eqref{eq:fixed-conjugate-interpolation} now give the first
-inequality in \eqref{eq:fixed-planar-trajectory-bound}.
+so Lemma~\ref{lem:dimension-free-update-bound} gives
+\(\ell(h_2)\leq149/100+r\) and \(\ell(h_3)=1\). Since
+\(\nabla f^\circ(y_k)=g_k\) along the center trajectory \(y_k=z_k^a\),
+replacing \(a_3\) by \(h_3\) changes the terminal point by at most
+\(r\norm{g_2}\); replacing \(a_2\) by \(h_2\) and propagating through the
+\(1\)-Lipschitz third step \(I-h_3\nabla f^\circ\) changes the terminal point by
+at most \(r\norm{g_1}\); and replacing \(a_1\) by \(h_1\) and propagating
+through the last two steps changes the terminal point by at most
+\(r\ell(h_2)\ell(h_3)\norm{g_0}\leq r(149/100+r)\norm{g_0}\). The triangle
+inequality yields the first inequality in \eqref{eq:fixed-planar-trajectory-bound}.
 
-The rational norm bounds
+From \eqref{eq:seed-geometry}, squaring both sides verifies the rational norm
+bounds
 \begin{equation}
   \norm{g_0}<\frac{99681}{100000},
   \quad
@@ -843,12 +839,14 @@ The rational norm bounds
   \quad
   \norm{g_2}<\frac{29411}{100000},
   \quad
-  \norm{g_3}<\frac{33}{250}
+  \norm{g_3}<\frac{33}{250}.
   \label{eq:gradient-norm-caps}
 \end{equation}
-follow by squaring. At \(r=3/196\), they give the exact comparison
+Substituting these bounds and \(r\leq3/196\) into
+\eqref{eq:fixed-planar-trajectory-bound} gives
 \begin{equation}
-  \frac3{196}\left[
+  \norm{z_3^h-y_3}
+  <\frac3{196}\left[
     \left(\frac{149}{100}+\frac3{196}\right)\frac{99681}{100000}
     +\frac{26823}{50000}+\frac{29411}{100000}
   \right]
@@ -856,45 +854,58 @@ follow by squaring. At \(r=3/196\), they give the exact comparison
   <\frac{223}{6250}.
   \label{eq:trajectory-cap-comparison}
 \end{equation}
-The bound for smaller \(r\) follows because the corresponding expression
-as a function of \(r\) is increasing for \(r\geq0\).
-
-Convexity at the center endpoint, together with
+Finally, convexity of \(f^\circ\) at \(y_3\), where \(f^\circ(y_3)=P_3=L\) and
 \(\nabla f^\circ(y_3)=g_3\), yields
-\[
-  f^\circ(z_3^h)
-  \geq P_3+\ip{g_3}{z_3^h-y_3}
-  \geq P_3-\norm{g_3}\norm{z_3^h-y_3}.
-\]
-Using \eqref{eq:gradient-norm-caps} and
-\eqref{eq:fixed-planar-trajectory-bound} gives
 \begin{equation}
   f^\circ(z_3^h)-f^\circ(0)
-  >\frac{828889}{12500000}
-   -\frac{33}{250}\cdot\frac{223}{6250}
+  \geq L+\ip{g_3}{z_3^h-y_3}
+  \geq L-\norm{g_3}\norm{z_3^h-y_3}
+  >\frac{828889}{12500000}-\frac{33}{250}\cdot\frac{223}{6250}
   =\frac{770017}{12500000},
   \label{eq:planar-lower-bound-calculation}
 \end{equation}
-which proves \eqref{eq:fixed-planar-objective-bound}.
+proving \eqref{eq:fixed-planar-objective-bound}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:common-adversary}]
-For the scalar side, apply
-Lemma~\ref{lem:scalar-schedule-transfer} through the cube bound
-\eqref{eq:cube-delta-bound}. At \(r=3/196\), exact arithmetic gives
+\begin{theorem}[A single planar witness on a schedule cube]
+\label{thm:common-adversary}
+Let \(f^\circ\in\F_2\) be the function defined in
+\eqref{eq:explicit-common-adversary}, with initial point \(x_0\) from
+\eqref{eq:seed-geometry}. For every schedule \(h\in\R^3\) in the closed cube
 \begin{equation}
-  \frac{199}{50}\cdot\frac3{196}
-  +\left(\frac3{196}\right)^2
+  \norm{h-a}_\infty\leq\frac3{196},
+  \label{eq:common-adversary-cube}
+\end{equation}
+the trajectory \eqref{eq:fixed-function-trajectory} satisfies
+\begin{equation}
+  W_1(h)
+  <\frac{1231939801}{20000000000}
+  <\frac{770017}{12500000}
+  <f^\circ(z_3^h)-f^\circ(0)
+  \leq W_2(h).
+  \label{eq:common-adversary-gap-chain}
+\end{equation}
+In decimal form, the scalar upper bound and planar lower bound in
+\eqref{eq:common-adversary-gap-chain} are approximately \(0.0615970\) and
+\(0.0616014\), respectively.
+\end{theorem}
+
+\begin{proof}
+For \(\norm{h-a}_\infty\leq r=3/196<77/100\), the cube perturbation bound
+\eqref{eq:cube-delta-bound} gives
+\begin{equation}
+  \Delta(h)
+  \leq\frac{199}{50}\cdot\frac3{196}+\left(\frac3{196}\right)^2
   =\frac{58731}{960400}
-  <\frac{1529}{25000},
+  <\frac{1529}{25000}.
   \label{eq:scalar-perturbation-cap}
 \end{equation}
-and the radical has the rational upper bound
+Since \((28983/100000)^2>25/301\), we have
 \begin{equation}
-  \sqrt{\frac{25}{301}}<\frac{28983}{100000}.
+  \sqrt{\frac{25}{301}}<\frac{28983}{100000},
   \label{eq:scalar-radical-cap}
 \end{equation}
-Since \(3/196<77/100\), the transfer lemma applies and
+and Lemma~\ref{lem:scalar-schedule-transfer} yields
 \begin{equation}
   W_1(h)
   <\frac12\left(
@@ -903,40 +914,43 @@ Since \(3/196<77/100\), the transfer lemma applies and
   =\frac{1231939801}{20000000000}.
   \label{eq:scalar-cube-upper-bound}
 \end{equation}
-The fixed planar lower bound is
-\eqref{eq:fixed-planar-objective-bound}, and the two rational thresholds
-are separated by
+Combining \eqref{eq:scalar-cube-upper-bound} with
+Lemma~\ref{lem:fixed-planar-trajectory} and the exact difference
 \begin{equation}
   \frac{770017}{12500000}
   -\frac{1231939801}{20000000000}
-  =\frac{87399}{20000000000}>0.
+  =\frac{87399}{20000000000}>0
   \label{eq:common-adversary-separation}
 \end{equation}
-Finally, Proposition~\ref{prop:fixed-conjugate-interpolation} and the
-margins \eqref{eq:seed-margins} make \((f^\circ,x_0)\) admissible in the
-definition \eqref{eq:dimension-restricted-worst-case}, so its terminal
-value is at most \(W_2(h)\). This proves the complete chain
-\eqref{eq:common-adversary-gap-chain}.
+gives \eqref{eq:common-adversary-gap-chain}, since \((f^\circ,x_0)\) is an
+admissible two-dimensional instance.
 \end{proof}
 
 \paragraph{Supplementary verification.}
-The scalar supplement enumerates the stationary-point systems in
-Proposition~\ref{lem:scalar-center-bound} and reconstructs maximizing
-functions. The robust-interpolation supplement checks the interpolation
-inequalities and rational perturbation bounds in
+The program \nolinkurl{supplement/scalar-schedules/verify.py} performs the exact
+rational enumeration of the \(9{,}780\) stationarity systems in
+Proposition~\ref{lem:scalar-center-bound} and reconstructs the maximizing
+piecewise-quadratic functions. The program
+\nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}
+verifies all \(160\) vertex interpolation slacks, the center conjugate slacks,
+and the rational perturbation bounds in
 Theorems~\ref{thm:pointwise-gap} and~\ref{thm:common-adversary}.
-Both accompany the
-\href{https://github.com/epicycloids/gradient-descent-dimension-gaps}{public collection}.
 
 \begin{thebibliography}{9}
 
-\bibitem{taylor-hendrickx-glineur}
-A.~B. Taylor, J.~M. Hendrickx, and F. Glineur,
-\emph{Smooth strongly convex interpolation and exact worst-case performance
-of first-order methods},
-Mathematical Programming 161 (2017), 307--345.
-\href{https://doi.org/10.1007/s10107-016-1009-3}
-{doi:10.1007/s10107-016-1009-3}.
+\bibitem{bell-all-horizon}
+L. Bell,
+\emph{Dimension gaps for positive gradient-descent schedules from horizon three
+onward},
+Companion paper (2026).
+\href{https://github.com/epicycloids/gradient-descent-dimension-gaps}{Public collection}.
+
+\bibitem{bell-ceiling}
+L. Bell,
+\emph{An \((N+1)\)-dimensional bound for the terminal objective of gradient
+descent},
+Companion paper (2026).
+\href{https://github.com/epicycloids/gradient-descent-dimension-gaps}{Public collection}.
 
 \bibitem{daccache-thesis}
 A. Daccache,
@@ -946,6 +960,14 @@ Master's thesis, Universit\'e catholique de Louvain, 2019.
 \href{https://thesis.dial.uclouvain.be/entities/masterthesis/5c277236-d51f-4d3e-bb62-7bff8e8efe93}
 {institutional record}.
 
+\bibitem{das-gupta-van-parys-ryu}
+S. Das Gupta, B.~P.~G. Van Parys, and E.~K. Ryu,
+\emph{Branch-and-bound performance estimation programming: a unified
+methodology for constructing optimal optimization methods},
+Mathematical Programming 204 (2024), 567--639.
+\href{https://doi.org/10.1007/s10107-023-01973-1}
+{doi:10.1007/s10107-023-01973-1}.
+
 \bibitem{eloi-thesis}
 D. Eloi,
 \emph{Worst-case functions for the gradient method with fixed variable step
@@ -954,6 +976,13 @@ Master's thesis, Universit\'e catholique de Louvain, 2022.
 \href{https://thesis.dial.uclouvain.be/entities/masterthesis/607c2689-f89c-4d26-891d-56391d694604}
 {institutional record}.
 
+\bibitem{grimmer-shu-wang}
+B. Grimmer, K. Shu, and A.~L. Wang,
+\emph{Composing optimized stepsize schedules for gradient descent},
+Mathematics of Operations Research, 2025.
+\href{https://doi.org/10.1287/moor.2024.0764}
+{doi:10.1287/moor.2024.0764}.
+
 \bibitem{luner-grimmer}
 A. Luner and B. Grimmer,
 \emph{On averaging and extrapolation for gradient descent},
@@ -961,20 +990,13 @@ Mathematics of Operations Research, 2025.
 \href{https://doi.org/10.1287/moor.2024.0449}
 {doi:10.1287/moor.2024.0449}.
 
-\bibitem{das-gupta-van-parys-ryu}
-S. Das Gupta, B. P. G. Van Parys, and E. K. Ryu,
-\emph{Branch-and-bound performance estimation programming: a unified
-methodology for constructing optimal optimization methods},
-Mathematical Programming 204 (2024), 567--639.
-\href{https://doi.org/10.1007/s10107-023-01973-1}
-{doi:10.1007/s10107-023-01973-1}.
-
-\bibitem{grimmer-shu-wang}
-B. Grimmer, K. Shu, and A. L. Wang,
-\emph{Composing optimized stepsize schedules for gradient descent},
-Mathematics of Operations Research, 2025.
-\href{https://doi.org/10.1287/moor.2024.0764}
-{doi:10.1287/moor.2024.0764}.
+\bibitem{taylor-hendrickx-glineur}
+A.~B. Taylor, J.~M. Hendrickx, and F. Glineur,
+\emph{Smooth strongly convex interpolation and exact worst-case performance
+of first-order methods},
+Mathematical Programming 161 (2017), 307--345.
+\href{https://doi.org/10.1007/s10107-016-1009-3}
+{doi:10.1007/s10107-016-1009-3}.
 
 \end{thebibliography}
 

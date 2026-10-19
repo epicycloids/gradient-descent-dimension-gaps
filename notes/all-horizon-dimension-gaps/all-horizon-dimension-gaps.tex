@@ -10,12 +10,13 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\R}{\mathbf{R}}
+\newcommand{\R}{\mathbb{R}}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
 \newcommand{\F}{\mathcal{F}}
 \newcommand{\Lip}{\operatorname{Lip}}
+\DeclareMathOperator*{\argmin}{arg\,min}
 
 \title{Dimension gaps for positive gradient-descent schedules from horizon three onward}
 \author{Logan Bell}
@@ -25,90 +26,101 @@
 \maketitle
 
 \begin{abstract}
-The worst-case terminal objective value of gradient descent under a prescribed
-step schedule can depend on the ambient dimension.  For every
-\(M\geq3\), a full-dimensional cube of strictly positive \(M\)-step
-schedules satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\).  The same convex
-\(1\)-smooth function on \(\R^2\) has a terminal value above the scalar
-worst case throughout all these cubes.  We also give a single infinite
-positive schedule for which this function gives a dimension gap at every
-finite prefix of at least three steps.  The proof combines an exact
-three-step gap with a trajectory stability estimate that is uniform in
-dimension.
+The worst-case terminal objective gap of gradient descent under a prescribed
+step schedule can depend strictly on the ambient Euclidean dimension. We prove
+that for every horizon \(M\geq3\), there is a full-dimensional cube of strictly
+positive \(M\)-step schedules \(h\) on which the two-dimensional worst case
+\(W_{M,2}(h)\) exceeds the one-dimensional worst case \(W_{M,1}(h)\) by a uniform
+positive constant. A single explicit convex \(1\)-smooth function on \(\R^2\)
+and a single initial point witness this separation across all horizons
+\(M\geq3\). We also construct an infinite strictly positive schedule whose
+finite prefixes exhibit this dimension gap at every horizon \(M\geq3\). The
+proofs combine an exact three-step separation with dimension-free trajectory
+stability estimates.
 \end{abstract}
 
-\section{Prescribed schedules}
+\section{Introduction and main results}
 
-Let \(\F_d\) be the class of differentiable convex functions
-\(f:\R^d\to\R\) whose gradients are \(1\)-Lipschitz and whose sets of
-minimizers are nonempty.  Given a schedule
-\(h=(h_1,\ldots,h_M)\in\R^M\), gradient descent takes the steps
+For each integer \(d\geq1\), let \(\F_d\) denote the class of differentiable
+convex functions \(f:\R^d\to\R\) whose gradients are \(1\)-Lipschitz and whose
+sets of minimizers are nonempty. Given a horizon \(M\geq1\) and a step schedule
+\(h=(h_1,\ldots,h_M)\in\R^M\), gradient descent generates the iterates
 \begin{equation}
   x_k=x_{k-1}-h_k\nabla f(x_{k-1}),
-  \qquad 1\leq k\leq M.
+  \qquad 1\leq k\leq M,
   \label{eq:gradient-descent-recurrence}
 \end{equation}
-We measure the normalized terminal objective gap by
+and its normalized worst-case terminal objective gap in dimension \(d\) is
 \begin{equation}
-  W_d^{(M)}(h)=
+  W_{M,d}(h)=W_d^{(M)}(h)=
   \sup\left\{
     f(x_M)-f(x_\star):
     \begin{array}{l}
       f\in\F_d,\quad x_0\in\R^d,\quad
-      x_\star\in\operatorname*{argmin}f,\\
+      x_\star\in\argmin f,\\
       \norm{x_0-x_\star}\leq1,\quad
-      x_1,\ldots,x_M\text{ obey \eqref{eq:gradient-descent-recurrence}}
+      x_1,\ldots,x_M\text{ satisfy \eqref{eq:gradient-descent-recurrence}}
     \end{array}
   \right\}.
   \label{eq:dimension-restricted-worst-case}
 \end{equation}
-Embedding an instance in one additional coordinate gives
-\(W_d^{(M)}(h)\leq W_{d+1}^{(M)}(h)\). We construct schedules with
-\(h_k>0\) for every \(k\) and \(W_1^{(M)}(h)<W_2^{(M)}(h)\).
+Extending a function constantly into additional coordinates shows that
+\(W_{M,d}(h)\leq W_{M,d+1}(h)\) for all \(d\geq1\).
 
-Performance estimation represents sampled geometry by a positive semidefinite
-Gram matrix, whose rank controls the realization
-dimension~\cite{taylor-hendrickx-glineur}. Computational work has optimized
-variable-step schedules in the unrestricted formulation
-~\cite{das-gupta-van-parys-ryu}, and exact worst-case values are known for
-particular three-step schedules~\cite{grimmer-shu-wang}. Luner and Grimmer
-report a numerical dimension effect for an extrapolated output
-after seven unit steps~\cite{luner-grimmer}. The results below concern
-the ordinary terminal iterate, positive prescribed schedules, and the
-extension of one certified three-step gap to every later horizon.
-
-\section{The three-step construction}
-\label{sec:certified-seed}
-
-The companion paper \emph{Three-step dimension gaps for gradient
-descent}~\cite{bell-three-step} proves the three-step gap used below by
-exact scalar enumeration and an explicit planar interpolating function.  We recall the function and estimates needed here.  The rational
-center schedule is
+In the performance-estimation framework \cite{taylor-hendrickx-glineur}, the
+minimal ambient dimension realizing a worst-case trajectory equals the rank of a
+positive semidefinite Gram matrix. While many known optimal or composed schedules
+attain their worst case in dimension one \cite{das-gupta-van-parys-ryu,grimmer-shu-wang},
+and numerical dimension effects have been observed for extrapolated outputs
+\cite{luner-grimmer}, the companion paper \cite{bell-three-step} establishes a
+rigorous gap \(W_{3,1}(h)<W_{3,2}(h)\) for the ordinary terminal iterate on
+explicit neighborhoods of the three-step schedule
 \begin{equation}
   a=\left(\frac95,\frac{249}{100},\frac{123}{100}\right).
   \label{eq:three-step-seed-schedule}
 \end{equation}
 
-The companion paper constructs an explicit convex function
-\(f^\circ:\R^2\to\R\) with a \(1\)-Lipschitz gradient as the Fenchel
-conjugate of a maximum of five quadratic functions.  The construction uses
-smooth-convex interpolation \cite{taylor-hendrickx-glineur} of exact
-rational data at the schedule \(a\).  It also fixes an initial point
-\(x_0\in\R^2\) satisfying \(\norm{x_0}<1\).  The function is minimized at
-the origin with \(f^\circ(0)=0\). We use this function and initial point
-for every horizon and schedule below. For a schedule \(h\) of any length,
-write
+Here we show that this three-step separation propagates to every finite horizon
+\(M\geq3\) for strictly positive step schedules:
+\begin{itemize}
+\item \textbf{Open cubes at every horizon (Theorem~\ref{thm:positive-cubes-every-horizon}).}
+  By padding \(a\) with \(M-3\) small positive steps and bounding the terminal
+  perturbation uniformly across dimension, we construct for each \(M\geq3\) a
+  closed cube of strictly positive schedules \(h\in(0,\infty)^M\) on which
+  \(W_{M,2}(h)-W_{M,1}(h)>279736767/15050000000\approx0.018587\).
+\item \textbf{A single infinite positive schedule (Theorem~\ref{thm:one-schedule-every-horizon}).}
+  By appending a summable geometric tail of positive steps in \((0,2)\) to \(a\),
+  we obtain a single infinite sequence \(h^\infty\in(0,\infty)^{\mathbf N}\)
+  whose \(M\)-step prefix \(h_{1:M}^\infty\) satisfies the same strict
+  separation \(W_{M,2}(h_{1:M}^\infty)-W_{M,1}(h_{1:M}^\infty)>0.018587\) for
+  every \(M\geq3\).
+\end{itemize}
+Both results use the same fixed planar function \(f^\circ\in\F_2\) and initial
+point \(x_0\in\R^2\) constructed in \cite{bell-three-step}.
+
+\section{The three-step seed}
+\label{sec:certified-seed}
+
+We briefly recall the fixed planar witness from \cite[Section~6]{bell-three-step}.
+Using smooth-convex interpolation \cite{taylor-hendrickx-glineur} at the center
+schedule \(a\) in \eqref{eq:three-step-seed-schedule}, the companion paper
+defines \(f^\circ:\R^2\to\R\) as the Fenchel conjugate of the pointwise maximum
+of five quadratic functions with rational coefficients, together with the rational
+initial point \(x_0=(-199/200,19/200)\in\R^2\) satisfying
+\(\norm{x_0}^2=19981/20000<1\). The origin minimizes \(f^\circ\) with
+\(f^\circ(0)=0\). For any horizon \(M\geq1\) and any schedule
+\(h=(h_1,\ldots,h_M)\in\R^M\), let \(z_0^h,z_1^h,\ldots,z_M^h\) denote the
+trajectory of \(f^\circ\) from \(x_0\):
 \begin{equation}
   z_0^h=x_0,
   \qquad
-  z_k^h=z_{k-1}^h-h_k\nabla f^\circ(z_{k-1}^h),
+  z_k^h=z_{k-1}^h-h_k\nabla f^\circ(z_{k-1}^h)
+  \quad(1\leq k\leq M),
   \qquad
   J_M^\circ(h)=f^\circ(z_M^h)-f^\circ(0),
   \label{eq:common-adversary-performance}
 \end{equation}
-and write \(y_k=z_k^a\) for the center iterates.
-
-We use the exact constants
+and write \(y_k=z_k^a\) (\(0\leq k\leq3\)) for the iterates under \(a\). Set
 \begin{equation}
   U=\frac{25}{602},
   \qquad
@@ -116,317 +128,301 @@ We use the exact constants
   \qquad
   G=L-U=\frac{93245589}{3762500000},
   \qquad
-  q=\frac{149}{100},
+  q=\frac{149}{100}.
   \label{eq:seed-gap-constants}
 \end{equation}
-and the three-step gap in the next proposition.  In the
-companion's three-step notation, \(W_d(a)=W_d^{(3)}(a)\).
 
-\begin{proposition}[The three-step gap]
+\begin{proposition}[Three-step separation \cite{bell-three-step}]
 \label{prop:three-step-seed}
-At the schedule \eqref{eq:three-step-seed-schedule},
+At the center schedule \(a=(9/5,249/100,123/100)\),
 \begin{equation}
-  W_1^{(3)}(a)\leq U
+  W_{3,1}(a)=U
   <L=J_3^\circ(a)
-  \leq W_2^{(3)}(a).
+  \leq W_{3,2}(a).
   \label{eq:three-step-seed-gap}
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-The scalar identity $W_1^{(3)}(a)=U$ is proved by exact
-stationary-point enumeration in the companion paper.
-The equality \(J_3^\circ(a)=L\) follows from the center interpolation
-identities in its explicit conjugate construction: the gradients of \(f^\circ\) at \(y_0,y_1,y_2\) drive the
-recurrence \eqref{eq:gradient-descent-recurrence} through explicit
-rational points, and \(f^\circ(y_3)=L\).  The pair \((f^\circ,x_0)\) is an
-admissible planar instance, so \(J_3^\circ(a)\leq W_2^{(3)}(a)\).
-Finally, the middle inequality is \(G=L-U>0\) from
+In \cite[Proposition~3 and Proposition~7]{bell-three-step}, the scalar equality
+\(W_{3,1}(a)=U\) is established by exact facial stationarity enumeration, and the
+planar equality \(J_3^\circ(a)=f^\circ(y_3)=L\) follows from the exact center
+interpolation identities of \(f^\circ\). Since \((f^\circ,x_0)\) is an admissible
+planar instance, \(J_3^\circ(a)\leq W_{3,2}(a)\), and \(L-U=G>0\) by
 \eqref{eq:seed-gap-constants}.
 \end{proof}
 
-The constant \(q\) enters through the schedule alone: the first and third
-center steps lie in \([0,2]\), while \(|1-a_2|=q\).
-Section~\ref{sec:uniform-stability} gives the corresponding Lipschitz bounds.
-
-\section{Uniform stability with respect to the schedule}
+\section{Dimension-free trajectory stability}
 \label{sec:uniform-stability}
 
-For \(t\in\R\), define
+For \(t\in\R\), define the one-step Lipschitz factor
 \begin{equation}
   \ell(t)=\max\{1,|1-t|\}.
   \label{eq:update-lipschitz-factor}
 \end{equation}
-At the center schedule,
-\(\ell(a_1)=\ell(a_3)=1\) and \(\ell(a_2)=q\).
+At the three steps of \(a\), we have \(\ell(a_1)=\ell(a_3)=1\) because
+\(a_1,a_3\in[0,2]\), while \(\ell(a_2)=a_2-1=149/100=q\).
 
-\begin{lemma}[Update stability]
+\begin{lemma}[One-step and trajectory radius bounds]
 \label{lem:update-stability}
-If \(f\in\F_d\), then the factor in
-\eqref{eq:update-lipschitz-factor} satisfies
+For every \(d\geq1\), every \(f\in\F_d\), and every \(t\in\R\),
 \begin{equation}
-  \Lip(I-t\nabla f)\leq\ell(t)
-  \qquad(t\in\R).
+  \Lip(I-t\nabla f)\leq\ell(t).
   \label{eq:update-map-lipschitz-bound}
 \end{equation}
-If \(x_\star\) minimizes \(f\), then every trajectory of
+In particular, if \(x_\star\in\argmin f\), then every trajectory of
 \eqref{eq:gradient-descent-recurrence} satisfies
 \begin{equation}
   \norm{x_k-x_\star}
-  \leq\norm{x_0-x_\star}\prod_{i=1}^k\ell(h_i).
+  \leq\norm{x_0-x_\star}\prod_{i=1}^k\ell(h_i),
+  \qquad 1\leq k\leq M.
   \label{eq:trajectory-radius-product}
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-For \(u=x-y\) and
-\(v=\nabla f(x)-\nabla f(y)\), adding the two smooth-convex interpolation
-inequalities for \(x,y\) gives
-\(\langle u,v\rangle\geq\norm{v}^2\)
-\cite[Corollary~1]{taylor-hendrickx-glineur}. Lipschitz continuity gives
-\(\norm{v}\leq\norm{u}\).  For \(t\geq0\), expansion gives
+For \(x,y\in\R^d\), set \(u=x-y\) and \(v=\nabla f(x)-\nabla f(y)\). Cocoercivity
+and \(1\)-Lipschitz continuity of \(\nabla f\) give
+\(\ip{u}{v}\geq\norm{v}^2\) and \(\norm{v}\leq\norm{u}\)
+\cite[Corollary~1]{taylor-hendrickx-glineur}. For \(t\geq0\),
 \[
-  \norm{u-tv}^2
-  \leq\norm{u}^2+(t^2-2t)\norm{v}^2.
+  \norm{u-tv}^2=\norm{u}^2-2t\ip{u}{v}+t^2\norm{v}^2
+  \leq\norm{u}^2+(t^2-2t)\norm{v}^2,
 \]
-For \(0\leq t\leq2\), the second term is nonpositive.  For \(t>2\),
-using \(\norm{v}\leq\norm{u}\) bounds the right-hand side by
-\((t-1)^2\norm{u}^2\).  For \(t<0\), the triangle inequality gives
-\(\norm{u-tv}\leq(1-t)\norm{u}\).  Thus in all three cases
-\(\norm{u-tv}\leq\ell(t)\norm{u}\), which is
-\eqref{eq:update-map-lipschitz-bound}.  Apply that inequality successively
-with \(y=x_\star\), noting that \(\nabla f(x_\star)=0\), to obtain
-\eqref{eq:trajectory-radius-product}.
+which is at most \(\norm{u}^2\) when \(0\leq t\leq2\) and at most
+\((t-1)^2\norm{u}^2\) when \(t>2\). For \(t<0\), the triangle inequality gives
+\(\norm{u-tv}\leq(1-t)\norm{u}\). This proves \eqref{eq:update-map-lipschitz-bound},
+and applying \eqref{eq:update-map-lipschitz-bound} iteratively with \(y=x_\star\)
+(where \(\nabla f(x_\star)=0\)) yields \eqref{eq:trajectory-radius-product}.
 \end{proof}
 
-Fix \(M\geq3\), and pad the seed schedule with zeros:
+Fix a horizon \(M\geq3\), and pad the seed schedule \(a\) with \(M-3\) zeros:
 \begin{equation}
   \bar h^{(M)}=(a_1,a_2,a_3,0,\ldots,0)\in\R^M.
   \label{eq:zero-padded-seed-schedule}
 \end{equation}
-For a fixed admissible instance, write \(x_k^h\) for the iterate under
-schedule \(h\), and abbreviate \(\bar h^{(M)}\) to \(\bar h\) in superscripts.
+For any admissible instance \((f,x_0,x_\star)\), write \(x_k^h\) for its
+\(k\)th iterate under \(h\), and abbreviate \(\bar h=\bar h^{(M)}\) in
+superscripts.
 
-\begin{lemma}[Performance stability]
+\begin{lemma}[Uniform performance stability around \(\bar h^{(M)}\)]
 \label{lem:performance-stability}
-Let \(0<\rho<1\) and
-\(\norm{h-\bar h^{(M)}}_\infty\leq\rho\).  For every normalized admissible
-instance in every dimension,
+Let \(0<\rho<1\) and \(\norm{h-\bar h^{(M)}}_\infty\leq\rho\). For every
+admissible instance \((f,x_0,x_\star)\) in any dimension \(d\geq1\) with
+\(\norm{x_0-x_\star}\leq1\),
 \begin{equation}
   \left|f(x_M^h)-f(x_M^{\bar h})\right|
-  \leq\varepsilon_M(\rho),
-  \qquad
-  \varepsilon_M(\rho)
-  =M\rho(q+\rho)^2(1+\rho)^{2M-3}.
+  \leq\varepsilon_M(\rho)
+  :=M\rho(q+\rho)^2(1+\rho)^{2M-3}.
   \label{eq:uniform-performance-stability}
 \end{equation}
-Consequently,
+Consequently, for every \(d\geq1\),
 \begin{equation}
-  \left|W_d^{(M)}(h)-W_d^{(M)}(\bar h^{(M)})\right|
-  \leq\varepsilon_M(\rho)
-  \qquad(d\geq1).
+  \left|W_{M,d}(h)-W_{M,d}(\bar h^{(M)})\right|
+  \leq\varepsilon_M(\rho).
   \label{eq:worst-case-schedule-stability}
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Compare the trajectories of one admissible instance under \(h\) and
-\(\bar h^{(M)}\), and set
-\(e_k=\norm{x_k^h-x_k^{\bar h}}\).  Adding and subtracting the update with
-step \(h_k\) at the base trajectory gives
+Set \(e_k=\norm{x_k^h-x_k^{\bar h}}\) for \(0\leq k\leq M\), so \(e_0=0\).
+Writing
+\[
+  x_k^h-x_k^{\bar h}
+  =(I-h_k\nabla f)(x_{k-1}^h)-(I-h_k\nabla f)(x_{k-1}^{\bar h})
+   -(h_k-\bar h_k)\nabla f(x_{k-1}^{\bar h})
+\]
+and applying Lemma~\ref{lem:update-stability} gives
 \begin{equation}
   e_k\leq
   \ell(h_k)e_{k-1}
-  +\rho\norm{\nabla f(x_{k-1}^{\bar h})}.
+  +\rho\norm{\nabla f(x_{k-1}^{\bar h})},
+  \qquad 1\leq k\leq M.
   \label{eq:one-step-schedule-comparison}
 \end{equation}
 Since \(\norm{\nabla f(x)}\leq\norm{x-x_\star}\),
-Lemma~\ref{lem:update-stability} bounds the base gradient in the \(k\)th
-term by \(\prod_{i<k}\ell(\bar h_i)\).  Unrolling
-\eqref{eq:one-step-schedule-comparison} therefore gives
+\eqref{eq:trajectory-radius-product} bounds
+\(\norm{\nabla f(x_{k-1}^{\bar h})}\leq\prod_{i<k}\ell(\bar h_i)\). Unrolling the
+linear recurrence \eqref{eq:one-step-schedule-comparison} from \(e_0=0\) yields
 \begin{equation}
   e_M\leq
   \rho\sum_{k=1}^M
-  \left(\prod_{i<k}\ell(\bar h_i)\right)
-  \left(\prod_{j>k}\ell(h_j)\right).
+  \left(\prod_{i=1}^{k-1}\ell(\bar h_i)\right)
+  \left(\prod_{j=k+1}^M\ell(h_j)\right).
   \label{eq:unrolled-schedule-comparison}
 \end{equation}
 
-At the base schedule, the update factors are
-\(1,q,1,\ldots,1\).  The function \(\ell\) is \(1\)-Lipschitz, so every
-summand in \eqref{eq:unrolled-schedule-comparison} contains at most one
-factor bounded by \(q+\rho\), while each other factor is at most
-\(1+\rho\).  Hence
+The Lipschitz factors of \(\bar h^{(M)}\) are \(\ell(\bar h_2)=q\) and
+\(\ell(\bar h_i)=1\) for all \(i\neq2\). Since \(\ell\) is \(1\)-Lipschitz, the
+perturbed factors satisfy \(\ell(h_2)\leq q+\rho\) and \(\ell(h_j)\leq1+\rho\)
+for \(j\neq2\). Each of the \(M\) products in
+\eqref{eq:unrolled-schedule-comparison} involves \(M-1\) indices distinct from
+\(k\), at most one of which is the index \(2\); hence each product is at most
+\((q+\rho)(1+\rho)^{M-2}\), and
 \begin{equation}
   e_M\leq M\rho(q+\rho)(1+\rho)^{M-2}.
   \label{eq:terminal-trajectory-stability}
 \end{equation}
-Both terminal points lie within
-\(R=(q+\rho)(1+\rho)^{M-1}\) of a minimizer.  Their joining segment lies in
-the same ball, where \(\norm{\nabla f}\leq R\).  Integrating the gradient
-along that segment and using \eqref{eq:terminal-trajectory-stability} proves
-\eqref{eq:uniform-performance-stability}.
-
-The estimate holds for every admissible instance before taking a supremum.
-Applying it in each direction and taking suprema proves
-\eqref{eq:worst-case-schedule-stability}, whether or not either supremum is
-attained.
+By \eqref{eq:trajectory-radius-product}, both \(x_M^{\bar h}\) and \(x_M^h\) lie
+within distance \(R=(q+\rho)(1+\rho)^{M-1}\) of \(x_\star\). By convexity of the
+ball \(B(x_\star,R)\), every point \(z\) on the line segment between
+\(x_M^{\bar h}\) and \(x_M^h\) satisfies
+\(\norm{\nabla f(z)}\leq\norm{z-x_\star}\leq R\). Applying the fundamental
+theorem of calculus along this segment and multiplying \(R\) by
+\eqref{eq:terminal-trajectory-stability} gives
+\eqref{eq:uniform-performance-stability}. Taking suprema over admissible
+instances in \(\F_d\) then yields \eqref{eq:worst-case-schedule-stability}.
 \end{proof}
 
-\section{Positive schedule cubes}
+\section{Cubes of positive schedules at every horizon}
 
-For each \(M\geq3\), set
+For each integer \(M\geq3\), define the radius \(\rho_M\) and center schedule
+\(c^{(M)}\in(0,\infty)^M\) by
 \begin{equation}
   \rho_M=\frac{G}{20M},
   \qquad
   c_k^{(M)}=
   \begin{cases}
-    a_k,&1\leq k\leq3,\\[2pt]
-    \rho_M/2,&4\leq k\leq M.
+    a_k, & 1\leq k\leq3,\\[2pt]
+    \rho_M/2, & 4\leq k\leq M.
   \end{cases}
   \label{eq:positive-cube-center-and-radius}
 \end{equation}
-The second line in \eqref{eq:positive-cube-center-and-radius} is empty when
-\(M=3\).
 
-\begin{theorem}[Positive schedule cubes]
+\begin{theorem}[Positive schedule cubes at every horizon]
 \label{thm:positive-cubes-every-horizon}
-For every \(M\geq3\) and every schedule in the closed cube
+For every integer \(M\geq3\) and every schedule \(h\in\R^M\) in the closed cube
 \begin{equation}
   \norm{h-c^{(M)}}_\infty\leq\frac{\rho_M}{4},
   \label{eq:positive-schedule-cube}
 \end{equation}
-all step sizes are strictly positive, and the fixed function
-\(f^\circ:\R^2\to\R\) of Section~\ref{sec:certified-seed} satisfies
+all coordinates \(h_k\) are strictly positive, and the fixed planar function
+\(f^\circ\in\F_2\) and initial point \(x_0\) of Section~\ref{sec:certified-seed}
+satisfy
 \begin{equation}
-  W_1^{(M)}(h)
+  W_{M,1}(h)
   <U+\frac G8
   =\frac{191892227}{4300000000}
   <\frac{1902719123}{30100000000}
   =L-\frac G8
   <J_M^\circ(h)
-  \leq W_2^{(M)}(h).
+  \leq W_{M,2}(h).
   \label{eq:all-horizon-dimension-gap-chain}
 \end{equation}
-In particular, the interior of \eqref{eq:positive-schedule-cube} is a
-nonempty open set of positive schedules.  Every schedule in this set
-satisfies \(W_1^{(M)}(h)<W_2^{(M)}(h)\); the difference exceeds
-\(3G/4=279736767/15050000000\).
+In particular, throughout the cube \eqref{eq:positive-schedule-cube},
+\[
+  W_{M,2}(h)-W_{M,1}(h)>\frac{3G}{4}=\frac{279736767}{15050000000}.
+\]
 \end{theorem}
 
 \begin{proof}
-We first work on the larger cube
-\(\norm{h-\bar h^{(M)}}_\infty\leq\rho_M\).  Since
-\(\rho_M<1/100\), we have \(q+\rho_M<3/2\).  Moreover,
-\((2M-3)\rho_M<G/10<1/10\).  The binomial estimate
-\(\binom{n}{k}\leq n^k\) therefore gives
+First consider any schedule \(h\) in the larger cube
+\(\norm{h-\bar h^{(M)}}_\infty\leq\rho_M\). Because \(G<1/40\) and \(M\geq3\), we
+have \(\rho_M<1/2400<1/100\), so \(q+\rho_M<3/2\). Furthermore,
+\((2M-3)\rho_M<2M\rho_M=G/10<1/10\). Since \(\binom{2M-3}{j}\leq(2M-3)^j\) for all
+\(j\geq0\), the binomial expansion is bounded by a geometric series:
 \begin{equation}
   (1+\rho_M)^{2M-3}
+  =\sum_{j=0}^{2M-3}\binom{2M-3}{j}\rho_M^j
   \leq\frac{1}{1-(2M-3)\rho_M}
   <\frac{10}{9}.
   \label{eq:horizon-independent-power-bound}
 \end{equation}
-Using \(M\rho_M=G/20\) in
-\eqref{eq:uniform-performance-stability}, we obtain
+Substituting \(M\rho_M=G/20\), \(q+\rho_M<3/2\), and
+\eqref{eq:horizon-independent-power-bound} into
+\eqref{eq:uniform-performance-stability} gives
 \begin{equation}
-  \varepsilon_M(\rho_M)<\frac G8.
+  \varepsilon_M(\rho_M)
+  <\frac{G}{20}\cdot\left(\frac32\right)^2\cdot\frac{10}{9}
+  =\frac G8.
   \label{eq:horizon-independent-error-cap}
 \end{equation}
 
-The zero tail in \(\bar h^{(M)}\), defined in
-\eqref{eq:zero-padded-seed-schedule}, leaves every instance fixed after its
-third iterate.  Proposition~\ref{prop:three-step-seed} consequently gives
+Because the last \(M-3\) steps of \(\bar h^{(M)}\) are zero, every trajectory
+under \(\bar h^{(M)}\) remains stationary after step \(3\). Thus
+Proposition~\ref{prop:three-step-seed} gives
 \[
-  W_1^{(M)}(\bar h^{(M)})=W_1^{(3)}(a)\leq U,
+  W_{M,1}(\bar h^{(M)})=W_{3,1}(a)=U,
   \qquad
-  J_M^\circ(\bar h^{(M)})=L.
+  J_M^\circ(\bar h^{(M)})=J_3^\circ(a)=L.
 \]
-Apply Lemma~\ref{lem:performance-stability} in dimension one and apply its
-individual-instance form to \(f^\circ\).  The error cap
-\eqref{eq:horizon-independent-error-cap} yields the two outside strict
-inequalities in \eqref{eq:all-horizon-dimension-gap-chain}.  The middle
-inequality has margin
-\[
-  \left(L-\frac G8\right)
-  -\left(U+\frac G8\right)
-  =\frac{3G}{4}
-  =\frac{279736767}{15050000000}>0.
-\]
-Finally, \(f^\circ\) is an admissible two-dimensional instance, so
-\(J_M^\circ(h)\leq W_2^{(M)}(h)\).
+Applying Lemma~\ref{lem:performance-stability} and
+\eqref{eq:horizon-independent-error-cap} gives
+\(W_{M,1}(h)<U+G/8\) and \(J_M^\circ(h)>L-G/8\) for all \(h\) with
+\(\norm{h-\bar h^{(M)}}_\infty\leq\rho_M\). Since \(L-U=G\), these two thresholds
+are separated by \((L-G/8)-(U+G/8)=3G/4>0\).
 
-For a schedule satisfying
-\eqref{eq:positive-schedule-cube}, each tail coordinate lies in
-\([\rho_M/4,3\rho_M/4]\), and each of the first three coordinates lies
-within \(\rho_M/4\) of the corresponding coordinate of \(a\).  Thus the
-whole cube lies strictly inside the padded radius-\(\rho_M\) cube used
-above.  All tail steps are positive, and the first three remain positive
-because \(\rho_M<1/100\).  This proves the theorem.
+Finally, if \(h\) lies in the shifted cube \eqref{eq:positive-schedule-cube},
+then \(|h_k-a_k|\leq\rho_M/4<\rho_M\) for \(1\leq k\leq3\) and
+\(h_k\in[\rho_M/4,3\rho_M/4]\subset(0,\rho_M]\) for \(4\leq k\leq M\). Thus \(h\)
+has strictly positive coordinates and satisfies
+\(\norm{h-\bar h^{(M)}}_\infty\leq\rho_M\), completing the proof.
 \end{proof}
 
-\section{An infinite positive schedule}
+\section{A single infinite positive schedule}
 
-We now keep the first three steps fixed and append a summable positive
-tail to obtain one infinite schedule.  First let nonnegative steps
-\(t_4,\ldots,t_M\) follow the three seed steps, and write
-\begin{equation}
-  S_M=\sum_{k=4}^M t_k.
-  \label{eq:finite-tail-mass}
-\end{equation}
+To obtain a single infinite sequence of positive steps whose finite prefixes have
+a strict dimension gap at every horizon \(M\geq3\), we keep the first three steps
+fixed at \(a=(a_1,a_2,a_3)\) and append a summable sequence of steps in
+\((0,2)\).
 
-\begin{lemma}[A small-tail gap]
+\begin{lemma}[Dimension gap under a small nonnegative tail]
 \label{lem:small-tail-gap}
-Suppose \(0\leq t_k<2\) and the sum in
-\eqref{eq:finite-tail-mass} obeys
+For \(M\geq3\), let \(t_4,\ldots,t_M\in[0,2)\) satisfy
 \begin{equation}
-  S_M\leq S_0,
+  S_M:=\sum_{k=4}^M t_k\leq S_0,
   \qquad
-  S_0=\frac{G}{4q^2}=\frac{93245589}{33412505000}.
+  S_0:=\frac{G}{4q^2}=\frac{93245589}{33412505000}.
   \label{eq:tail-mass-budget}
 \end{equation}
 Then the schedule \(h=(a_1,a_2,a_3,t_4,\ldots,t_M)\) satisfies
 \begin{equation}
-  W_1^{(M)}(h)\leq U
+  W_{M,1}(h)\leq U
   <L-\frac G4
   \leq J_M^\circ(h)
-  \leq W_2^{(M)}(h).
+  \leq W_{M,2}(h).
   \label{eq:small-tail-dimension-gap}
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-For \(0\leq t<2\), the smoothness inequality gives
+For any \(f\in\F_d\) and any step size \(t\in[0,2)\), the \(1\)-smoothness
+descent inequality gives
 \[
   f(x-t\nabla f(x))
   \leq f(x)-t\left(1-\frac t2\right)\norm{\nabla f(x)}^2
   \leq f(x).
 \]
-Every scalar objective is therefore nonincreasing along the tail, so
-\(W_1^{(M)}(h)\leq W_1^{(3)}(a)\leq U\).
+Hence the objective value of any admissible scalar instance is nonincreasing
+along the tail steps \(t_4,\ldots,t_M\), which implies
+\(W_{M,1}(h)\leq W_{3,1}(a)=U\).
 
-For the fixed function \(f^\circ\), the first three update factors relative
-to its minimizer are \(1,q,1\).  Lemma~\ref{lem:update-stability} and
-\(\norm{x_0}<1\) give \(\norm{y_3}\leq q\).  Each tail update is
-nonexpansive, hence all later iterates also remain in the radius-\(q\) ball.
-The total displacement along the tail is bounded by
+For the fixed planar function \(f^\circ\), Lemma~\ref{lem:update-stability} and
+\(\norm{x_0}<1\) imply that \(\norm{y_3}\leq\ell(a_1)\ell(a_2)\ell(a_3)=q\), and
+since \(\ell(t_k)=1\) for \(t_k\in[0,2)\), all subsequent iterates \(z_k^h\)
+(\(k\geq3\)) remain in the ball \(\norm{z}\leq q\). Because
+\(\norm{\nabla f^\circ(z)}\leq\norm{z}\leq q\) on this ball, the total tail
+displacement satisfies
 \begin{equation}
   \norm{z_M^h-y_3}
   \leq\sum_{k=4}^M t_k\norm{\nabla f^\circ(z_{k-1}^h)}
   \leq qS_M.
   \label{eq:tail-trajectory-displacement}
 \end{equation}
-The segment from \(y_3\) to \(z_M^h\) stays in the same ball, where the
-gradient norm is at most \(q\).  Integrating along this segment and using
-\eqref{eq:tail-trajectory-displacement} gives
+Integrating \(\nabla f^\circ\) along the segment from \(y_3\) to \(z_M^h\)
+(which also lies in the ball of radius \(q\)) gives
 \begin{equation}
-  J_M^\circ(h)\geq L-q^2S_M\geq L-\frac G4.
+  J_M^\circ(h)=f^\circ(z_M^h)
+  \geq f^\circ(y_3)-q\norm{z_M^h-y_3}
+  \geq L-q^2S_M
+  \geq L-\frac G4.
   \label{eq:tail-objective-lower-bound}
 \end{equation}
-Since \(L-G/4=U+3G/4>U\), this proves the chain
-\eqref{eq:small-tail-dimension-gap}.
+Since \(L-G/4=U+3G/4>U\), this establishes \eqref{eq:small-tail-dimension-gap}.
 \end{proof}
 
-Define the infinite schedule \(h^\infty\) by
+Now define the infinite positive schedule \(h^\infty=(h_1^\infty,h_2^\infty,\ldots)\)
+by
 \begin{equation}
   h_1^\infty=\frac95,
   \qquad
@@ -439,43 +435,39 @@ Define the infinite schedule \(h^\infty\) by
   \label{eq:infinite-positive-schedule}
 \end{equation}
 
-\begin{theorem}[A gap at every finite prefix]
+\begin{theorem}[Dimension gap at every finite prefix of \(h^\infty\)]
 \label{thm:one-schedule-every-horizon}
-Every step of the schedule \eqref{eq:infinite-positive-schedule} is
-positive.  For each finite prefix
-\(h_{1:M}^\infty\) with \(M\geq3\), the same function \(f^\circ\) and the
-same initial point \(x_0\) satisfy
+Every entry of \(h^\infty\) in \eqref{eq:infinite-positive-schedule} is strictly
+positive, and for every horizon \(M\geq3\), the \(M\)-step prefix
+\(h_{1:M}^\infty=(h_1^\infty,\ldots,h_M^\infty)\) satisfies
 \begin{equation}
-  W_1^{(M)}(h_{1:M}^\infty)
+  W_{M,1}(h_{1:M}^\infty)
   \leq U
   <L-\frac G4
   <J_M^\circ(h_{1:M}^\infty)
-  \leq W_2^{(M)}(h_{1:M}^\infty).
+  \leq W_{M,2}(h_{1:M}^\infty).
   \label{eq:infinite-schedule-prefix-gap}
 \end{equation}
-The difference \(W_2^{(M)}(h_{1:M}^\infty)-W_1^{(M)}(h_{1:M}^\infty)\)
-exceeds \(3G/4\) at each prefix.
+In particular, \(W_{M,2}(h_{1:M}^\infty)-W_{M,1}(h_{1:M}^\infty)>3G/4\) for
+every \(M\geq3\).
 \end{theorem}
 
 \begin{proof}
-The infinite tail has total mass \(S_0\), while every finite tail has mass
-strictly less than \(S_0\).  Its steps are positive and smaller than two.
-Lemma~\ref{lem:small-tail-gap} applies, and its lower bound in
-\eqref{eq:tail-objective-lower-bound} is strict for every such finite prefix.
-This proves \eqref{eq:infinite-schedule-prefix-gap}.
+For every \(M\geq3\), the tail steps \(h_4^\infty,\ldots,h_M^\infty\) lie in
+\((0,S_0/2]\subset(0,2)\), and their sum is
+\(S_M=S_0(1-2^{-(M-3)})<S_0\). Applying Lemma~\ref{lem:small-tail-gap} with the
+strict inequality \(q^2S_M<q^2S_0=G/4\) in \eqref{eq:tail-objective-lower-bound}
+gives \eqref{eq:infinite-schedule-prefix-gap}.
 \end{proof}
 
 \paragraph{Supplementary verification.}
-The scalar stationary-point enumeration and planar interpolation
-calculations are checked in
-\nolinkurl{supplement/scalar-schedules/verify.py} and
+The exact rational calculations in
+Theorems~\ref{thm:positive-cubes-every-horizon}
+and~\ref{thm:one-schedule-every-horizon} are verified by
+\nolinkurl{supplement/all-horizon-dimension-gaps/verify_all_horizon_gap.py},
+while the three-step seed evaluations in Proposition~\ref{prop:three-step-seed}
+are verified by \nolinkurl{supplement/scalar-schedules/verify.py} and
 \nolinkurl{supplement/robust-interpolation/verify_robust_potential_gap.py}.
-The extension checker
-\nolinkurl{supplement/all-horizon-dimension-gaps/verify_all_horizon_gap.py}
-verifies the rational identities and inequalities in the horizon and
-tail bounds. The interpolation construction and stability arguments
-are proved above and in the companion paper. All paths are relative
-to the public collection.
 
 \begin{thebibliography}{9}
 
@@ -485,16 +477,8 @@ L. Bell,
 Companion paper (2026).
 \href{https://github.com/epicycloids/gradient-descent-dimension-gaps}{Public collection}.
 
-\bibitem{taylor-hendrickx-glineur}
-A.~B. Taylor, J.~M. Hendrickx, and F. Glineur,
-\emph{Smooth strongly convex interpolation and exact worst-case performance
-of first-order methods},
-Mathematical Programming 161 (2017), 307--345.
-\href{https://doi.org/10.1007/s10107-016-1009-3}
-{doi:10.1007/s10107-016-1009-3}.
-
 \bibitem{das-gupta-van-parys-ryu}
-S. Das Gupta, B. P. G. Van Parys, and E. K. Ryu,
+S. Das Gupta, B.~P.~G. Van Parys, and E.~K. Ryu,
 \emph{Branch-and-bound performance estimation programming: a unified
 methodology for constructing optimal optimization methods},
 Mathematical Programming 204 (2024), 567--639.
@@ -502,7 +486,7 @@ Mathematical Programming 204 (2024), 567--639.
 {doi:10.1007/s10107-023-01973-1}.
 
 \bibitem{grimmer-shu-wang}
-B. Grimmer, K. Shu, and A. L. Wang,
+B. Grimmer, K. Shu, and A.~L. Wang,
 \emph{Composing optimized stepsize schedules for gradient descent},
 Mathematics of Operations Research, 2025.
 \href{https://doi.org/10.1287/moor.2024.0764}
@@ -514,6 +498,14 @@ A. Luner and B. Grimmer,
 Mathematics of Operations Research, 2025.
 \href{https://doi.org/10.1287/moor.2024.0449}
 {doi:10.1287/moor.2024.0449}.
+
+\bibitem{taylor-hendrickx-glineur}
+A.~B. Taylor, J.~M. Hendrickx, and F. Glineur,
+\emph{Smooth strongly convex interpolation and exact worst-case performance
+of first-order methods},
+Mathematical Programming 161 (2017), 307--345.
+\href{https://doi.org/10.1007/s10107-016-1009-3}
+{doi:10.1007/s10107-016-1009-3}.
 
 \end{thebibliography}
 
