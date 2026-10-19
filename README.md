@@ -4,12 +4,12 @@ This collection studies the worst-case terminal objective gap of gradient descen
 
 ```math
 \begin{aligned}
-x_{k+1}&=x_k-h_{k+1}\nabla f(x_k)\quad(0\le k<N),\\
+x_{k+1}&=x_k-h_{k+1}\nabla f(x_k)\quad(0\le k\lt N),\\
 W_{N,d}(h)&=\sup_{f,x_0,x_\star}\bigl(f(x_N)-f(x_\star)\bigr).
 \end{aligned}
 ```
 
-Minimizing $`W_{N,d}(h)`$ over nonnegative schedules $`h\in[0,\infty)^N`$ defines $`V^+_{N,d}`$, and minimizing over arbitrary real schedules $`h\in\mathbb R^N`$ defines $`V^{\mathbb R}_{N,d}`$, where the schedule may depend on both $`N`$ and $`d`$. For general smoothness $`L>0`$ and initial distance $`R>0`$, the rescaled objective $`(f(x_\star+Rz)-f(x_\star))/(LR^2)`$ and schedule $`Lh`$ reduce to $`L=R=1`$; multiplying unit-normalized objective bounds by $`LR^2`$ and dividing step sizes by $`L`$ restores the original units.
+Minimizing $`W_{N,d}(h)`$ over nonnegative schedules $`h\in[0,\infty)^N`$ defines $`V^+_{N,d}`$, and minimizing over arbitrary real schedules $`h\in\mathbb R^N`$ defines $`V^{\mathbb R}_{N,d}`$, where the schedule may depend on both $`N`$ and $`d`$. For general smoothness $`L\gt 0`$ and initial distance $`R\gt 0`$, the rescaled objective $`(f(x_\star+Rz)-f(x_\star))/(LR^2)`$ and schedule $`Lh`$ reduce to $`L=R=1`$; multiplying unit-normalized objective bounds by $`LR^2`$ and dividing step sizes by $`L`$ restores the original units.
 
 ## Navigation
 
@@ -17,7 +17,7 @@ Minimizing $`W_{N,d}(h)`$ over nonnegative schedules $`h\in[0,\infty)^N`$ define
 |---|---|
 | [Predetermined gradient descent: horizon, dimension, and step signs](notes/horizon-dimension-bounds/horizon-dimension-bounds.tex) | Joint horizon–dimension lower bounds for $`V^+_{N,d}`$ and $`V^{\mathbb R}_{N,d}`$, composed positive upper bounds, and step-sign equivalence. |
 | [An elliptic constant in lower bounds for gradient descent](notes/quadratic-huber-constant/quadratic-huber-constant.tex) | Exact asymptotic minimum $`C_{\rm QH}`$ of the scalar quadratic–Huber lower-bound envelope and its elliptic-integral characterization. |
-| [Three-step dimension gaps for gradient descent](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex) | Strict separation $`W_{3,1}(h)<W_{3,2}(h)`$ on explicit schedule cubes and exact scalar evaluation via spatial orderings. |
+| [Three-step dimension gaps for gradient descent](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex) | Strict separation $`W_{3,1}(h)\lt W_{3,2}(h)`$ on explicit schedule cubes and exact scalar evaluation via spatial orderings. |
 | [Dimension gaps for positive gradient-descent schedules from horizon three onward](notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex) | Extension of strict planar–scalar gaps to cubes of positive schedules at every horizon $`M\ge3`$ and to all prefixes of one infinite positive schedule. |
 | [An $`(N+1)`$-dimensional bound for the terminal objective of gradient descent](notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex) | Stabilization of the fixed-schedule worst case $`W_{N,d}(h)=W_{N,\min\{d,N+1\}}(h)`$ at dimension $`d=N+1`$. |
 
@@ -41,7 +41,7 @@ V^+_{N,d}&\ge cN^{-s}L^{-\kappa_0}\exp\left(-a_+\frac{L^2}{d}-C\frac{L^3}{d^2}\r
 V^{\mathbb R}_{N,N+1}\ge\frac1{16(N+1)^{1.5570595}}\qquad(N\ge1),
 ```
 
-  and for $`N\ge N_0`$ and $`d\ge C_dL`$, $`V^{\mathbb R}_{N,d}\ge\frac1{3600}N^{-p_\dagger}\exp[-a_\dagger L^2/d-C(L^{3/2}/d+L^3/d^2)]`$ with $`1.5570593<p_\dagger<1.5570595`$ and $`a_\dagger<8/9`$.
+  and for $`N\ge N_0`$ and $`d\ge C_dL`$, $`V^{\mathbb R}_{N,d}\ge\frac1{3600}N^{-p_\dagger}\exp[-a_\dagger L^2/d-C(L^{3/2}/d+L^3/d^2)]`$ with $`1.5570593\lt p_\dagger\lt 1.5570595`$ and $`a_\dagger\lt 8/9`$.
 - **Logarithmic and sublogarithmic dimensions:** Explicit exponent curves govern $`d_N/\log N\to c\in(0,\infty)`$, and when $`d\to\infty`$ with $`d=o(\log N)`$,
 
 ```math
@@ -66,7 +66,7 @@ The unrestricted nonnegative polynomial exponent $`s`$ is due to [Altschuler–P
 [An elliptic constant in lower bounds for gradient descent](notes/quadratic-huber-constant/quadratic-huber-constant.tex) solves the asymptotic minimization of the lower-bound envelope $`E_N`$ obtained by testing schedules on scalar quadratics and affine-trajectory Huber functions. Its asymptotic constant $`C_{\rm QH}=\lim_{N\to\infty}N^2E_N`$ satisfies
 
 ```math
-0.304194775980<C_{\rm QH}<0.304194775981,
+0.304194775980\lt C_{\rm QH}\lt 0.304194775981,
 ```
 
 is characterized by complete elliptic integrals, and yields the universal lower bound
@@ -80,8 +80,8 @@ for every $`N\ge1`$ and $`d\ge1`$.
 
 ### Dimension dependence for prescribed schedules
 
-- [Three-step dimension gaps for gradient descent](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex) represents $`W_{N,1}(h)`$ for any $`h\in\mathbb R^N`$ as the maximum of finitely many quadratic programs over order polytopes, yielding a finite rational stationarity enumeration whenever $`h\in\mathbb Q^N`$. At $`a=(9/5,249/100,123/100)`$, $`W_{3,1}(a)=25/602`$. On the cube $`\lVert h-a\rVert_\infty\le1/59`$, fixed planar gradients and function values interpolate along every schedule's trajectory to achieve terminal gap $`C=47267401/737500000>W_{3,1}(h)`$, and $`1/59`$ is the maximal radius for these gradients and terminal target $`C`$. On the cube $`\lVert h-a\rVert_\infty\le3/196`$, a single fixed planar function $`f^\circ`$ chosen before $`h`$ satisfies $`f^\circ(z_3^h)-f^\circ(0)>W_{3,1}(h)`$.
-- [Dimension gaps for positive gradient-descent schedules from horizon three onward](notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex) uses the same planar witness $`f^\circ`$ to construct, for every $`M\ge3`$, an open cube of strictly positive $`M`$-step schedules with $`W_{M,2}(h)-W_{M,1}(h)>279736767/15050000000`$, as well as a single infinite positive schedule whose $`M`$-step prefix satisfies this separation for every $`M\ge3`$.
+- [Three-step dimension gaps for gradient descent](notes/three-step-dimension-gaps/three-step-dimension-gaps.tex) represents $`W_{N,1}(h)`$ for any $`h\in\mathbb R^N`$ as the maximum of finitely many quadratic programs over order polytopes, yielding a finite rational stationarity enumeration whenever $`h\in\mathbb Q^N`$. At $`a=(9/5,249/100,123/100)`$, $`W_{3,1}(a)=25/602`$. On the cube $`\lVert h-a\rVert_\infty\le1/59`$, fixed planar gradients and function values interpolate along every schedule's trajectory to achieve terminal gap $`C=47267401/737500000\gt W_{3,1}(h)`$, and $`1/59`$ is the maximal radius for these gradients and terminal target $`C`$. On the cube $`\lVert h-a\rVert_\infty\le3/196`$, a single fixed planar function $`f^\circ`$ chosen before $`h`$ satisfies $`f^\circ(z_3^h)-f^\circ(0)\gt W_{3,1}(h)`$.
+- [Dimension gaps for positive gradient-descent schedules from horizon three onward](notes/all-horizon-dimension-gaps/all-horizon-dimension-gaps.tex) uses the same planar witness $`f^\circ`$ to construct, for every $`M\ge3`$, an open cube of strictly positive $`M`$-step schedules with $`W_{M,2}(h)-W_{M,1}(h)\gt 279736767/15050000000`$, as well as a single infinite positive schedule whose $`M`$-step prefix satisfies this separation for every $`M\ge3`$.
 - [An $`(N+1)`$-dimensional bound for the terminal objective of gradient descent](notes/terminal-dimension-ceiling/terminal-dimension-ceiling.tex) proves by orthogonal projection onto the span of $`x_0-x_\star`$ and the $`N`$ preterminal gradients that $`W_{N,d}(h)=W_{N,\min\{d,N+1\}}(h)`$ for all $`N\ge0`$, $`h\in\mathbb R^N`$, and $`d\ge1`$.
 
 ### Open questions
