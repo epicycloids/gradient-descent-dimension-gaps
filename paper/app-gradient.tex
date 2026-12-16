@@ -1,0 +1,108 @@
+\section{Proof of theorem~\ref{t-grad}}\label{s-app-gradient}
+
+Like the worst-case objective gap, the measures~(\ref{e-grad-measures}) are nondecreasing in $d$, and they do not change when a schedule is
+padded with zero stepsizes.
+Corollaries~\ref{c-fixed}, \ref{c-growing}, and~\ref{c-threshold} follow from the bounds in theorem~\ref{t-main} alone, so it suffices to
+prove the bounds.
+
+\subsection{Upper bound}
+
+Let $h$ be a schedule that is primitive in dimension $d$, with augmented sum $C$, let $f\in\F_d$ with minimizer $x^\star$, and let
+$g=\nabla f(x_N)$.
+Since $\nabla f(x^\star)=0$, we have $\varphi(x_N)\geq\varphi(x^\star)=f(x^\star)$ by~(\ref{e-D}) with $z=x^\star$ and $a=x_N$.
+We also have $\norm{x_N-x^\star}\geq\norm{g}$.
+Therefore $\Phi_C(x_0,x_N;x^\star)\geq 0$ gives
+\[
+\norm{x_0-x^\star}^2\geq\norm{x_N-x^\star}^2+(C^2-1)\norm{g}^2+2(C-1)\left(\varphi(x_N)-f(x^\star)\right)\geq C^2\norm{g}^2,
+\]
+and so $W^{\rm dist}_d(h)\leq 1/C$.
+
+For the second measure we use the comparison point $a=x_0$, for which $x_0-a^+=\nabla f(x_0)$ and $\varphi(a)=f(x_0)-\frac12\norm{\nabla f(x_0)}^2$.
+Dropping the term $-\norm{x_N-a^+}^2$, we obtain from $\Phi_C(x_0,x_N;x_0)\geq 0$ that
+\[
+(C^2-1)\norm{g}^2\leq(2-C)\norm{\nabla f(x_0)}^2+2(C-1)\left(f(x_0)-\varphi(x_N)\right).
+\]
+If $C\geq 2$ the right side is at most $2(C-1)(f(x_0)-f(x^\star))$, and so $W^{\rm gap}_d(h)\leq 1/(C+1)$.
+
+In the proof of the upper bound in \S\ref{s-tree} we constructed, for every $N\geq 1$, a primitive schedule with at most $N$ steps and augmented
+sum $C=\rho^j(1+\delta)^q$ with $j\geq 1$, for which $(N+1)^{s+\delta^2}\leq 4C$.
+Since $C\geq\rho>2$, both measures are at most $1/C\leq 4(N+1)^{-(s+\delta^2)}$ for this schedule.
+
+\subsection{Lower bound}
+
+The proof in \S\ref{s-lower} uses the objective gap only through the bound~(\ref{e-quad}), lemmas~\ref{l-load} and~\ref{l-decay}, and
+proposition~\ref{p-function}.
+(Proposition~\ref{p-count} concerns only the stepsizes.)
+We prove analogs of these for $W$ equal to either one of the measures~(\ref{e-grad-measures}).
+
+\paragraph{Quadratic functions.}
+We show that for $h\in\reals^N$ and $t\geq 1$,
+\BEQ\label{e-grad-load}
+W(h)\geq\frac{1}{2t\left(2\load_t(h)+3\right)^2}, \qquad W(h)\geq\frac{1}{8(N+1)^2}.
+\EEQ
+For $0<u\leq 1$ let $f(x)=ux^2/(2t)$ and $x_0=1$.
+Then $\nabla f(x_N)=ux_N/t$ and $f(x_0)-f(x^\star)=u/(2t)$, so
+\[
+W^{\rm dist}_d(h)\geq\frac{u|x_N|}t, \qquad W^{\rm gap}_d(h)\geq\frac{ux_N^2}t.
+\]
+In the proof of lemma~\ref{l-load} we showed that $|x_N|\geq|q(u)|$ for a polynomial $q$ with $q(0)=1$ and degree $m\leq\load_t(h)+1$.
+By lemma~\ref{l-cheb}, $W^{\rm gap}_d(h)\geq 1/(t(2m+1)^2)$.
+The polynomial $uq(u)$ has degree at most $m+1$, and its derivative at $u=0$ is one, so by Markov's inequality for polynomials, applied on the interval $[0,1]$,
+its largest absolute value on this interval is at least $1/(2(m+1)^2)$, and $W^{\rm dist}_d(h)\geq 1/(2t(m+1)^2)$.
+Both bounds are at least the first one in~(\ref{e-grad-load}).
+The second one follows in the same way with $t=1$ and $q(u)=\prod_k(1-h_ku)$, which has degree at most $N$.
+
+\paragraph{Lemma~\ref{l-spread}.}
+We show that for $t\geq 3$,
+\BEQ\label{e-grad-spread}
+W(h)\leq\frac1{6t} \quad\mbox{implies}\quad \spread_t(h)\leq 9\load_t(h).
+\EEQ
+Let $f$, $\phi$, $u_0$, and $u_N$ be as in the proof of lemma~\ref{l-spread}.
+We have $0<|u_0|\leq 1$, since $u_N\neq 0$.
+By~(\ref{e-phi}), $|f'(u_N)|=(3/t)\phi(u_N)\geq u_N/t$, and $f(u_0)\leq(3/t)\int_0^1(v/2)\,dv=3/(4t)$.
+Therefore
+\[
+W^{\rm dist}_d(h)\geq\frac{u_N}t, \qquad W^{\rm gap}_d(h)\geq\frac{(u_N/t)^2}{2\times 3/(4t)}=\frac{2u_N^2}{3t}.
+\]
+If one of these is at most $1/(6t)$ then $u_N<1$, which means that $\spread_t(h)\leq 9\load_t(h)$.
+
+The proof of lemma~\ref{l-decay} uses lemma~\ref{l-spread} only to show~(\ref{e-grad-spread}), so lemma~\ref{l-decay} holds with $W$ in place of $W_d$.
+
+\paragraph{Proposition~\ref{p-function}.}
+Let $h$, $t$, and $\varepsilon$ be as in proposition~\ref{p-function}, and let $\Theta$ be the number in parentheses there, so the bound in the proposition is
+$W_d(h)\geq e^{2\Theta}/(16M^2t)$.
+We show that
+\BEQ\label{e-grad-function}
+W^{\rm dist}_d(h)\geq\frac{e^\Theta}t, \qquad W^{\rm gap}_d(h)\geq\frac{e^{2\Theta}}{2M^2t}.
+\EEQ
+In appendix~\ref{s-app-function} we constructed a data path from a point $x_0\neq 0$ with $\sigma=\norm{x_0}\leq e^{-\Theta}$.
+Its last datum, from the proof of lemma~\ref{l-terminal}, is the scalar datum with $w=1$ and $v=0$, and its gradient $\chi(1)e_\star=e_\star$ has norm one.
+Let $g_0$ be the gradient of the first datum.
+The function $f$ in the proof of lemma~\ref{l-realize} has minimizer $0$, and gradient descent from $x_0/\sigma$, which has norm one, generates
+the iterates $x_k/\sigma$, with
+\[
+\norm{\nabla f(x_N/\sigma)}=\frac{1}{t\sigma}, \qquad \norm{\nabla f(x_0/\sigma)}=\frac{\norm{g_0}}{t\sigma}.
+\]
+The first of these shows the first bound in~(\ref{e-grad-function}).
+For the second, let $r$ be the scale of the first datum.
+By lemma~\ref{l-properties}(ii), $\norm{g_0}\leq Mr$.
+The query point $x_0$ of this datum has norm $\sigma\geq r/M$:
+for a scalar datum it is $we_\lambda+v$ with $|w|=r$ and $v$ orthogonal to $e_\lambda$, and for a planar datum its inner product with $e_\lambda$ is at
+least $r/M$ by~(\ref{e-query}).
+So by convexity
+\[
+f(x_0/\sigma)-f(0)\leq\norm{\nabla f(x_0/\sigma)}\,\norm{x_0/\sigma}=\frac{\norm{g_0}}{t\sigma}\leq\frac{M^2}t.
+\]
+The left side is positive, since otherwise $x_0/\sigma$ would be a minimizer, and all the iterates would be equal to it.
+Therefore
+\[
+W^{\rm gap}_d(h)\geq\frac{1/(t\sigma)^2}{2M^2/t}=\frac{1}{2M^2t\sigma^2}\geq\frac{e^{2\Theta}}{2M^2t}.
+\]
+
+\paragraph{Conclusion.}
+When $\Theta>0$, both numbers in~(\ref{e-grad-function}) are larger than $1/(16M^2t)$.
+So if $W(h)\leq 1/(16M^2t)$ then $\Theta\leq 0$, which is the only consequence of proposition~\ref{p-function} that is used in the proof of lemma~\ref{l-interval}.
+With lemma~\ref{l-decay} and the first bound in~(\ref{e-grad-load}), it follows that lemma~\ref{l-interval}, and then lemma~\ref{l-iterate}, hold with $W$ in place of
+$W_d$, with the same constants, and so does the bound~(\ref{e-lower-i}) for the infimum of $W(h)$ over $h\in\reals^N$.
+The rest of the proof is the same, with the second bound in~(\ref{e-grad-load}) in place of~(\ref{e-quad}) for small $d$.
+\qed

@@ -1,0 +1,81 @@
+\section{Variations and open questions}\label{s-extensions}
+
+\paragraph{Stepsizes of either sign.}
+Our upper bound uses nonnegative stepsizes, and our lower bound allows any.
+So allowing negative stepsizes does not change the conclusions.
+In one dimension, they do not help at all.
+
+\begin{proposition}\label{p-signs}
+Let $h\in\reals^N$, and let $h_+$ be the schedule with stepsizes $(h_k)_+$.
+Then $W_1(h)\geq W_1(h_+)$.
+Therefore $V(N,1)=V^+(N,1)$ for all $N$.
+\end{proposition}
+
+\begin{proof}
+It suffices to show that $W_1$ does not increase when one negative stepsize $h_k=-a$ is replaced by zero.
+Let $f\in\F_1$, with a minimizer that we can take to be $0$, and let $|x_0|\leq 1$.
+Let $P(x)$ denote the point that is reached from $x$ after the first $k-1$ steps, and let $z=P(x_0)$.
+With the modified schedule, the iterate after $k$ steps is also $z$.
+We show that there is a starting point $u$ with $|u|\leq|x_0|$ from which the original schedule reaches $z$ after $k$ steps.
+Since the remaining steps are the same, both schedules then have the same last iterate, which proves the claim.
+
+With the original schedule, the point that is reached from $x$ after $k$ steps is $Q(x)=P(x)+af'(P(x))$.
+The function $Q$ is continuous, and $Q(0)=0$ since $f'(0)=0$.
+Since $f'$ is nondecreasing, $f'(z)$ is zero or has the same sign as $z$, so $z$ is between $0=Q(0)$ and $z+af'(z)=Q(x_0)$.
+By the intermediate value theorem there is a $u$ between $0$ and $x_0$ with $Q(u)=z$.
+\end{proof}
+
+We do not know whether $V(N,d)=V^+(N,d)$ for all $d$.
+
+\paragraph{How the dimension enters.}
+A schedule with $N$ steps generates $N$ gradients and the vector $x_0-x^\star$, so restricting the function to
+the subspace that they span (after a translation) changes nothing, and $V(N,d)$ does not depend on $d$ for $d\geq N+1$.
+Combining this with \cite{JH26}, $V(N,d)N^s$ is between two positive constants for $d\geq N+1$.
+For which functions $d_N$ does this remain true?
+By corollary~\ref{c-threshold}, $V(N,d_N)N^s\to 0$ when $d_N\leq(1/(2C_2))\log\log(N+1)$, and when $d_N$ is at least a larger multiple of $\log\log N$,
+$V(N,d_N)N^s$ is at least a negative power of $\log N$.
+We do not know how large the dimension must be to obtain the rate $N^{-s}$ up to a constant.
+
+\paragraph{The best exponent in a given dimension.}
+The upper bound in \S\ref{s-upper} uses one particular way to perturb the silver schedule, which only serves to show that
+an improvement is possible.
+In low dimension, and especially for $d=1$, it should be possible to do much better.
+It would be interesting to know the best exponent for $d=1$, where the worst case of a given schedule
+can be analyzed directly: a function in $\F_1$ is determined, up to a constant, by its derivative, which is a
+nondecreasing function with slope at most one.
+
+\paragraph{Exponential dependence on the dimension.}
+Both bounds on the improvement in the exponent are exponential in $d$, but for different reasons.
+In our proof of the upper bound, the number of turns $k$ in the perturbed schedule is proportional to $d$, and the size of the perturbation
+decreases exponentially with $k$, to keep the error terms small compared with the gradient drops.
+In the lower bound, the number of dimensions is proportional to $\log(1/\varepsilon)$, where $\varepsilon$ is the accuracy with which the
+one-cut inequality is used.
+The two rates $c_1$ and $C_2$ are very far apart.
+
+\paragraph{The gradient norm.}
+We have used the objective gap at the last iterate.
+Two other common measures of performance use the gradient at the last iterate,
+\BEQ\label{e-grad-measures}
+W^{\rm dist}_d(h)=\sup\frac{\norm{\nabla f(x_N)}}{\norm{x_0-x^\star}}, \qquad
+W^{\rm gap}_d(h)=\sup\frac{\norm{\nabla f(x_N)}^2}{2\left(f(x_0)-f(x^\star)\right)},
+\EEQ
+where the suprema are over $f\in\F_d$, its minimizers $x^\star$, and all $x_0$ for which the denominator is not zero.
+(For functions with Lipschitz constant $L$ we divide both by $L$.)
+When the dimension is not restricted, the silver rate is attained for both \cite{GSW25a}, and certain proofs
+of a bound on the objective gap can be converted into proofs of a bound on $W^{\rm gap}_d$ for the schedule in reverse
+order \cite{KOPR23,GSW26}.
+Our results hold for these measures as well.
+
+\begin{theorem}\label{t-grad}
+Suppose the worst-case objective gap $W_d(h)$ is replaced by $W^{\rm dist}_d(h)$, or by $W^{\rm gap}_d(h)$, in the definition of $V(N,d)$ and $V^+(N,d)$.
+Then theorem~\ref{t-main} holds with the same constants $c_1$, $C_1$, $c_2$, $C_2$, $c_3$, and $C_3$, and with the factor $2$ in the upper bound replaced by $4$.
+Corollaries~\ref{c-fixed}, \ref{c-growing}, and~\ref{c-threshold} also hold, the last one with the same change.
+\end{theorem}
+
+The proof, in appendix~\ref{s-app-gradient}, does not use this correspondence between the measures.
+It uses the same schedules for the upper bound, and the same functions for the lower bound.
+
+\paragraph{Other settings.}
+Natural questions are the analogs of theorem~\ref{t-main} for strongly convex functions, where the silver schedule
+improves the dependence on the condition number \cite{AP25a}, and for schedules that must perform well at every
+horizon \cite{ZLDC25}.

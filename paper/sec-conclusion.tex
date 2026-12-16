@@ -1,0 +1,11 @@
+\section{Conclusions}
+
+We have shown that the best order of convergence of gradient descent with predetermined stepsizes depends on the dimension.
+In each fixed dimension there are schedules that are better than the silver schedule, by a power of the number of steps,
+and the possible improvement in the exponent decreases exponentially with the dimension.
+When the dimension grows with the number of steps, at any speed, the silver exponent is optimal.
+When it is at least a multiple of $\log\log N$, the silver rate is optimal up to a power of $\log N$, and when it is less than a smaller multiple, it is not.
+
+The improvement that we prove is far too small to be useful.
+But the result clarifies the role of the worst-case functions that are used to prove that the silver rate is optimal.
+Their dimension must grow with the number of steps, since in a space of fixed dimension there are schedules for which no function is as bad.

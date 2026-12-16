@@ -1,0 +1,197 @@
+\section{Introduction}
+
+\subsection{Gradient descent with predetermined stepsizes}
+
+We consider the problem
+\[
+\minimize_{x\in\reals^d}\quad f(x),
+\]
+where $f:\reals^d\to\reals$ is convex and differentiable, with Lipschitz continuous
+gradient with constant $L$, and has a minimizer $x^\star$.
+Gradient descent generates the iterates
+\BEQ\label{e-gd-L}
+x_k = x_{k-1}-\frac{h_k}{L}\nabla f(x_{k-1}), \quad k=1,\ldots,N,
+\EEQ
+starting from $x_0\in\reals^d$, where $h_1,\ldots,h_N$ are the (normalized) stepsizes.
+We consider the case where the number of steps $N$ and the stepsizes are chosen
+before anything about $f$ is known, other than the constant $L$ and the dimension $d$.
+We refer to the vector $h=(h_1,\ldots,h_N)\in\reals^N$ as a \emph{stepsize schedule},
+or just a schedule.
+We judge a schedule by its worst-case objective gap $f(x_N)-f(x^\star)$ over all such
+functions and all starting points with $\norm{x_0-x^\star}\leq R$.
+
+With constant stepsizes $h_k=1$ the worst-case objective gap is
+$LR^2/(4N+2)$, \ie, of order $1/N$ \cite{DT14}.
+It was long assumed that a better order requires changing the method, for example
+by adding momentum, which gives the order $1/N^2$ \cite{Nes83,Nes18}, the best possible for a
+first-order method when the dimension is not restricted \cite{NY83}.
+Recently Altschuler and Parrilo \cite{AP25a,AP25b}, and concurrently, with a bound on the size of the initial sublevel set
+instead of the initial distance, Grimmer, Shu, and Wang \cite{GSW23}, found that the stepsizes alone give a better order.
+The \emph{silver stepsize schedule} of \cite{AP25b} consists of the first $N=2^m-1$ terms of the sequence
+\[
+\sqrt 2,\quad 2,\quad \sqrt 2,\quad 2+\sqrt 2,\quad \sqrt 2,\quad 2,\quad \sqrt 2,\quad \ldots,
+\]
+and its worst-case objective gap is of order $LR^2N^{-s}$, where
+\[
+s=\log_2(1+\sqrt 2)\approx 1.2716.
+\]
+(For other values of $N$ we use the largest number of terms of this form, and set the remaining
+stepsizes to zero.
+We cannot simply use the first $N$ terms; see \S\ref{s-silver}.)
+Altschuler and Parrilo conjectured that no schedule attains a better order.
+This was established in 2026, first up to factors
+$N^{o(1)}$, by Ye and Liu \cite{YL26b} for nonnegative stepsizes and by He and Cheng \cite{HC26} for
+stepsizes of either sign, and then up to a constant, by Jeong and Hong \cite{JH26}:
+for every schedule with $N$ steps, of either sign, there is a function with objective gap
+at least a constant times $LR^2N^{-s}$.
+
+In this lower bound the dimension of the function is not restricted.
+The worst-case functions in \cite{YL26b,JH26} use new directions in $\reals^d$ for each of a number of long steps
+selected from the schedule, so their dimension can grow with $N$.
+The question we address is: What is the best order when the dimension is fixed?
+The schedule may then depend on $d$.
+
+\subsection{This paper}
+
+We show that the answer depends on the dimension.
+
+\begin{itemize}
+\item \emph{In any fixed dimension the silver rate is not optimal.}
+For each $d$ there is a $\delta>0$, which depends only on $d$, such that for every $N$ some
+schedule has worst-case objective gap at most $2LR^2(N+1)^{-(s+\delta)}$
+over the functions on $\reals^d$.
+\item \emph{The improvement decreases exponentially with the dimension.}
+The supremum of the $\delta$ for which this is possible, with some constant that does not depend on $N$ in place of $2$, lies between
+$c_2e^{-C_2d}$ and $C_1e^{-c_1d}$, where $c_1$, $C_1$, $c_2$, and $C_2$ are positive constants that depend on nothing.
+\item \emph{If the dimension grows with $N$, at any speed, the silver exponent is optimal.}
+More precisely, when $d$ is at least a certain multiple of $\log\log N$, no schedule improves the silver rate by more than a fixed power of $\log N$, and when
+$d$ is less than a smaller multiple of $\log\log N$, and $N$ is large, some schedule does.
+\end{itemize}
+The precise statement is theorem~\ref{t-main} in \S\ref{s-results}.
+The schedules we construct have nonnegative stepsizes, and the lower bound holds for
+stepsizes of either sign, so the three statements hold for both classes of schedules.
+They also hold for two measures of performance that are based on the gradient at the last iterate instead of the objective
+gap; see \S\ref{s-extensions}.
+
+The first statement is of theoretical interest only.
+The $\delta$ that we obtain is positive but extraordinarily small; for $d=1$ it is about
+$10^{-2.8\times 10^{10}}$.
+We do not suggest that anyone use our schedules.
+What the result shows is that the silver rate is a property of gradient descent
+in high dimension, and that a proof that it is optimal must use functions whose dimension
+grows with the number of steps.
+
+\subsection{Ideas behind the proofs}\label{s-ideas}
+
+\paragraph{A better schedule in fixed dimension.}
+The silver schedule is built by repeatedly joining two copies of a schedule with one longer
+step between them.
+For each pair of schedules there is a critical length of the connecting step, up to which the performance guarantees
+of the two parts carry over directly to the result.
+We perturb the construction: at the bottom of the recursion we use one connecting step that is slightly longer than
+this, which by itself can destroy the guarantee, and we pay for it by making the later connecting
+steps slightly shorter than they could be for the parts that they join.
+The net effect is that the sum of the stepsizes increases by a small factor.
+If the guarantee failed for the perturbed schedule, then the
+corresponding function would have two properties.
+The change of the squared gradient norm over the nested pieces of the schedule
+would grow geometrically, on average, from the top of the recursion to the bottom.
+And each time it grows substantially, the average slope of the function over these pieces
+would have to change in a new direction, which on average is nearly orthogonal to the directions of the other changes.
+In $\reals^d$ there is room for only a limited number of such changes, so when the recursion is
+deep enough, compared with $d$, this is impossible.
+
+\paragraph{A worst-case function in few dimensions.}
+For the lower bound we start from an arbitrary schedule that is good for some simple functions of one variable, and use the one-cut inequality of
+Jeong and Hong \cite{JH26} to find a threshold $t$ for which the steps longer
+than $t$ are, on average, long compared with the distances between them.
+We then construct a trajectory backward from the last iterate, as in \cite{YL26b,JH26},
+in which the steps longer than $t$, with a limited number of exceptions, are taken in new directions.
+The new element is that we reuse directions.
+Parts of the trajectory that live at very different length scales hardly interact, so
+they can use the same directions; and parts at comparable scales can use directions
+at a small angle to each other.
+This reduces the number of dimensions from the number of long steps, which can be as large as $N$, to a number
+that does not depend on $N$, and is proportional to the logarithm of the required accuracy.
+To obtain the rate $N^{-s}$ up to a power of $\log N$, we use this construction with an accuracy that increases with the threshold $t$.
+The loss is then a constant factor for each value of the accuracy, and about $\log\log N$ values are needed, so a multiple of $\log\log N$ dimensions suffices.
+
+\paragraph{One representation for both.}
+Both arguments use the fact that a convex function with Lipschitz continuous gradient is the
+Moreau envelope of another convex function.
+A gradient step of unit length is then a proximal step, and the inequalities we need are just the
+subgradient inequalities for the second function.
+In the first argument we use this to derive the consequences of a failed guarantee, and in the
+second we use it to assemble a function from a list of subgradients.
+
+\subsection{Related work}\label{s-related}
+
+\paragraph{Stepsize schedules.}
+That the worst case of a given first-order method with fixed steps can be computed by semidefinite programming was
+observed by Drori and Teboulle \cite{DT14}, and made exact by Taylor, Hendrickx, and Glineur
+\cite{THG17}.
+Short schedules, with two and three steps, were studied by Altschuler \cite{Alt18} in the strongly convex
+case, and performance estimation problems were used by Das Gupta, Van Parys, and
+Ryu \cite{DVR24} to compute optimized schedules with up to $50$ steps, which suggested that a rate better than $1/N$ is
+possible.
+Grimmer \cite{Gri24} proved, for functions with a bounded initial sublevel set, that periodic schedules with some
+long steps improve the constant in the rate $1/N$.
+The order $N^{-s}$ was obtained in \cite{AP25b} and, with better constants and additional
+guarantees on the gradient norm, in \cite{GSW25a}; rules for joining schedules of any lengths were
+developed in \cite{GSW26,ZJ26}, and the best ways to use them are studied in \cite{LCJW26}.
+The perturbed schedules in this paper are built by the same kind of rule.
+Our notion of a primitive schedule is closely related to the primitive schedules of Zhang and Jiang \cite{ZJ26} and the
+$s$-composable schedules of Grimmer, Shu, and Wang \cite{GSW26}, but it is stated for a
+fixed dimension and allows comparison with an arbitrary point; see \S\ref{s-upper}.
+A recent survey is \cite{AP26}.
+
+\paragraph{Lower bounds.}
+The classical lower bound of order $N^{-2}$ for first-order methods \cite{NY83} was improved, for
+gradient descent with predetermined stepsizes, in a sequence of papers
+\cite{MC26,Tsa26,YL26a,JCY26,YL26b,HC26,JH26}, some of them for nonnegative stepsizes only, ending with the sharp bound of \cite{JH26}.
+Analogous results for strongly convex functions are in \cite{LY26,JH26}, and for schedules that
+must perform well at every horizon, a question raised by Kornowski and Shamir \cite{KS24}, in \cite{TFZH26,YL26a,JCY26,YL26b,HC26}.
+Several ingredients of our lower bound come from these papers.
+The construction of a trajectory backward, by projection onto a planar set bounded by an arc, is
+due to Ye and Liu \cite{YL26b}, for nonnegative stepsizes; He and Cheng \cite{HC26} handle stepsizes of either
+sign with a fixed point argument on a closed convex set.
+Moreau envelopes are used to obtain a function with a prescribed trajectory by Ma and Chen \cite{MC26} and
+in \cite{YL26a,YL26b,JH26}.
+The one-cut inequality, and the way in which many pieces of a trajectory are assembled into one
+function, are adapted from Jeong and Hong \cite{JH26}.
+
+\paragraph{Dimension.}
+The semidefinite program that computes the worst case of a schedule with $N$ steps is exact when
+$d\geq N+2$; in smaller dimension it has an additional rank constraint, which is not convex
+\cite{THG17}.
+In this sense the fixed-dimension problem is harder, and has received little attention.
+For many schedules it does not matter.
+For the constant stepsizes $h_k=1$ \cite{DT14}, for the silver schedule, and for the schedules in \cite{GSW26,ZJ26} that are designed
+for the objective gap, there is a worst-case function of one variable,
+so the worst case is the same in every dimension.
+It does matter for the schedules that we construct, when $N$ is large; see \S\ref{s-results}.
+We are not aware of previous work showing that the best order of convergence for
+gradient descent with predetermined stepsizes depends on the dimension.
+
+\subsection{Outline and notation}
+
+In \S\ref{s-results} we define the problem and state the main theorem and its consequences.
+In \S\ref{s-prelim} we review the facts about smooth convex functions that we use.
+We construct the improved schedules in \S\ref{s-upper}, and prove the lower bound in \S\ref{s-lower}.
+In \S\ref{s-extensions} we discuss variations and open questions.
+The longer calculations are in the appendices.
+
+We use $\norm{\cdot}$ for the Euclidean norm and $\ip{\cdot}{\cdot}$ for the standard inner
+product.
+We write $\ones$ for the vector with all entries one, so $\ones^Th$ is the sum of the stepsizes in
+$h$.
+The positive part of a number $u$ is $u_+=\max\{u,0\}$.
+All logarithms are natural, unless a base is given.
+We write
+\[
+\rho = 1+\sqrt 2, \qquad s=\log_2\rho,
+\]
+for the silver ratio and the silver exponent.
+The silver ratio satisfies $\rho^2=2\rho+1$.
+By an absolute constant we mean a positive number that does not depend on $N$, $d$, or
+anything else.

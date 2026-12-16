@@ -1,0 +1,638 @@
+\section{Proof of proposition~\ref{p-function}}\label{s-app-function}
+
+Throughout this appendix $j\geq 4$ is an integer, $M=2^{j+6}$, so $M\geq 1024$, $\gamma$ is a number with $1/M\leq\gamma\leq 1/10$, and
+\[
+\omega=1+\frac{10}{M}.
+\]
+We construct a consistent set of data $\D$ that depends only on $M$ and $\gamma$, and then find in it a trajectory for each given schedule.
+
+\subsection{A staircase}\label{s-staircase}
+
+Let $\chi:\reals\to\reals$ be the odd function that satisfies
+\[
+\chi(w)=M^i \quad\mbox{for } \frac{M^i}{2}\leq w\leq\frac{M^{i+1}}{4}, \quad i\in\integers,
+\]
+and is affine on the intervals $[M^i/4,M^i/2]$ between these.
+It is nondecreasing, and its slope on these intervals is $4(1-1/M)$, so it is Lipschitz continuous with constant $4$.
+It satisfies
+\BEQ\label{e-chi}
+\frac{|w|}{M}\leq|\chi(w)|\leq 4|w|, \quad w\in\reals,
+\EEQ
+since $\chi(w)\geq M^i$ for $M^i/2\leq w\leq M^{i+1}/2$.
+For $0<\eta\leq 1/8$ we define
+\[
+z(w)=w-\eta\chi(w), \qquad
+\alpha(w)=\int_0^w\chi(v)\,dv-\frac\eta2\chi(w)^2, \qquad
+\beta(w)=\chi(w)z(w)-\alpha(w).
+\]
+These are the subgradient data of the corresponding function of one variable.
+
+\begin{lemma}\label{l-scalar-data}
+For all $w,w'\in\reals$ we have $\chi(w)z(w')\leq\beta(w)+\alpha(w')$, and $\alpha(w)$ and $\beta(w)$ are at least
+$(w/M)^2/16$.
+\end{lemma}
+
+\begin{proof}
+Let $X(w)=\int_0^w\chi(v)\,dv$.
+Substituting the definitions,
+\[
+\beta(w)+\alpha(w')-\chi(w)z(w')=X(w')-X(w)-\chi(w)(w'-w)-\frac\eta2\left(\chi(w')-\chi(w)\right)^2.
+\]
+The function $X/4$ is in $\F_1$, so by~(\ref{e-coco}) the first three terms on the right are at least $(\chi(w')-\chi(w))^2/8$, and the
+right side is at least $(\frac18-\frac\eta2)(\chi(w')-\chi(w))^2\geq\frac1{16}(\chi(w')-\chi(w))^2$.
+This shows the first claim, and the second follows by taking $w=0$ or $w'=0$, with~(\ref{e-chi}).
+\end{proof}
+
+A step of length $\kappa$ on this function is the map $w\mapsto w-\kappa\chi(w)$.
+We will need to go backward through a list of steps.
+
+\begin{lemma}\label{l-short}
+Let $\kappa_1,\ldots,\kappa_m\in\reals$ with $\sum_l|\kappa_l|\leq M/64$, and let $M^i/2\leq w_m\leq M^{i+1}/8$, with $i\in\integers$.
+There are $w_0,\ldots,w_{m-1}$ with $w_l=w_{l-1}-\kappa_l\chi(w_{l-1})$ for $l=1,\ldots,m$, and
+$M^i/8\leq w_l\leq M^{i+1}/4$ for all $l$.
+\end{lemma}
+
+\begin{proof}
+Let $S_l=\sum_{l'>l}|\kappa_{l'}|$.
+We show by induction, for $l=m,m-1,\ldots,0$, that $w_l$ can be chosen with
+\BEQ\label{e-short-ind}
+\frac{M^i}4-S_lM^{i-1}\leq w_l\leq w_m+S_lM^i.
+\EEQ
+Since $S_l\leq M/64$, this implies the bounds in the lemma.
+It holds for $l=m$.
+Suppose it holds for $l$, let $\kappa=\kappa_l$, and consider the continuous function $P(w)=w-\kappa\chi(w)$ on the interval from $0$ to
+$w_l+|\kappa|M^i$.
+By~(\ref{e-short-ind}) this interval is contained in $[0,M^{i+1}/4]$, on which $0\leq\chi\leq M^i$.
+We have $P(0)=0\leq w_l$, and at the right endpoint $P\geq w_l$, so there is a $w_{l-1}$ in the interval with $P(w_{l-1})=w_l$.
+The upper bound in~(\ref{e-short-ind}) holds for $l-1$.
+If $w_{l-1}\geq M^i/4$ so does the lower bound.
+Otherwise $\chi(w_{l-1})\leq M^{i-1}$, so $w_{l-1}\geq w_l-|\kappa|M^{i-1}$, and the lower bound for $l$ implies the
+one for $l-1$.
+\end{proof}
+
+\begin{lemma}\label{l-any-list}
+Let $\kappa_1,\ldots,\kappa_m\in\reals$, and let
+\[
+\vartheta=\sum_{l=1}^m\log\left(1+\frac{64|\kappa_l|}{M}\right), \qquad Q=M^{12(1+\vartheta)}.
+\]
+For every $w_m\in\reals$ there are $w_0,\ldots,w_{m-1}$ with $w_l=w_{l-1}-\kappa_l\chi(w_{l-1})$ for $l=1,\ldots,m$,
+$|w_0|\leq Q|w_m|$, and $|w_m|\leq Q|w_l|$ for all $l$.
+\end{lemma}
+
+\begin{proof}
+If $w_m=0$ we take all $w_l=0$.
+For a list of steps, we say that it has factor $q\geq 1$ if the corresponding composition $P$ of the maps $w\mapsto w-\kappa_l\chi(w)$ satisfies
+$|P(w)|\leq q|w|$ for all $w$, and every $w'\neq 0$ is equal to $P(w)$ for some $w$ with $|w|\leq q|w'|$.
+A list with factor $q$ also has every larger factor.
+If we concatenate two lists with factors $q$ and $q'$, the result has factor $qq'$.
+Since $P$ is odd and continuous, the second property holds if for each $w'>0$ there is a $w$ with $|w|\leq qw'$ and $|P(w)|\geq w'$.
+
+\emph{A list with $\sum_l|\kappa_l|\leq M/64$ has factor $M^2$.}
+If $|w|\leq M^{i+1}/8$, then as long as the iterates are at most $M^{i+1}/4$ in absolute value, each step $\kappa$ changes
+them by at most $|\kappa|M^i$, so the total change is at most $M^{i+1}/64$, and therefore this remains so for the entire list.
+For $w\neq 0$ we choose $i$ with $|w|\leq M^i\leq M|w|$, to get $|P(w)|\leq|w|+M^{i+1}/64\leq M^2|w|$.
+For $w'>0$ we choose $i$ with $w'\leq M^i\leq Mw'$, and $w=M^{i+1}/8\leq M^2w'$, for which $P(w)\geq M^{i+1}/8-M^{i+1}/64\geq M^i\geq w'$.
+
+\emph{A single step $\kappa$ has factor $M^2(1+|\kappa|)$.}
+By~(\ref{e-chi}), $|P(w)|\leq(1+4|\kappa|)|w|$.
+For $w'>0$ we choose $i$ with $w'\leq M^i\leq Mw'$.
+Since $\chi$ is equal to $M^i$ at $M^i$ and at $3M^i$, the values of $P$ at these two points differ by $2M^i$, so at one of them
+$|P|\geq M^i\geq w'$, and $3M^i\leq 3Mw'$.
+
+\emph{Any list.}
+We divide the list into short lists, each with $\sum|\kappa_l|\leq M/64$, separated by single steps, where we end a short list just before the step that
+would make the sum larger than $M/64$.
+Let $n$ be the number of single steps.
+A short list together with the single step $\kappa$ after it contributes at least $\log(1+64(M/64)/M)=\log 2\geq 1/2$ to $\vartheta$, so
+$n\leq 2\vartheta$.
+Since $\log(1+|\kappa|)\leq\log M+\log(1+64|\kappa|/M)$, the logarithm of the product of the factors is at most
+\[
+2(n+1)\log M+n(2\log M+\log M)+\vartheta\leq(5n+2)\log M+\vartheta\leq 12(1+\vartheta)\log M=\log Q.
+\]
+So the list has factor $Q$, which gives $w_0$ with $|w_0|\leq Q|w_m|$.
+For each $l$, the same argument applies to the list $\kappa_{l+1},\ldots,\kappa_m$, for which the sum that defines $\vartheta$ is not larger.
+So this list also has factor $Q$, and $|w_m|\leq Q|w_l|$.
+\end{proof}
+
+\subsection{The planar region}
+
+Let $\theta=M^{-4}$, let $K$ be the set~(\ref{e-K}), and let $\Pi(\xi)=(\Pi_1(\xi),\Pi_2(\xi))$ be the projection of $\xi\in\reals^2$ on $K$.
+We recall that $\Pi(\xi)$ is the only point of $K$ with
+\BEQ\label{e-proj}
+\ip{\xi-\Pi(\xi)}{v-\Pi(\xi)}\leq 0 \quad\mbox{for all } v\in K,
+\EEQ
+that $\Pi$ is continuous, and that it is the gradient of the convex function
+\[
+F(\xi)=\max_{v\in K}\left(\ip{\xi}{v}-\frac12\norm{v}^2\right),
+\]
+since the maximum is attained only at $v=\Pi(\xi)$.
+The last inequality in~(\ref{e-K}) can be written as
+\BEQ\label{e-disk}
+v_1^2+v_2^2-2\gamma v_1+2\gamma v_2\leq 1+2\gamma.
+\EEQ
+For $v\in K$ we have $v_1,v_2\geq 0$, so it implies $v_1^2-2\gamma v_1\leq 1+2\gamma$, \ie, $(v_1-\gamma)^2\leq(1+\gamma)^2$, and also
+$(v_2+\gamma)^2\leq\gamma^2+(1+\gamma)^2\leq(1+2\gamma)^2$.
+Therefore, for $v\in K$,
+\BEQ\label{e-K-bounds}
+0\leq v_1\leq 1+2\gamma, \qquad 0\leq v_2\leq 1+2\gamma, \qquad (v_1,0)\in K.
+\EEQ
+
+\begin{lemma}\label{l-region}
+There are a closed convex set $\Omega\subset\reals^2$ and a number $H$ with $1\leq H\leq e^{3/\gamma}$ and the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item For all $\zeta\in\Omega$ and $\kappa\in\reals$ there is a $\xi\in\Omega$ with $\xi-\kappa\,\Pi(\xi)=\zeta$.
+\item For $\xi\in\Omega$ we have $\xi_1\geq 0$ and $0\leq\Pi_2(\xi)\leq\xi_2\leq H$.
+\item If $\xi_2\geq 0$, $\xi_1\geq \theta\xi_2$, and $\xi_1+\xi_2\leq 1$, then $\xi\in\Omega$ and $\Pi(\xi)=\xi$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $r=(\gamma^2+(1+\gamma)^2)^{1/2}$ be the radius of the disk in~(\ref{e-K}), whose center is $(\gamma,-\gamma)$.
+
+\emph{The corners.}
+Let $\varrho>0$ be the number for which~(\ref{e-disk}) holds with equality for $v=(\theta\varrho,\varrho)$.
+For $v=(\theta,1)$ the left side of~(\ref{e-disk}) is $1+2\gamma+\theta(\theta-2\gamma)\leq 1+2\gamma$, since $\theta=M^{-4}\leq\gamma$, so $\varrho\geq 1$.
+By~(\ref{e-K-bounds}), $\varrho\leq 1+2\gamma\leq 2$, so $\theta\varrho\leq 2M^{-4}\leq\gamma$.
+Let $\phi_0\in(-\pi/2,0]$ and $\phi_1\in(0,\pi/2)$ be the angles with
+\[
+(r\sin\phi_0,\,r\cos\phi_0)=(\theta\varrho-\gamma,\,\varrho+\gamma), \qquad (r\sin\phi_1,\,r\cos\phi_1)=(1+\gamma,\,\gamma).
+\]
+They are the angular coordinates of the two corners $(\theta\varrho,\varrho)$ and $(1+2\gamma,0)$ of $K$, with respect to the center of the disk.
+For $\phi_0\leq\phi\leq\phi_1$ let
+\[
+\pi(\phi)=r(\sin\phi,\cos\phi)+(\gamma,-\gamma)
+\]
+be the points of the circle between them.
+These points are in $K$.
+The second component $r\cos\phi-\gamma$ is nonnegative, since it is zero for $\phi=\phi_1$ and positive for $\phi=\phi_0$, and the cosine is concave on
+$[\phi_0,\phi_1]$.
+The function $\pi_1(\phi)-\theta\pi_2(\phi)$ is zero for $\phi=\phi_0$, and its derivative $r(\cos\phi+\theta\sin\phi)$ is positive, since $\cos\phi\geq\gamma/r$ and
+$\sin\phi\geq-\gamma/r$.
+
+\emph{The curve.}
+Let
+\[
+a(\phi)=\gamma(\cos\phi+\sin\phi), \qquad b(\phi)=r+\gamma(\sin\phi-\cos\phi),
+\]
+which are the components of $\pi(\phi)$ in the directions $(\cos\phi,-\sin\phi)$ and $(\sin\phi,\cos\phi)$.
+For $\phi\in[\phi_0,0]$ we have $-\gamma\leq\sin\phi\leq 0$ and $\cos\phi\geq 1-\gamma$, so $\cos\phi+\sin\phi\geq 1-2\gamma\geq 0.8$, and for $\phi\in[0,\phi_1]$ we have $\cos\phi+\sin\phi\geq 1$.
+So $a(\phi)\geq 0.8\gamma$.
+Let $\ell(\phi)$, $\phi_0\leq\phi\leq\phi_1$, be the solution of
+\BEQ\label{e-ode}
+\ell'(\phi)=\frac{b(\phi)}{a(\phi)}\,\ell(\phi), \qquad \ell(\phi_0)=r,
+\EEQ
+and consider the curve
+\[
+\xi(\phi)=\ell(\phi)(\sin\phi,\cos\phi)+(\gamma,-\gamma), \quad \phi_0\leq\phi\leq\phi_1,
+\]
+which starts at $\xi(\phi_0)=\pi(\phi_0)=(\theta\varrho,\varrho)$.
+Since $b(\phi)\geq r-2\gamma>0$, $\ell$ is increasing, so $\ell\geq r$, and the point of the disk that is closest to $\xi(\phi)$ is $\pi(\phi)$.
+Since $K$ is a subset of the disk and $\pi(\phi)\in K$, we have $\Pi(\xi(\phi))=\pi(\phi)$.
+From~(\ref{e-ode}),
+\begin{eqnarray*}
+\xi'(\phi)&=&\ell'(\phi)(\sin\phi,\cos\phi)+\ell(\phi)(\cos\phi,-\sin\phi)\\
+&=&\frac{\ell(\phi)}{a(\phi)}\left(b(\phi)(\sin\phi,\cos\phi)+a(\phi)(\cos\phi,-\sin\phi)\right)\;=\;\frac{\ell(\phi)}{a(\phi)}\,\pi(\phi).
+\end{eqnarray*}
+So the curve is tangent to the vector field $\Pi$.
+Its first component is increasing: we have $\pi_1(\phi)\geq\theta\pi_2(\phi)\geq 0$, and $\pi_1(\phi)=0$ would imply $\pi(\phi)=0$, but $0$ is not on the circle.
+Its slope is
+\[
+\frac{\xi_2'(\phi)}{\xi_1'(\phi)}=\frac{\pi_2(\phi)}{\pi_1(\phi)}=\frac{r\cos\phi-\gamma}{r\sin\phi+\gamma},
+\]
+which decreases from $1/\theta$ at $\phi_0$ to $0$ at $\phi_1$.
+(The derivative of the slope has the sign of $-r^2+r\gamma(\cos\phi-\sin\phi)$, which is negative since $r>1$ and $\gamma(\cos\phi-\sin\phi)\leq 2\gamma\leq 0.2$.)
+
+\emph{The region.}
+We define $\Gamma:[0,\infty)\to\reals$ as the function whose graph consists of the segment from $0$ to $(\theta\varrho,\varrho)$, the curve
+above, and the horizontal half-line $\{(\xi_1,H)\mid\xi_1\geq\xi_1(\phi_1)\}$, where $H=\xi_2(\phi_1)$.
+Since the slopes agree where the pieces meet, $\Gamma$ is continuously differentiable on $(0,\infty)$, and it is concave and nondecreasing,
+with $1\leq\varrho=\Gamma(\theta\varrho)\leq H$.
+We take
+\[
+\Omega=\left\{\xi\in\reals^2\mid\xi_1\geq 0,~0\leq\xi_2\leq\Gamma(\xi_1)\right\},
+\]
+which is closed and convex.
+
+\emph{The height.}
+We have $\phi_0\geq-0.11$, since $\sin\phi_0\geq-\gamma/r\geq-0.1$, and $b(\phi)\leq r+\gamma\leq 1.21$, since $r^2=1+2\gamma+2\gamma^2\leq 1.22$.
+So the integral of $b(\phi)/a(\phi)$ over $[\phi_0,\phi_1]$ is at most
+\[
+\left(\frac\pi2+0.11\right)\frac{1.21}{0.8\gamma}\leq\frac3\gamma,
+\]
+and $\ell(\phi_1)\leq re^{3/\gamma}$.
+Therefore $H=\ell(\phi_1)\cos\phi_1-\gamma\leq\gamma e^{3/\gamma}\leq e^{3/\gamma}$.
+
+(a) We verify the assumption of lemma~\ref{l-backward}, for the convex function with gradient $\Pi$, which is continuous and bounded.
+At $\xi=0$ we have $\Pi(\xi)=0$.
+In the interior of $\Omega$ the normal cone is $\{0\}$.
+At a point $(u,0)$ with $u>0$ the normal cone consists of the nonnegative multiples of $(0,-1)$, and $\Pi_2(u,0)=0$:
+if $u\leq 1+2\gamma$ then $(u,0)\in K$, and if $u>1+2\gamma$ then $\Pi(u,0)=(1+2\gamma,0)$, since
+$(u-1-2\gamma)(v_1-1-2\gamma)\leq 0$ for $v\in K$.
+At a point $(u,\Gamma(u))$ with $u>0$ the normal cone consists of the nonnegative multiples of $(-\Gamma'(u),1)$, so it
+suffices that $\Pi(u,\Gamma(u))$ is a multiple of $(1,\Gamma'(u))$.
+On the segment from $0$ to $(\theta\varrho,\varrho)$, which is in $K$, $\Pi(\xi)=\xi$, and on the curve this was shown above.
+On the half-line we have $\Pi(\xi)=(1+2\gamma,0)$:
+for $v\in K$ the expression
+\[
+\ip{\xi-(1+2\gamma,0)}{v-(1+2\gamma,0)}=(\xi_1-1-2\gamma)(v_1-1-2\gamma)+Hv_2
+\]
+is nonincreasing in $\xi_1$ by~(\ref{e-K-bounds}), and it is nonpositive for $\xi=\xi(\phi_1)$, since
+$\pi(\phi_1)=(1+2\gamma,0)$.
+
+(b) The first inequality and the last are clear, and $\Pi_2(\xi)\geq 0$ by~(\ref{e-K-bounds}).
+By~(\ref{e-K-bounds}) we can take $v=(\Pi_1(\xi),0)$ in~(\ref{e-proj}), which gives $-(\xi_2-\Pi_2(\xi))\Pi_2(\xi)\leq 0$.
+So $\xi_2\geq\Pi_2(\xi)$ if $\Pi_2(\xi)>0$, and this is also true if $\Pi_2(\xi)=0$.
+
+(c) The point $\xi$ is in $K$ since it satisfies~(\ref{e-disk}): $\xi_1^2+\xi_2^2-2\gamma\xi_1+2\gamma\xi_2\leq(\xi_1+\xi_2)^2+2\gamma\xi_2\leq 1+2\gamma$.
+It is in $\Omega$ since $\xi_2\leq\xi_1/\theta=\Gamma(\xi_1)$ if $\xi_1\leq\theta\varrho$, and $\xi_2\leq 1\leq\Gamma(\xi_1)$ otherwise.
+\end{proof}
+
+We fix the parameter
+\BEQ\label{e-eta}
+\eta=M^{-40}e^{-3/\gamma},
+\EEQ
+so $\eta H\leq M^{-40}$.
+
+\subsection{Axes}
+
+The trajectory uses pairs of axes, which are identified by a \emph{label}.
+There are two special labels, denoted $\star$ and $\circ$, and a label $(\varsigma,i)$ for each $\varsigma\in\{0,1\}$ and $i\in\integers$.
+We refer to $\varsigma$ as the side, and to $\omega^i$ as the scale of the label.
+
+\begin{lemma}\label{l-axes}
+Let $d$ be the dimension~(\ref{e-dim}).
+There are unit vectors $e_\lambda,u_\lambda\in\reals^d$, for all labels $\lambda$, with nonnegative entries, for which
+$\ip{e_\lambda}{u_\mu}=0$ for all $\lambda$ and $\mu$, and for any two different labels $\lambda$ and $\mu$, at least one of the following holds.
+\begin{enumerate}[label=(\roman*)]
+\item $\ip{e_\lambda}{e_\mu}=\ip{u_\lambda}{u_\mu}=0$.
+\item $\lambda=(\varsigma,i)$ and $\mu=(\varsigma,i')$, with $\omega^{|i-i'|}\geq M^{12}$.
+\item $\lambda=(\varsigma,i)$ and $\mu=(\varsigma,i')$, and $\ip{e_\lambda}{e_\mu}=\ip{u_\lambda}{u_\mu}=c$ with
+$(c+1/M)\,\omega^{|i-i'|}\leq 1$.
+\end{enumerate}
+If one of the labels is special, or the labels have different sides, then (i) holds.
+\end{lemma}
+
+If (i) holds we say that $\lambda$ and $\mu$ are \emph{separate}.
+
+\begin{proof}
+Let $m\geq 0$ be the integer with $1024\times 9^m\leq M<1024\times 9^{m+1}$, and let $J=12288(j+6)+1$.
+We divide $\reals^d$ into $2(2J+2)=d/10$ orthogonal subspaces of dimension $10$, each spanned by $10$ of the standard unit vectors.
+We assign two of these subspaces, one for $e_\lambda$ and one for $u_\lambda$, to each special label, and to each pair
+$(\varsigma,\nu)$ with $\varsigma\in\{0,1\}$ and $\nu\in\{0,\ldots,J-1\}$.
+For a special label we take any unit vector in the subspace with nonnegative entries.
+For the label $(\varsigma,i)$ we use the subspaces of the pair $(\varsigma,\nu)$, where $\nu$ is
+$\lfloor i/9^m\rfloor$ modulo $J$, and take for both $e_\lambda$ and $u_\lambda$ the vector $q_l$ in lemma~\ref{l-digits} with index $l$ equal to $i$ modulo $9^m$.
+
+If two different labels use different subspaces then (i) holds.
+Otherwise they are $(\varsigma,i)$ and $(\varsigma,i')$, say with $i<i'$, and $\lfloor i/9^m\rfloor$ and $\lfloor i'/9^m\rfloor$ are congruent modulo $J$.
+If these two integers are different, then they differ by at least $J$, so $i'-i\geq(J-1)9^m=12288(j+6)9^m$.
+Since $\omega^{1024\times 9^m}\geq 1+1024\times 9^m\times 10/M\geq 1+10/9\geq 2$, we have
+$\omega^{i'-i}\geq 2^{12(j+6)}=M^{12}$, which is (ii).
+If the two integers are equal, then $i$ and $i'$ modulo $9^m$ differ by $i'-i$, so by lemma~\ref{l-digits}
+the inner products are both equal to a number $c$ with
+\[
+1-c\geq\frac{i'-i}{32\times 9^m}\geq\frac{32(i'-i)}{M}.
+\]
+Therefore
+\[
+\left(c+\frac1M\right)\omega^{i'-i}\leq\exp\left(-\frac{32(i'-i)}M+\frac1M+\frac{10(i'-i)}{M}\right)\leq 1,
+\]
+which is (iii).
+\end{proof}
+
+We say that a vector is an \emph{axis} of the label $\lambda$ if it is $e_\lambda$ or $u_\lambda$, or, only for $\lambda=\star$, $-e_\star$.
+Since all the entries are nonnegative, the inner product of two axes is nonnegative, unless one of them is $-e_\star$, in which case it is
+zero if the other one is an axis of a different label.
+
+\subsection{The data}\label{s-data}
+
+The set $\D$ consists of the zero datum and data of two types.
+
+\paragraph{Scalar data.}
+Let $\lambda$ be $\star$ or $\circ$, let $w\neq 0$, with $w>0$ if $\lambda=\circ$, and let $v\in\reals^d$ with $\ip{e_\lambda}{v}=0$ and $M^{60}\norm{v}\leq|w|$.
+The datum is
+\[
+\left(z(w)e_\lambda+v,~\chi(w)e_\lambda,~\alpha(w),~\beta(w)\right).
+\]
+Its query point is $we_\lambda+v$.
+We say that it has label $\lambda$ and scale $r=|w|$.
+
+\paragraph{Planar data.}
+Let $\lambda=(\varsigma,i)$ be a label with scale $r=\omega^i$.
+Let $q\in\reals^d$ be a unit vector with
+\BEQ\label{e-q}
+\ip{e_\lambda}{q}=\ip{u_\lambda}{q}=0, \qquad \ip{q}{v}\leq\frac{1}{2M^{20}} \mbox{ for every axis } v \mbox{ of every label}.
+\EEQ
+Let $\xi\in\Omega$ with $\eta\xi_1\leq M/4$, and $1/8\leq w\leq M/4$.
+With $\Pi=\Pi(\xi)$, the datum is $(z,g,\alpha,\beta)$, with
+\begin{eqnarray*}
+z&=&r\left(\left(\frac1M+\eta(\xi_1-\Pi_1)\right)e_\lambda+\frac{z(w)}{M^2}u_\lambda+\eta(\xi_2-\Pi_2)q\right),\\
+g&=&r\left(\Pi_1e_\lambda+\frac{\chi(w)}{M^2}u_\lambda+\Pi_2q\right),\\
+\alpha&=&r^2\left(\eta\ip{\Pi}{\xi-\Pi}+\frac{\alpha(w)}{M^4}\right), \qquad
+\beta\;=\;r^2\left(\frac{\Pi_1}{M}+\frac{\beta(w)}{M^4}\right).
+\end{eqnarray*}
+Its query point is
+\BEQ\label{e-query}
+r\left(\left(\frac1M+\eta\xi_1\right)e_\lambda+\frac{w}{M^2}u_\lambda+\eta\xi_2q\right),
+\EEQ
+and a step of length $\kappa$ from this point leads to the point of the same form, with the same $\lambda$ and $q$, with
+\BEQ\label{e-state-step}
+\xi \mbox{ replaced by } \xi-\frac\kappa\eta\,\Pi(\xi), \qquad w \mbox{ replaced by } w-\kappa\chi(w).
+\EEQ
+
+The role of the direction $u_\lambda$ is to ensure that $\alpha$ and $\beta$ are not too small compared with $r^2$.
+For both types of data~(\ref{e-datum}) is easily verified.
+
+\begin{lemma}\label{l-properties}
+Every datum of scalar or planar type, with label $\lambda$ and scale $r$, has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item $\alpha\geq r^2/M^{10}$ and $\beta\geq r^2/M^{10}$.
+\item $\norm{g}\leq Mr$ and $\norm{z}\leq Mr$.
+\item There are axes $v,v'$ of $\lambda$ and $a,a'\geq 0$ with $a+a'\leq Mr$ and
+$\norm{z-av-a'v'}\leq r/M^{20}$.
+\item $\ip{g}{v}\leq r/M^{20}$ for every axis $v$ of every label that is separate from $\lambda$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Scalar data.}
+Property (i) follows from lemma~\ref{l-scalar-data}, and (ii) from~(\ref{e-chi}), which gives $|z(w)|\leq\frac32|w|$.
+Since $z(w)$ has the same sign as $w$, $z(w)e_\lambda$ is a nonnegative multiple of an axis of $\lambda$, and the difference from $z$ is $v$,
+which gives (iii).
+In (iv) the inner product is zero.
+
+\emph{Planar data.}
+(i) Since $0\in K$, (\ref{e-proj}) gives $\ip{\Pi}{\xi-\Pi}\geq 0$, and $\Pi_1\geq 0$.
+By lemma~\ref{l-scalar-data}, $\alpha(w)$ and $\beta(w)$ are at least $(1/(8M))^2/16=1/(1024M^2)\geq 1/M^3$.
+(ii) We have $0\leq\Pi_1,\Pi_2\leq 2$ and $\chi(w)\leq 4w\leq M$, so $\norm{g}\leq 5r$.
+In $z/r$, the coefficient of $e_\lambda$ is between $1/M-2\eta\geq 0$ and $1/M+M/4$, the coefficient of $u_\lambda$ is between $0$ and $1/M$, and
+that of $q$ is between $0$ and $\eta H\leq 1/M^{40}$.
+Multiplying by $r$ we obtain the second part of (ii), and also (iii), with $v=e_\lambda$ and $v'=u_\lambda$.
+(iv) The inner product is $r\Pi_2\ip{q}{v}$, with $0\leq\Pi_2\leq 2$, and the bound follows from~(\ref{e-q}).
+\end{proof}
+
+\begin{lemma}\label{l-consistent}
+The set $\D$ is consistent.
+\end{lemma}
+
+\begin{proof}
+Let $(z,g,\alpha,\beta)$ and $(z',g',\alpha',\beta')$ be two data in $\D$.
+We must show that $\ip{g}{z'}\leq\beta+\alpha'$.
+If one of them is the zero datum this holds since $\beta$ and $\alpha'$ are nonnegative.
+Otherwise let $\lambda$ and $\mu$ be their labels and $r$ and $r'$ their scales.
+There are four cases: the three in lemma~\ref{l-axes}, and $\lambda=\mu$.
+
+\emph{Separate labels.}
+By lemma~\ref{l-properties}(iii) for $z'$, and (iv) and (ii) for $g$,
+\[
+\ip{g}{z'}\leq Mr'\,\frac{r}{M^{20}}+Mr\,\frac{r'}{M^{20}}\leq\frac{r^2+(r')^2}{M^{19}}\leq\beta+\alpha'.
+\]
+
+\emph{Distant scales.}
+If $\lambda$ and $\mu$ satisfy lemma~\ref{l-axes}(ii), the data are planar, and the larger of $r$ and $r'$ is at least $M^{12}$ times the smaller one.
+So $\ip{g}{z'}\leq M^2rr'\leq\max\{r,r'\}^2/M^{10}\leq\beta+\alpha'$.
+
+\emph{The same label.}
+If $\lambda=\mu$ is special, then $\ip{g}{z'}=\chi(w)z(w')\leq\beta(w)+\alpha(w')$ by lemma~\ref{l-scalar-data}.
+Otherwise both data are planar with $r=r'$, and parameters $(q,\xi,w)$ and $(q',\xi',w')$.
+We write $\Pi=\Pi(\xi)$ and $\Pi'=\Pi(\xi')$.
+Then
+\[
+\frac{\ip{g}{z'}}{r^2}=\frac{\Pi_1}M+\eta\Pi_1(\xi_1'-\Pi_1')+\eta\Pi_2(\xi'_2-\Pi'_2)\ip{q}{q'}+\frac{\chi(w)z(w')}{M^4}.
+\]
+Here $\Pi_2\geq 0$, $\xi_2'-\Pi_2'\geq 0$ by lemma~\ref{l-region}(b), and $\ip{q}{q'}\leq 1$, so the second and third terms add up to at most
+$\eta\ip{\Pi}{\xi'-\Pi'}$.
+Since $\Pi\in K$, this is at most $\eta\ip{\Pi'}{\xi'-\Pi'}$ by~(\ref{e-proj}) for $\xi'$.
+With lemma~\ref{l-scalar-data} for the last term, the right side is at most $(\beta+\alpha')/r^2$.
+
+\emph{Close scales.}
+Suppose $\lambda$ and $\mu$ satisfy lemma~\ref{l-axes}(iii).
+Both data are planar.
+Since $\ip{e_\lambda}{e_\mu}=\ip{u_\lambda}{u_\mu}=c$ and $\ip{e_\lambda}{u_\mu}=\ip{u_\lambda}{e_\mu}=0$,
+\[
+\frac{\ip{g}{z'}}{rr'}=c\left(\frac{\Pi_1}M+\eta\Pi_1(\xi_1'-\Pi_1')+\frac{\chi(w)z(w')}{M^4}\right)+\nu,
+\]
+where $\nu$ consists of the terms that involve $q$ or $q'$.
+The terms with $q$ are $\Pi_2\leq 2$ times the inner products of $q$ with $e_\mu$ and $u_\mu$, which are at most $1/(2M^{20})$, times the nonnegative coefficients in
+$z'/r'$, which are at most $M$ in total.
+The term with $q'$ is at most $\eta(\xi_2'-\Pi'_2)\leq 1/M^{40}$ times $\norm{g}/r\leq M$.
+So $\nu\leq 2/M^{19}\leq 1/M^{11}$.
+By~(\ref{e-K-bounds}) the point $(\Pi_1,0)$ is in $K$, so~(\ref{e-proj}) for $\xi'$ gives
+$\Pi_1(\xi'_1-\Pi'_1)\leq\ip{\Pi'}{\xi'-\Pi'}$.
+Using this and lemma~\ref{l-scalar-data} in the parentheses, and lemma~\ref{l-properties}(i) to bound $\nu$, we obtain
+\[
+\frac{\ip{g}{z'}}{rr'}\leq c\left(\frac{\beta}{r^2}+\frac{\alpha'}{(r')^2}\right)+\frac1{M^{11}}
+\leq\left(c+\frac1M\right)\left(\frac{\beta}{r^2}+\frac{\alpha'}{(r')^2}\right).
+\]
+By lemma~\ref{l-axes}(iii), $(c+1/M)\,rr'\leq\min\{r^2,(r')^2\}$, and therefore $\ip{g}{z'}\leq\beta+\alpha'$.
+\end{proof}
+
+\subsection{Ordinary blocks}
+
+We now construct pieces of trajectories.
+For $\kappa_1,\ldots,\kappa_m\in\reals$, a \emph{data path} from $x$ to $y$ with steps $\kappa_1,\ldots,\kappa_m$ is a sequence of data in $\D$, with gradients $g_1,\ldots,g_m$, for which the
+points $x_0=x$ and $x_l=x_{l-1}-\kappa_lg_l$ satisfy $x_m=y$, and $x_{l-1}$ is the query point of the $l$th datum.
+(The last point $y$ does not have to be a query point.)
+Clearly a data path from $x$ to $y$ and one from $y$ to $y'$ can be combined into one from $x$ to $y'$.
+In lemma~\ref{l-realize} the stepsizes are $\kappa_l=h_l/t$, and the data are numbered from zero.
+
+We say that $y\in\reals^d$ is \emph{ready} if $y\neq 0$ and there are a label $\lambda\neq\star$ and $a,a'\geq 0$ with
+\BEQ\label{e-ready}
+\norm{y-ae_\lambda-a'u_\lambda}\leq\frac{\norm{y}}{M^{30}}.
+\EEQ
+For such a vector, and every axis $v$ of every label, we have
+\BEQ\label{e-ready-axis}
+\ip{y}{v}\geq-\frac{\norm{y}}{M^{30}}, \qquad
+|\ip{y}{v}|\leq\frac{\norm{y}}{M^{30}} \mbox{ if the label is separate from } \lambda,
+\EEQ
+since the inner products of $e_\lambda$ and $u_\lambda$ with $v$ are nonnegative, and zero in the second case.
+(For $v=-e_\star$ this is true since $\lambda\neq\star$; this is the reason why we exclude $\star$ in the definition of ready, and why we need a
+second special label.)
+
+\begin{lemma}\label{l-ordinary}
+Let $\kappa_1,\ldots,\kappa_m<1$ and $b\geq 1$ with $|\kappa_1|+\cdots+|\kappa_m|+b\leq M/64$, let
+$\ell=\sum_l(\kappa_l)_+$, and let $y$ be ready.
+There are an $x$ that is ready, and a data path from $x$ to $y$ with steps $\kappa_1,\ldots,\kappa_m,b$, with
+\[
+\norm{x}\leq e^{22\gamma}\,\frac{\ell+10/M}{b}\,\norm{y}.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{The label.}
+Let $\lambda$ be the label in~(\ref{e-ready}).
+We choose a label $\mu=(\varsigma,i)$ with a side different from that of $\lambda$ (any side, if $\lambda=\circ$), so $\mu$ and $\lambda$ are separate,
+and with $i$ the smallest integer for which $r=\omega^i$ satisfies $r\geq\omega\norm{y}/b$.
+Then
+\BEQ\label{e-r}
+\frac{\omega\norm{y}}b\leq r\leq\frac{\omega^2\norm{y}}{b}.
+\EEQ
+We let $Y=y/r$, so $\norm{Y}\leq b/\omega\leq M$.
+
+\emph{The direction.}
+Let $s_1=\ip{Y}{e_\mu}$ and $s_2=\ip{Y}{u_\mu}$.
+By~(\ref{e-ready-axis}) these are at most $\norm{Y}/M^{30}\leq 1/M^{29}$ in absolute value.
+Let $\tau$ be the norm of $Y-s_1e_\mu-s_2u_\mu$; then $\frac12\norm{Y}\leq\tau\leq\norm{Y}\leq b/\omega$, and
+we define the unit vector $q$ by
+\[
+Y=s_1e_\mu+s_2u_\mu-\tau q.
+\]
+It is orthogonal to $e_\mu$ and $u_\mu$.
+For every axis $v$ of every label, (\ref{e-ready-axis}) gives
+$\tau\ip{q}{v}=s_1\ip{e_\mu}{v}+s_2\ip{u_\mu}{v}-\ip{Y}{v}\leq 3\norm{Y}/M^{30}$, so $\ip{q}{v}\leq 6/M^{30}\leq 1/(2M^{20})$.
+So~(\ref{e-q}) holds.
+
+\emph{The last point.}
+We consider points of the form~(\ref{e-query}), with label $\mu$ and direction $q$, and start with the query point $x_m$ before the long step.
+We take
+\[
+\xi^{(m)}=\frac{1}{b-\eta}\left(\frac1M-s_1,\,\tau\right), \qquad w^{(m)}=b+M^2s_2.
+\]
+We have $\xi^{(m)}_1\geq 1/(2M^2)\geq\theta=M^{-4}$, since $b\leq M$.
+Since $b\geq 1$ and $\omega\leq 2$, $b-b/\omega=10b/(\omega M)\geq 5/M$, so
+$1/M+|s_1|+\eta+\tau\leq b$, \ie, $\xi^{(m)}_1+\xi^{(m)}_2\leq 1$.
+By lemma~\ref{l-region}(c), $\xi^{(m)}\in\Omega$ and $\Pi(\xi^{(m)})=\xi^{(m)}$.
+Since $|M^2s_2|\leq 1/4$ we have $\frac12\leq w^{(m)}\leq M/8$, and therefore $\chi(w^{(m)})=1$.
+By~(\ref{e-query}) and~(\ref{e-state-step}), a step of length $b$ leads to the point $r$ times
+\[
+\left(\frac1M+(\eta-b)\xi_1^{(m)}\right)e_\mu+\frac{w^{(m)}-b}{M^2}u_\mu+(\eta-b)\xi^{(m)}_2q=s_1e_\mu+s_2u_\mu-\tau q=Y,
+\]
+which is $y$.
+
+\emph{The stretch.}
+We go backward through the steps $\kappa_m,\ldots,\kappa_1$.
+By lemma~\ref{l-region}(a), and by lemma~\ref{l-short} with $i=0$, there are
+$\xi^{(m-1)},\ldots,\xi^{(0)}$ in $\Omega$ and $w^{(m-1)},\ldots,w^{(0)}$ in $[1/8,M/4]$ with
+\[
+\xi^{(l)}=\xi^{(l-1)}-\frac{\kappa_l}\eta\,\Pi(\xi^{(l-1)}), \qquad
+w^{(l)}=w^{(l-1)}-\kappa_l\chi(w^{(l-1)}), \quad l=1,\ldots,m.
+\]
+Since $0\leq\Pi_1\leq 1+2\gamma$,
+\BEQ\label{e-growth-first}
+\eta\xi_1^{(l-1)}=\eta\xi_1^{(l)}+\kappa_l\Pi_1(\xi^{(l-1)})\leq\eta\xi_1^{(l)}+(1+2\gamma)(\kappa_l)_+,
+\EEQ
+and $\xi_1^{(m)}\leq 1$, so $\eta\xi_1^{(l)}\leq\eta+(1+2\gamma)\ell\leq M/4$ for all $l$.
+So the corresponding planar data are in $\D$, and they form a data path from $x$ to $y$, where $x$ is the point~(\ref{e-query}) with
+$\xi=\xi^{(0)}$ and $w=w^{(0)}$.
+
+\emph{The starting point.}
+By~(\ref{e-query}) and~(\ref{e-growth-first}), and since $\eta\xi^{(0)}_2\leq\eta H\leq 1/M^{40}$,
+\[
+\norm{x}\leq r\left(\frac1M+\eta+(1+2\gamma)\ell+\frac1{4M}+\frac1{M^{40}}\right)\leq r(1+2\gamma)\left(\ell+\frac{10}{M}\right)\leq\omega^2(1+2\gamma)\,\frac{\ell+10/M}b\,\norm{y},
+\]
+using~(\ref{e-r}), and $\omega^2(1+2\gamma)\leq e^{20/M+2\gamma}\leq e^{22\gamma}$, since $1/M\leq\gamma$.
+Moreover $\norm{x}\geq\ip{x}{e_\mu}\geq r/M$, and the distance of $x$ to its component in the span of $e_\mu$ and $u_\mu$, which has nonnegative coefficients, is
+$r\eta\xi_2^{(0)}\leq r/M^{40}\leq\norm{x}/M^{39}$.
+So $x$ is ready.
+\end{proof}
+
+\subsection{Other blocks}
+
+The next three lemmas use the scalar data.
+They are less efficient: they lose a factor that is a power of $M$.
+
+\begin{lemma}\label{l-last-block}
+Let $\kappa_1,\ldots,\kappa_m$ and $b$ be as in lemma~\ref{l-ordinary}, and let $y\neq 0$.
+There are an $x$ that is ready, and a data path from $x$ to $y$ with steps $\kappa_1,\ldots,\kappa_m,b$, with
+$\norm{x}\leq M^{100}\norm{y}$.
+\end{lemma}
+
+\begin{proof}
+Let $y=a\,e_\circ+v$ with $\ip{e_\circ}{v}=0$, so $|a|$ and $\norm{v}$ are at most $\norm{y}$.
+Let $i$ be an integer with $M^{61}\norm{y}\leq M^i\leq M^{62}\norm{y}$, and let $w_m=bM^i+a$.
+Since $1\leq b\leq M/64$ and $|a|\leq M^i/4$, we have $M^i/2\leq w_m\leq M^{i+1}/8$, so $\chi(w_m)=M^i$ and $w_m-b\chi(w_m)=a$.
+Let $w_0,\ldots,w_{m-1}$ be given by lemma~\ref{l-short}.
+We have $w_l\geq M^i/8\geq M^{60}\norm{y}$ for all $l$, so the scalar data with label $\circ$ and parameters $w_l$ and $v$ are in $\D$.
+They form a data path from $x=w_0e_\circ+v$ to $a\,e_\circ+v=y$.
+Since $\norm{v}\leq w_0/M^{60}\leq\norm{x}/M^{60}$, $x$ is ready, and $\norm{x}\leq M^{i+1}/4+\norm{y}\leq M^{100}\norm{y}$.
+\end{proof}
+
+\begin{lemma}\label{l-special-block}
+Let $\kappa_1,\ldots,\kappa_m\in\reals$, let $\vartheta=\sum_l\log(1+64|\kappa_l|/M)$, let $1\leq b\leq M/64$, and let $y\neq 0$.
+There are an $x\neq 0$ and a data path from $x$ to $y$ with steps $\kappa_1,\ldots,\kappa_m,b$, with $\norm{x}\leq M^{100(1+\vartheta)}\norm{y}$.
+\end{lemma}
+
+\begin{proof}
+We proceed as in the previous proof, with $\star$ instead of $\circ$, and with lemma~\ref{l-any-list} instead of
+lemma~\ref{l-short}.
+Let $y=a\,e_\star+v$ with $\ip{e_\star}{v}=0$, let $Q=M^{12(1+\vartheta)}$, let $i$ be an integer with
+$M^{61}Q\norm{y}\leq M^i\leq M^{62}Q\norm{y}$, and let $w_m=bM^i+a$.
+As before $M^i/2\leq w_m\leq M^{i+1}/8$ and $w_m-b\chi(w_m)=a$.
+Lemma~\ref{l-any-list} gives $w_0,\ldots,w_{m-1}$ with $|w_l|\geq w_m/Q\geq M^{61}\norm{y}/2\geq M^{60}\norm{v}$, so the scalar data with label $\star$ and parameters $w_l$ and $v$ are in $\D$.
+They form a data path from $x=w_0e_\star+v$ to $y$, and
+$\norm{x}\leq Qw_m+\norm{y}\leq M^{63}Q^2\norm{y}+\norm{y}\leq M^{64+24(1+\vartheta)}\norm{y}$.
+\end{proof}
+
+\begin{lemma}\label{l-terminal}
+Let $\kappa_1,\ldots,\kappa_m\in\reals$ and $\vartheta=\sum_l\log(1+64|\kappa_l|/M)$.
+There are an $x\neq 0$ with $\norm{x}\leq M^{12(1+\vartheta)}$, and a data path from $x$ to $y$ with steps $\kappa_1,\ldots,\kappa_m$, where $y$ is the query point of a
+datum in $\D$ with $\alpha\geq 1/(16M^2)$.
+\end{lemma}
+
+\begin{proof}
+We use the scalar data with label $\star$, $v=0$, and the parameters $w_0,\ldots,w_m$ given by lemma~\ref{l-any-list} for $w_m=1$, which are nonzero.
+The last one has $\alpha(1)\geq 1/(16M^2)$ by lemma~\ref{l-scalar-data}.
+\end{proof}
+
+\subsection{Assembling the trajectory}
+
+We can now prove proposition~\ref{p-function}.
+Let $h\in\reals^N$, $t\geq M^{40}e^{3/\gamma}=1/\eta$, $10/M\leq\varepsilon\leq 1$, and
+\[
+\kappa_i=\frac{h_i}t, \quad i=1,\ldots,N, \qquad \vartheta=\sum_{i=1}^N\log\left(1+\frac{64|\kappa_i|}{M}\right)=\spread_{2^jt}(h),
+\]
+where the last equality holds since $M/64=2^j$.
+
+\paragraph{Blocks.}
+We refer to a stretch together with the long step that follows it as a \emph{block}.
+The schedule consists of a number of blocks, and the last stretch.
+We say that a block is \emph{regular} if the sum of $|\kappa_i|$ over its steps, including the long one, is at most $M/64$.
+If a block is not regular, its contribution to $\vartheta$ is at least $\log 2\geq 1/2$, as in the proof of lemma~\ref{l-any-list}, so there are at most $2\vartheta$ blocks that
+are not regular.
+
+A \emph{run} is a maximal set of consecutive regular blocks, if it contains at least two blocks.
+Let $n$ be the number of runs.
+Between two runs there is a block that is not regular, so $n\leq 2\vartheta+1$.
+We refer to the blocks in a run other than the first and the last as \emph{ordinary}.
+The blocks that are not ordinary are: at most $2\vartheta$ that are not regular; regular blocks that are not in any run, at most $2\vartheta+1$, since between two of
+them there is one that is not regular; and at most $2n\leq 4\vartheta+2$ blocks that are first or last in a run.
+Together, these are at most $8\vartheta+3$ blocks.
+
+\paragraph{The trajectory.}
+We construct a data path with steps $\kappa_1,\ldots,\kappa_N$ backward, starting at the end.
+\begin{itemize}
+\item We apply lemma~\ref{l-terminal} to all the steps after the last run.
+(If there is no run, these are all the steps, and we are done.)
+\item For each run, from the last to the first, we apply lemma~\ref{l-last-block} to its last block, which gives a point that is ready, and then
+lemma~\ref{l-ordinary} to its ordinary blocks, in reverse order.
+Then we apply lemma~\ref{l-special-block}, where $b$ is the long step of the first block of the run, and $\kappa_1,\ldots,\kappa_m$ are all the steps
+between the previous run (or the beginning of the schedule) and this long step.
+\end{itemize}
+This gives a data path from a point $x\neq 0$ to the query point of a datum with $\alpha\geq 1/(16M^2)$.
+
+Let $\ell_B$ and $b_B$ denote the length of the stretch and the long step in the block $B$, divided by $t$.
+Adding the logarithms of the factors in the four lemmas,
+\[
+\log\norm{x}\leq 100\log M\,(1+2n+\vartheta)+\sum_{B~{\rm ordinary}}\left(22\gamma+\log\left(\ell_B+\frac{10}M\right)-\log b_B\right).
+\]
+In the first term we use that the steps in the different applications of lemmas~\ref{l-special-block} and~\ref{l-terminal} are disjoint.
+
+\paragraph{Comparison with the gain.}
+From~(\ref{e-gain}), dropping the last stretch, for which $\log(\varepsilon t)-\log(\ell_m+\varepsilon t)\leq 0$,
+\[
+\gain_{t,\varepsilon}(h)\leq\sum_B\left(\log b_B-\log(\ell_B+\varepsilon)\right),
+\]
+where the sum is over all blocks.
+For each block,
+\[
+\log b_B-\log(\ell_B+\varepsilon)\leq\log b_B+\log M\leq 2\log M+\log\left(1+\frac{64b_B}M\right).
+\]
+We use this for the blocks that are not ordinary.
+Since $\varepsilon\geq 10/M$, and the number of blocks is at most $\load_t(h)$, we obtain
+\[
+\log\norm{x}\leq-\gain_{t,\varepsilon}(h)+22\gamma\load_t(h)+100\log M\,(1+2n+\vartheta)+2\log M\,(8\vartheta+3)+\vartheta.
+\]
+With $n\leq 2\vartheta+1$, the last three terms are at most $\log M\,(306+517\vartheta)\leq 600\log M\,(1+\vartheta)$.
+
+By lemma~\ref{l-realize}, with $t\geq 1/\eta$, we have $W_d(h)\geq 1/(16M^2t\norm{x}^2)$, which is the bound in proposition~\ref{p-function}.
+\qed

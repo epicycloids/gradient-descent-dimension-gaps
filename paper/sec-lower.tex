@@ -1,0 +1,415 @@
+\section{Lower bound}\label{s-lower}
+
+In this section we prove the lower bound in theorem~\ref{t-main}.
+The schedule $h\in\reals^N$ is arbitrary, and can have stepsizes of either sign.
+
+\subsection{The gain of a schedule}\label{s-gain}
+
+We fix a threshold $t>0$, and refer to the steps with $h_i\geq t$ as \emph{long}.
+(The other steps include all the negative ones.)
+If there are $m$ long steps, with indices $i_1<\cdots<i_m$, they divide the other steps into $m+1$
+\emph{stretches}: the steps before $i_1$, the steps between $i_1$ and $i_2$, and so on, and the steps after $i_m$.
+A stretch can be empty.
+The \emph{length} of a stretch is the sum of the positive parts of its stepsizes; we denote the lengths
+$\ell_0,\ldots,\ell_m$.
+For $0<\varepsilon\leq 1$ we define the \emph{gain} of the schedule as
+\BEQ\label{e-gain}
+\gain_{t,\varepsilon}(h)=\log(\varepsilon t)+\sum_{\nu=1}^m\log h_{i_\nu}-\sum_{\nu=0}^m\log(\ell_\nu+\varepsilon t).
+\EEQ
+It is the logarithm of the product of the long stepsizes divided by the product of the lengths of the stretches, with some
+padding.
+It is zero when all stepsizes are nonpositive, and it is large when there are many long steps that are
+long compared with the distances between them.
+We will also need two quantities that measure the size of the schedule relative to the threshold,
+\BEQ\label{e-load}
+\load_t(h)=\sum_{i=1}^N\min\left\{\frac{(h_i)_+}{t},\,1\right\}, \qquad
+\spread_t(h)=\sum_{i=1}^N\log\left(1+\frac{|h_i|}{t}\right).
+\EEQ
+The first counts the steps, with a step shorter than $t$ counted as a fraction.
+The second takes into account negative and very long steps.
+All three quantities are unchanged if $h$ and $t$ are multiplied by the same positive number.
+
+To see what the gain has to do with gradient descent, consider a trajectory that is constructed so
+that in each stretch the gradient has norm about one and the iterates move straight toward the minimizer (or away from it, when a
+stepsize is negative), and in each long step the iterate overshoots in a new direction.
+A stretch of length $\ell_\nu>0$ can then begin at a distance at most about $\ell_\nu$ from the minimizer, and the long step that follows it ends
+at a distance about $h_{i_{\nu+1}}$.
+When we apply such a construction at each scale, the distance to the minimizer is multiplied by at least about
+$h_{i_{\nu+1}}/\ell_\nu$ with each stretch and long step.
+So the gain is the logarithm of the total expansion; the padding takes care of stretches that are short or empty.
+We will see that such a trajectory exists, up to the corrections in~(\ref{e-load}).
+
+\subsection{Two propositions}
+
+The lower bound is obtained from two results.
+The first concerns only the stepsizes, and not gradient descent.
+It says that if the gain is small at all thresholds in an interval, then long steps are rare, in the sense that
+the load decreases at least as fast as $t^{-p}$, up to a constant factor, where $p$ is close to $1/s$.
+
+\begin{proposition}\label{p-count}
+Let $0<x\leq 1/10$, $p=1/s-x$, and $\varepsilon=x^4$, and let $B\geq 0$ and $0<A\leq T$.
+Suppose $h\in\reals^N$ satisfies
+\BEQ\label{e-small-gain}
+\gain_{t,\varepsilon}(h)+\log\left(1+\frac{1}{\varepsilon t}\sum_{i=1}^N(h_i)_+\right)\leq\frac{x}{10}\load_t(h)+B, \qquad
+\load_t(h)\geq\max\{1,20B\},
+\EEQ
+for $A\leq t\leq T$.
+Then
+\[
+T^p\load_T(h)\leq 300\,A^p\load_A(h).
+\]
+\end{proposition}
+
+It is important that the constant $300$ does not depend on $x$, since we will use the proposition for a sequence of values of $x$ that converges to zero.
+
+The second result says that a schedule with large gain is bad, in a number of dimensions that does not depend
+on $N$.
+
+\begin{proposition}\label{p-function}
+Let $j\geq 4$ be an integer, let $M=2^{j+6}$, let $1/M\leq\gamma\leq 1/10$, and let
+\BEQ\label{e-dim}
+d=40\left(12288\,(j+6)+2\right).
+\EEQ
+Then for every $N$, every $h\in\reals^N$, every $t\geq M^{40}e^{3/\gamma}$, and every
+$\varepsilon$ with $10/M\leq\varepsilon\leq 1$,
+\[
+W_d(h)\geq\frac{1}{16M^2t}\exp 2\left(\gain_{t,\varepsilon}(h)-22\gamma\load_t(h)
+-600\log M\left(1+\spread_{2^jt}(h)\right)\right).
+\]
+\end{proposition}
+
+Proposition~\ref{p-count} is proved in appendix~\ref{s-app-threshold}, and
+proposition~\ref{p-function} in appendix~\ref{s-app-function}.
+We explain the ideas in \S\ref{s-count} and \S\ref{s-function}.
+
+We will also use two simple bounds, which are obtained from functions of one variable and are proved in appendix~\ref{s-app-scalar}.
+The first says that the load of a good schedule cannot be small.
+
+\begin{lemma}\label{l-load}
+For $h\in\reals^N$, $d\geq 1$, and $t\geq 1$,
+\[
+W_d(h)\geq\frac{1}{2t\left(2\load_t(h)+3\right)^2}.
+\]
+\end{lemma}
+
+The second says that the spread of a good schedule, at a larger threshold, is much smaller than its load.
+
+\begin{lemma}\label{l-decay}
+Let $t\geq 3$, let $j\geq 0$ be an integer, and suppose $W_d(h)\leq 1/(6\times 2^jt)$.
+Then
+\[
+\spread_{2^jt}(h)\leq 9\left(\frac{35}{36}\right)^j\load_t(h).
+\]
+\end{lemma}
+
+\subsection{Proof of the lower bound}\label{s-lower-proof}
+
+Suppose a schedule has a small worst-case gap.
+Then by proposition~\ref{p-function} its gain is small, by proposition~\ref{p-count} its load decreases quickly with the threshold,
+so, since there are only $N$ steps, it is small at thresholds above $N^{1/p}$.
+By lemma~\ref{l-load} this is impossible.
+
+To obtain a good bound in this way we need $p$ close to $1/s$, \ie, a small $x$, and then $\gamma$ must be small as well.
+But proposition~\ref{p-function} requires $t$ to be larger than $e^{3/\gamma}$, so a small $x$ cannot be used for small thresholds.
+We therefore use a sequence of values of $x$, and each of them in an interval of thresholds that starts at $e^{1000/x}$.
+For integers $i\geq i_0=250$ let
+\[
+x_i=\left(\frac{35}{36}\right)^i, \qquad p_i=\frac1s-x_i, \qquad M_i=2^{4i+6}, \qquad A_i=e^{1000/x_i},
+\]
+and let $d_i$ be the dimension~(\ref{e-dim}) with $j=4i$.
+
+\begin{lemma}\label{l-interval}
+Let $i\geq i_0$, $d\geq d_i$, and $T\geq A_i$, and suppose $h\in\reals^N$ satisfies $W_d(h)\leq 1/(16M_i^2T)$.
+Then $T^{p_i}\load_T(h)\leq 300\,A_i^{p_i}\load_{A_i}(h)$.
+\end{lemma}
+
+\begin{proof}
+We drop the index $i$, and let $\varepsilon=x^4$ and $\gamma=x/300$.
+We have $x\leq 1/10$ and
+\[
+\frac1M\leq\gamma, \qquad \frac{10}M\leq\varepsilon, \qquad 9x^4\left(600\log M+1\right)\leq\frac{x}{40}, \qquad
+M^{40}e^{3/\gamma}\leq A, \qquad 12040\log M\leq M,
+\]
+since all of these hold for $i=250$, and with each increase of $i$ by one the ratios of the two sides change in the right direction.
+(The fourth one is $40\log M\leq 100/x$.)
+
+Let $A\leq t\leq T$.
+We have $W_d(h)\leq 1/(16M^2t)$.
+Since $W_d$ is nondecreasing in $d$, proposition~\ref{p-function} with $j=4i$ applies, and shows that
+\[
+\gain_{t,\varepsilon}(h)\leq 22\gamma\load_t(h)+600\log M\left(1+\spread_{2^jt}(h)\right).
+\]
+Since $2^j/\varepsilon\geq 1$ and $1+\sum_i|h_i|/\tau\leq\prod_i(1+|h_i|/\tau)$ for $\tau>0$,
+\[
+\log\left(1+\frac1{\varepsilon t}\sum_i(h_i)_+\right)\leq\log\frac{2^j}\varepsilon+\log\left(1+\frac1{2^jt}\sum_i(h_i)_+\right)
+\leq 2\log M+\spread_{2^jt}(h).
+\]
+By lemma~\ref{l-decay}, which applies since $6\times 2^j\leq 16M^2$, we have $\spread_{2^jt}(h)\leq 9(35/36)^{4i}\load_t(h)=9x^4\load_t(h)$.
+Adding the two bounds we obtain the first inequality in~(\ref{e-small-gain}) with $B=602\log M$, since
+\[
+22\gamma+9x^4\left(600\log M+1\right)\leq\frac{22x}{300}+\frac{x}{40}\leq\frac{x}{10}.
+\]
+Lemma~\ref{l-load} gives $(2\load_t(h)+3)^2\geq 8M^2$, and therefore $\load_t(h)\geq M\geq 20B$, which is the second
+inequality in~(\ref{e-small-gain}).
+The result follows from proposition~\ref{p-count}.
+\end{proof}
+
+\begin{lemma}\label{l-iterate}
+There is an absolute constant $\Lambda\geq 1$ for which the following holds.
+Let $i\geq i_0$, $d\geq d_i$, and $T\geq 1$, and suppose $h\in\reals^N$ satisfies $W_d(h)\leq 1/(16M_i^2T)$.
+Then $T^{p_i}\load_T(h)\leq\Lambda^iN$.
+\end{lemma}
+
+\begin{proof}
+We take $\Lambda=300A_{i_0}$, and use induction on $i$.
+Note that $\load_t(h)\leq N$ for all $t$.
+Let $i=i_0$.
+If $T\leq A_{i_0}$, then $T^{p_{i_0}}\load_T(h)\leq A_{i_0}N$.
+If $T\geq A_{i_0}$, then lemma~\ref{l-interval} gives the bound $300A_{i_0}N$.
+
+Now suppose the result holds for $i$, and that $h$, $d\geq d_{i+1}$, and $T$ satisfy the assumptions for $i+1$.
+Let $T'=\min\{T,A_{i+1}\}$.
+Since $M_i\leq M_{i+1}$, $T'\leq T$, and $d_i\leq d_{i+1}$, the assumptions for $i$ hold with $T'$ in place of $T$, so
+$(T')^{p_i}\load_{T'}(h)\leq\Lambda^iN$.
+Since $p_{i+1}-p_i=x_i-x_{i+1}=x_{i+1}/35$ and $T'\leq A_{i+1}$,
+\[
+(T')^{p_{i+1}}\load_{T'}(h)\leq A_{i+1}^{x_{i+1}/35}\,\Lambda^iN=e^{1000/35}\,\Lambda^iN\leq e^{29}\,\Lambda^iN.
+\]
+If $T\leq A_{i+1}$, then $T'=T$ and we are done, since $e^{29}\leq\Lambda$.
+Otherwise $T'=A_{i+1}$, and lemma~\ref{l-interval} gives $T^{p_{i+1}}\load_T(h)\leq 300\,e^{29}\,\Lambda^iN\leq\Lambda^{i+1}N$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in theorem~\ref{t-main}]
+Let $i\geq i_0$, $d\geq d_i$, and $h\in\reals^N$, and let $T=(\Lambda^i(N+1))^{1/p_i}\geq 1$.
+We claim that $W_d(h)>1/(16M_i^2T)$.
+If this is false, then lemma~\ref{l-iterate} gives $\load_T(h)\leq\Lambda^iN\,T^{-p_i}<1$.
+But lemma~\ref{l-load} gives $(2\load_T(h)+3)^2\geq 8M_i^2$, which is a contradiction.
+
+We have $p_i\geq 1/2$, $16M_i^2=2^{8i+16}\leq 2^{9i}$, and
+\[
+\frac1{p_i}=\frac{s}{1-sx_i}=s+\frac{s^2x_i}{1-sx_i}\leq s+2x_i.
+\]
+Also $d_i=1966080\,i+2949200\leq 5\times 10^6\,i$.
+Since $h$ was arbitrary, we have shown that
+\BEQ\label{e-lower-i}
+V(N,d)\geq\left(2^9\Lambda^2\right)^{-i}(N+1)^{-\left(s+2x_i\right)} \quad\mbox{for}\quad i\geq i_0,\quad d\geq 5\times 10^6\,i.
+\EEQ
+
+It remains to choose $i$.
+Let $\lambda=\log(36/35)$, $c_1=\lambda/(5\times 10^6)$, and $L=1+\log(N+1)$.
+If $d<5\times 10^6\,i_0$, (\ref{e-quad}) gives $V(N,d)\geq\frac18(N+1)^{-2}$, and
+$2\leq s+C_1e^{-c_1d}$ if $C_1\geq(2-s)(36/35)^{i_0}$, which is about $834$.
+If $d\geq 5\times 10^6\,i_0$ we use~(\ref{e-lower-i}) with
+\[
+i=\min\left\{\left\lfloor\frac{d}{5\times 10^6}\right\rfloor,~\max\left\{i_0,\left\lceil\frac{\log L}\lambda\right\rceil\right\}\right\}\geq i_0.
+\]
+If $i$ is equal to the first term in the minimum, then $2x_i\leq 2(36/35)e^{-c_1d}\leq 3e^{-c_1d}$.
+If not, then $i\geq(\log L)/\lambda$, so $x_i\leq 1/L$ and $(N+1)^{2x_i}\leq e^2$.
+In both cases
+\[
+(N+1)^{-\left(s+2x_i\right)}\geq e^{-2}(N+1)^{-\left(s+3e^{-c_1d}\right)}.
+\]
+Moreover $i\leq i_0+1+(\log L)/\lambda$, so $(2^9\Lambda^2)^{-i}$ is at least an absolute constant times $L^{-C_3}$, with
+$C_3=\log(2^9\Lambda^2)/\lambda$.
+Since $\log\Lambda=\log 300+1000\,(36/35)^{250}\leq 1.15\times 10^6$, this is less than $10^8$.
+So the lower bound holds for all $N$ and $d$, with $C_1=1000$ and $C_3=10^8$.
+\end{proof}
+
+\subsection{Counting long steps}\label{s-count}
+
+The main ingredient of proposition~\ref{p-count} is an inequality for a single step that divides a stretch into two.
+Suppose a step of length $h$ is between parts with lengths $y$ and $z$.
+If we declare this step to be long, the gain changes by about
+\BEQ\label{e-sigma}
+\sigma_\varepsilon(h;y,z)=\log h+\log(y+z+h)-\log(y+\varepsilon h)-\log(z+\varepsilon h).
+\EEQ
+
+\begin{lemma}\label{l-one-cut}
+Let $0<x\leq 1/10$, $p=1/s-x$, and $\varepsilon=x^4$.
+There is a $C$ with $0<C\leq 4$ for which
+\[
+xh^p+C\left((y+z+h)^p-y^p-z^p\right)\leq h^p\,\sigma_\varepsilon(h;y,z) \quad\mbox{for all } h>0,~y,z\geq 0.
+\]
+\end{lemma}
+
+This is a version of the one-cut inequality of Jeong and Hong \cite[Lemma~3.2]{JH26}, which is for the critical exponent $p=1/s$.
+At the critical exponent, and without padding ($\varepsilon=0$, $y,z>0$), the inequality holds with $x=0$, with equality for
+$y=z=\rho h$.
+These are the proportions of the silver schedule, in which two parts with sums about $\rho$ times the connecting step are joined.
+We take a slightly smaller exponent, which gives a margin $xh^p$ for each step, and room for the padding.
+
+The terms with the coefficient $C$ telescope.
+Suppose all stepsizes are positive and at most $T$.
+We divide the whole schedule at its longest step, then divide each part at its longest step, and so on, as long as there are parts that
+contain a step of length at least $A$.
+Adding the inequalities in lemma~\ref{l-one-cut}, we obtain
+\[
+x\sum_{h_i\geq A}h_i^p+C\left(\sum_ih_i\right)^p-C\sum_\nu\ell_\nu^p\leq\sum_{h_i\geq A}h_i^p\sigma_i,
+\]
+where $\ell_\nu$ are the lengths of the stretches at threshold $A$, and $\sigma_i$ is the value of~(\ref{e-sigma}) when step $i$ is used to divide.
+The sum over $\nu$ depends only on what happens at threshold $A$; it is at most $A^p(1+\load_A(h))$.
+For $A\leq t\leq T$ let $\beta(t)$ be the sum of $\sigma_i$ over the steps with $h_i\geq t$.
+Writing $h_i^p=A^p+\int_A^{h_i}d(t^p)$, we see that the right side is equal to
+\[
+A^p\beta(A)+\int_A^T\beta(t)\,d(t^p).
+\]
+Since the longest steps are used first, $\beta(t)$ is at most the left side of the first inequality
+in~(\ref{e-small-gain}), \ie, the gain plus a logarithmic term.
+So if this left side is small at all thresholds in the interval, then the sum of $h_i^p$ over the steps with $h_i\geq A$ is not large, and there are few long steps.
+
+This argument by itself loses a factor $1/x$, because only the first term on the left is used to count the steps.
+We avoid this as follows.
+For a general schedule we have to replace each $h_i$ by $\min\{(h_i)_+,T\}$ before we use the inequality.
+But in the gain a step longer than $T$ contributes the logarithm of its original length.
+So for each step with $h_i\geq 2T$ there is an unused amount of at least $\log 2$, at every threshold $t\leq T$.
+This gives a bound on the number of these steps, with a constant that does not depend on $x$.
+The details are in appendix~\ref{s-app-threshold}.
+
+\subsection{A worst-case function in few dimensions}\label{s-function}
+
+We now explain the construction behind proposition~\ref{p-function}.
+We divide the stepsizes by $t$, so long steps have length at least one, and we construct the trajectory backward from the last iterate.
+By lemma~\ref{l-realize} it suffices to find a consistent set of subgradient data.
+
+\paragraph{One stretch and one long step.}
+The basic building block is a trajectory in a plane.
+Let $\Pi(\xi)$ denote the projection of $\xi\in\reals^2$ onto a closed convex set $K$ with $0\in K$.
+This is the gradient of a convex function, namely $\xi\mapsto\frac12\norm{\xi}^2-\frac12\norm{\xi-\Pi(\xi)}^2$,
+and it is Lipschitz continuous with constant one.
+We let the iterates be $\eta\xi$, where $\xi$ is a point in the plane and $\eta>0$ is a very small number, and let the gradient at this iterate be $\Pi(\xi)$.
+For small positive numbers $\theta$ and $\gamma$, where $\theta$ is much smaller than $\gamma$, we take for $K$ a quarter of a disk, slightly modified:
+\BEQ\label{e-K}
+K=\left\{\xi\in\reals^2 ~\left|~ \xi_2\geq 0,~ \xi_1\geq \theta\xi_2,~ (\xi_1-\gamma)^2+(\xi_2+\gamma)^2\leq \gamma^2+(1+\gamma)^2\right.\right\}.
+\EEQ
+One of its corners is $0$, one is $(1+2\gamma,0)$, and the third one is close to $(0,1)$; see figure~\ref{f-region}.
+We end the stretch at a point $\xi\in K$ very close to $(0,1)$.
+The iterate $\eta\xi$ is then very close to the minimizer $0$, but the gradient there is $\xi$ itself, which has norm about one and points almost exactly in the second
+direction.
+So a step of length $b\geq 1$ from here
+moves along the second axis, in the negative direction, and ends at a distance about $b$ from the minimizer.
+Going backward through the stretch, we add multiples of the gradients.
+When the steps are positive, the iterates move away from the minimizer, and once $\xi$ is outside $K$ the gradients turn toward the first direction.
+(When a step is negative, the iterate moves toward the minimizer instead.)
+Since the first component of the gradients is between $0$ and $1+2\gamma$, each step increases the first component of the iterate by at most $1+2\gamma$ times the positive part of the step.
+So, whatever the signs of the steps, a stretch of length $\ell$ starts at distance at most
+about $(1+2\gamma)\ell$, if the second component can be neglected.
+So the stretch and the long step together increase the distance to the minimizer by a factor about $b/\ell$, which is
+what we want.
+(The precise factor, in lemma~\ref{l-ordinary}, has $\ell+10/M$ in place of $\ell$, so it also makes sense for an empty stretch.)
+Moreover, the starting point of the stretch is close to the first axis, and the point reached by the long step is close to the second, so we can link these pieces together.
+(To make this true also for a stretch that is empty or very short, we will shift the iterates by a small multiple of the first unit vector.)
+
+\begin{figure}[!t]
+\begin{center}
+\input{fig-region}
+\end{center}
+\caption{The set $K$ of gradients (dark) and the region $\Omega$ (light), for $\theta=0.1$ and $\gamma=0.4$.
+(The values that we use are much smaller.)
+Left: close to the origin. Right: the whole region, which is unbounded to the right and has height $H$.
+The upper boundary of $\Omega$ is tangent to the vector field $\Pi$, the projection onto $K$.
+The arrows show $\Pi$, scaled, at some points of this boundary.
+Its curved part solves~(\ref{e-ode}).}\label{f-region}
+\end{figure}
+
+\paragraph{Solving a step backward.}
+To go backward through a step we must solve an equation $\xi-h\,\Pi(\xi)=\zeta$ for $\xi$, where $\zeta$ is given, and $h$ is the length of the step
+divided by $\eta$.
+For $h>1$ this equation is not the optimality condition of a convex problem, and for no $h\neq 0$ is it clear that its solutions stay within a given region.
+The following lemma shows that it can nevertheless be solved, for every $h$, within a suitable region.
+(He and Cheng \cite{HC26} use a fixed point argument for this purpose; since our vector field is a gradient, it suffices to minimize a function.)
+
+\begin{lemma}\label{l-backward}
+Let $\Omega\subseteq\reals^m$ be closed and convex, and let $F:\reals^m\to\reals$ be differentiable, with $\nabla F$ continuous and bounded on
+$\Omega$.
+Suppose that at each $\xi\in\Omega$, $\ip{n}{\nabla F(\xi)}=0$ for every $n$ in the normal cone of $\Omega$ at $\xi$,
+\ie, every $n$ with $\ip{n}{\zeta-\xi}\leq 0$ for all $\zeta\in\Omega$.
+Then for every $\zeta\in\Omega$ and $h\in\reals$ there is a $\xi\in\Omega$ with $\xi-h\nabla F(\xi)=\zeta$.
+\end{lemma}
+
+\begin{proof}
+Since $\nabla F$ is bounded on $\Omega$, the function $\frac12\norm{\xi-\zeta}^2-hF(\xi)$ grows quadratically on $\Omega$, so
+it has a minimizer $\xi$ over $\Omega$.
+By the optimality condition, $n=h\nabla F(\xi)-(\xi-\zeta)$ is in the normal cone of $\Omega$ at $\xi$.
+By assumption $\ip{n}{\nabla F(\xi)}=0$, so
+\[
+\norm{n}^2=\ip{n}{h\nabla F(\xi)+\zeta-\xi}=\ip{n}{\zeta-\xi}\leq 0.
+\]
+Therefore $n=0$.
+\end{proof}
+
+The condition in the lemma says that the vector field $\nabla F$ is tangent to the boundary of $\Omega$.
+For the field $\Pi$ such a region is easy to describe.
+Its lower boundary is the half-line $\xi_2=0$, $\xi_1\geq 0$, on which $\Pi$ is horizontal, and its upper boundary is the
+curve that follows the vector field $\Pi$ from $0$ through the third corner of $K$; see figure~\ref{f-region}.
+We show in appendix~\ref{s-app-function} that this curve is concave and bounded.
+That the height $H$ of $\Omega$ is bounded is important: we choose $\eta$ so that $\eta H$ is tiny, so that the
+starting point of a stretch is almost exactly on the first axis, whatever the steps in the stretch are.
+The height also determines how large the threshold $t$ has to be, which is important in \S\ref{s-lower-proof}.
+This is why the center $(\gamma,-\gamma)$ of the disk is not at the origin.
+Between the third corner of $K$ and the point where the curve becomes horizontal, the angle between $\Pi$ and the direction from the center is of order $\gamma$.
+So as we follow this part of the curve outward, the direction from the center turns at a rate of order $\gamma$ with respect to the logarithm of the distance from the center.
+It turns by less than $\pi$, so this distance, and with it $H$, is at most exponential in $1/\gamma$; we will show that $H\leq e^{3/\gamma}$.
+
+\paragraph{Reusing directions.}
+A long trajectory has many stretches.
+If each used its own pair of axes, the data of different stretches would be trivially consistent, but the dimension would grow
+with the number of long steps.
+Consistency~(\ref{e-consistent}) for two data from different stretches is the requirement that the inner product of a gradient of one and a
+point of the other is no more than the sum of two positive numbers $\beta$ and $\alpha'$.
+If the two stretches are at scales $r$ and $r'$, \ie, distances and gradients have been multiplied by $r$ and by $r'$, then
+the inner product is at most of order $rr'$, while $\beta$ is of order $r^2$ and $\alpha'$ is of order $(r')^2$, up to factors that
+depend only on $M$.
+There are two cases in which consistency is not a problem.
+When the scales are very different, with $r'/r$ larger than a power of $M$ or smaller than its inverse, $rr'$ is much smaller than $r^2+(r')^2$, so the two stretches can
+use the same axes.
+When the scales are comparable, we use axes that form an angle with each other.
+If the cosine of the angle is $c$, it suffices, for the data that we use, that
+\BEQ\label{e-cos}
+\left(c+\frac1M\right)\max\left\{\frac{r}{r'},\frac{r'}{r}\right\}\leq 1.
+\EEQ
+So stretches at close scales can use axes that are close to each other, but not too close: the condition requires an angle that increases with the
+ratio of the scales.
+We restrict the scales to powers of $1+10/M$, so there are only about $M\log M$ scales within the range in which they interact.
+The next lemma provides axes for a number of consecutive scales that is proportional to $M$, in a space of dimension only $10$.
+Thus a multiple of $\log M$ dimensions suffices.
+
+\begin{lemma}\label{l-digits}
+For each integer $m\geq 0$ there are unit vectors $q_0,\ldots,q_{9^m-1}\in\reals^{10}$ with nonnegative
+entries that satisfy
+\[
+1-\ip{q_i}{q_j}\geq\frac{|i-j|}{32\times 9^m}, \quad i,j=0,\ldots,9^m-1.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $e_1,\ldots,e_{10}$ be the standard unit vectors.
+For $0\leq i<9^m$ let $\iota_1(i),\ldots,\iota_m(i)\in\{0,\ldots,8\}$ be the digits of $i$ in base nine, starting with the most significant one, and
+let
+\[
+v_i=\sum_{\nu=1}^m\frac{1}{2\times 3^{\nu-1}}\,e_{\iota_\nu(i)+1}, \qquad q_i=v_i+\left(1-\norm{v_i}^2\right)^{1/2}e_{10}.
+\]
+We have $\norm{v_i}\leq\frac12(1+\frac13+\frac19+\cdots)=\frac34$, so $q_i$ is well defined, and it is a unit vector with nonnegative entries.
+Suppose $i\neq j$, and let $\nu$ be the first position in which their digits differ.
+Then $|i-j|\leq 9^{m-\nu+1}$.
+The entry of $v_i-v_j$ with index $\iota_\nu(i)+1$ is at least
+\[
+\frac{1}{2\times 3^{\nu-1}}-\sum_{\mu>\nu}\frac{1}{2\times 3^{\mu-1}}\geq\frac{1}{4\times 3^{\nu-1}},
+\]
+since the first $\nu-1$ terms of the two sums are equal.
+Therefore
+\[
+1-\ip{q_i}{q_j}=\frac12\norm{q_i-q_j}^2\geq\frac12\norm{v_i-v_j}^2\geq\frac{1}{32\times 9^{\nu-1}}\geq
+\frac{|i-j|}{32\times 9^m}. \qedhere
+\]
+\end{proof}
+
+The bound in the lemma says that $\norm{q_i-q_j}\geq\frac14(|i-j|/9^m)^{1/2}$.
+For $9^m$ unit vectors at equal distances along a fixed smooth curve we would only have a bound proportional to $|i-j|/9^m$, which is not enough for
+neighboring scales.
+
+\paragraph{Other steps.}
+A stretch can contain negative steps and steps of any total length, and a long step can be arbitrarily long.
+The planar construction requires that the absolute values of the steps in the stretch, and the long step, add up to at most $M/64$.
+When this does not hold we use a simple function of one variable on a separate axis, for which every step can be solved
+backward at a cost that is controlled by the second quantity in~(\ref{e-load}).
+We also use it to begin and end each sequence of planar pieces.

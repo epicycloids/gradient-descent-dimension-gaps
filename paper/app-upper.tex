@@ -1,0 +1,403 @@
+\section{Proofs for the upper bound}\label{s-app-upper}
+
+\subsection{One join}
+
+We use the notation of \S\ref{s-upper}.
+For a join with joint $y$ and endpoint $z$ we write $g=\nabla f(y)$ and $\gamma=\nabla f(z)$, so
+$\Delta=\norm{g}^2-\norm{\gamma}^2$, and $p$ is the chord~(\ref{e-chord}), so $y^+-z^+=(B+b)p$.
+
+\begin{lemma}\label{l-identities}
+For every join and every $a$,
+\begin{eqnarray}
+(B+b)\left(B^2\Delta-(B^2-b^2)\norm{g-p}^2\right)&=&bR(z)+BR(y)+2BD(z,y)+2B^2D(y,z),\label{e-id-drop}\\
+(B+b)\left(b^2\Delta-(B^2-b^2)\left(\norm{\gamma}^2-\norm{p}^2\right)\right)&=&
+BR(z)+bR(y)+2bD(z,y)+2bBD(y,z),\label{e-id-norm}\\
+2(B+b)\,G_p(z,a)&=&R(a)-R(z)+2D(z,a)+2b\left(D(y,a)-D(y,z)\right).\label{e-id-chord}
+\end{eqnarray}
+\end{lemma}
+
+\begin{proof}
+Let $v=y^+-z^+=(B+b)p$.
+We multiply~(\ref{e-one}) by $b$ and~(\ref{e-two}) by $B$ and add, and then add
+$2(B^2-b^2)D(y,z)=2(B^2-b^2)(\ip{g}{v}-\varphi(y)+\varphi(z))$.
+The function values cancel, and the result is
+\[
+bR(z)+BR(y)+2BD(z,y)+2B^2D(y,z)=
+(B+b)\left(b^2\norm{g}^2-B^2\norm{\gamma}^2\right)-(B-b)\norm{v}^2+2(B^2-b^2)\ip{g}{v}.
+\]
+With $v=(B+b)p$ the last two terms are $(B+b)(B^2-b^2)(2\ip{g}{p}-\norm{p}^2)$, which
+gives~(\ref{e-id-drop}).
+If we multiply~(\ref{e-one}) by $B$ and~(\ref{e-two}) by $b$ and add, the function values cancel again, and we obtain
+\[
+BR(z)+bR(y)+2bD(z,y)+2bBD(y,z)=(B+b)\left(b^2\norm{g}^2-B^2\norm{\gamma}^2\right)+(B-b)\norm{v}^2,
+\]
+which is~(\ref{e-id-norm}).
+
+For the third identity let $w=a^+-z^+$.
+The starting point of the right part is $z^++v-bg$, so
+\[
+R(a)-R(z)=\norm{v-bg-w}^2-\norm{v-bg}^2-\norm{\gamma-w}^2+\norm{\gamma}^2+2(B-1)(\varphi(a)-\varphi(z)),
+\]
+in which the terms $\norm{w}^2$ cancel.
+With $D(z,a)=\varphi(a)-\varphi(z)-\ip{\gamma}{w}$ and $D(y,a)-D(y,z)=\varphi(a)-\varphi(z)-\ip{g}{w}$, the
+right side of~(\ref{e-id-chord}) is $2(B+b)(\varphi(a)-\varphi(z))-2\ip{v}{w}$, which is the left side.
+\end{proof}
+
+\begin{proof}[Proof of lemma~\ref{l-one-join}]
+(a) The left side of~(\ref{e-id-drop}) is at most $(B+b)B^2\Delta$, and the right side is at least
+$-(b+B)F_R$.
+
+(b) If $\Delta\geq 0$ then $E\Delta\geq 0$, and otherwise $E\Delta\geq 0.01B^2\Delta\geq -0.01F_R$ by part (a).
+We add $F=F_L+6F_R$ to the identity in lemma~\ref{l-join}.
+Since $1+2\lambda+0.01\lambda\leq 6$,
+\begin{eqnarray*}
+T(a)+F&\geq&\left(L(a)+F_L\right)+\left(R(a)+F_R\right)+2(1+b)D(y,a)\\
+&&{}+\lambda\left(R(y)+F_R\right)+\lambda\left(R(z)+F_R\right)+2\lambda bD(y,z)+2\lambda D(z,y)
++\lambda\left(E\Delta+0.01F_R\right).
+\end{eqnarray*}
+All terms on the right are nonnegative.
+Since $\lambda\geq 1$ and $F_L,F_R\geq 0$, each of them is at least as large as the corresponding number in~(\ref{e-eight}).
+
+(c) By part (a), $\Delta\geq 0$.
+We add $F=-\lambda E\Delta$ to the identity in lemma~\ref{l-join}, which removes the last term, and the other terms are
+nonnegative.
+
+(d) By part (a), with $F_R=0$, we have $\Delta\geq 0$.
+From lemma~\ref{l-join},
+$T(a)\geq R(a)+\lambda(R(y)+R(z))\geq(1+2\lambda)H\geq 5.5H$.
+\end{proof}
+
+\subsection{Small potential and near support}
+
+We consider a schedule that is a part of the perturbed schedule, with starting point $u$, endpoint $z$,
+and potential $\Phi(a)=\Phi_C(u,z;a)$.
+For $U\geq 0$ and a set $S\subset\reals^d$, we say that the schedule is \emph{$U$-tight on $S$} if
+\[
+\Phi(a)\leq U \mbox{ for some } a\in\reals^d, \qquad
+\Phi(a)\leq U \mbox{ and } D(z,a)\leq 4U \mbox{ for all } a\in S.
+\]
+For a join that satisfies the assumptions of lemma~\ref{l-one-join}(b) or (c), we refer to the number $F$ in that lemma
+as the \emph{cost} of the join.
+
+\begin{lemma}\label{l-pass}
+Suppose a join with joint $y$, endpoint $z$, and cost $F$ is $U$-tight on $S$.
+Then its left part is $(U+F)$-tight on $S$, and its right part is $(U+F)$-tight on $S\cup\{y,z\}$.
+\end{lemma}
+
+\begin{proof}
+If $T(a)\leq U$, then each of the first eight numbers in~(\ref{e-eight}) is at most $U+F$.
+We have $T(a)\leq U$ for some $a$ and for all $a\in S$, so the same holds for $L(a)\leq U+F$ and
+$R(a)\leq U+F$.
+The endpoint of the left part is $y$, and $D(y,a)\leq(U+F)/b\leq 4(U+F)$ for $a\in S$, since
+$b\geq 0.41B\geq 1/4$.
+The endpoint of the right part is $z$.
+For $a\in S$ we have $D(z,a)\leq 4U$ by assumption.
+For the two new points, $R(y)\leq U+F$, $R(z)\leq U+F$, $D(z,y)\leq U+F$, and $D(z,z)=0$.
+\end{proof}
+
+\begin{lemma}\label{l-support}
+Suppose a join with joint $y$, endpoint $z$, and cost $F$ is $U$-tight on $S$.
+Let $0<M\leq B$, and let $\epsilon$ satisfy $100(U+F)\leq M^2\epsilon$.
+Then its chord $p$ satisfies the following conditions.
+\begin{enumerate}[label=(\roman*)]
+\item $y^+-z^+=\tau p$ with $\tau\geq M$.
+\item $G_p(z,a)\geq -M\epsilon$ for all $a\in\reals^d$.
+\item $G_p(z,a)\leq M\epsilon$ for $a=y$ and for all $a\in S$.
+\item $\Delta\geq-\epsilon$ and
+$0.19\Delta-\epsilon\leq\norm{\nabla f(z)}^2-\norm{p}^2\leq 0.22\Delta+\epsilon$.
+\end{enumerate}
+\end{lemma}
+
+If these conditions hold we say that the join \emph{$\epsilon$-supports} $S$.
+
+\begin{proof}
+Condition~(i) holds with $\tau=B+b$.
+Let $V=U+F$.
+As in the proof of lemma~\ref{l-pass}, $R(y)$, $R(z)$, $bD(y,z)$, and $D(z,y)$ are at most $V$, and for $a\in S$, so are $R(a)$ and
+$bD(y,a)$, and $D(z,a)\leq 4V$.
+Moreover $R(a)\geq-F\geq-V$ for all $a$, in both cases of lemma~\ref{l-one-join}.
+From~(\ref{e-id-chord}) we obtain $2(B+b)G_p(z,a)\geq -V-V-2V=-4V$ for all $a$, and
+$2(B+b)G_p(z,a)\leq V+V+8V+2V=12V$ for $a=y$ and for $a\in S$.
+Since $100V\leq M^2\epsilon\leq(B+b)M\epsilon$, (ii) and~(iii) follow.
+
+By lemma~\ref{l-one-join}(a), $B^2\Delta\geq-F\geq-M^2\epsilon/100$, so $\Delta\geq-\epsilon/100$.
+The right side of~(\ref{e-id-norm}) is between $-(B+b)V$ and $3(B+b)V$, so with $\xi=\norm{\nabla f(z)}^2-\norm{p}^2$,
+\[
+\left|b^2\Delta-(B^2-b^2)\xi\right|\leq 3V\leq 0.03M^2\epsilon.
+\]
+From $0.41B\leq b\leq 0.42B$ we have $B^2-b^2\geq 0.8B^2\geq 0.8M^2$, and $b^2/(B^2-b^2)$ is between $0.2$ and $0.215$.
+Therefore $\xi$ differs by at most $0.04\epsilon$ from a number between $0.2\Delta$ and $0.215\Delta$, and
+since $\Delta\geq-\epsilon/100$, (iv) follows.
+\end{proof}
+
+The next lemma contains the geometric consequences of near support that we need.
+
+\begin{lemma}\label{l-pairs}
+Suppose that, for the same $f$, a join with joint $y$, endpoint $z$, and chord $p$ $\epsilon$-supports $S$, and
+another join with joint $\tilde y$, endpoint $\tilde z$, and chord $\tilde p$ $\epsilon$-supports $\tilde S$ (with the same $M$).
+\begin{enumerate}[label=(\alph*)]
+\item If $y,z\in\tilde S$ then $\left|\ip{p}{\tilde p}-\norm{p}^2\right|\leq 3\epsilon$.
+\item If $z\in\tilde S$ then $\ip{p}{\tilde p}\leq\norm{p}^2+3\epsilon$.
+\item If $\tilde z=y$ then $\norm{p}^2\leq\norm{\tilde p}^2+4\epsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+From the definition~(\ref{e-G}), $G_p(z,y)=\varphi(y)-\varphi(z)-\ip{p}{y^+-z^+}$ and
+$G_{\tilde p}(\tilde z,y)-G_{\tilde p}(\tilde z,z)=\varphi(y)-\varphi(z)-\ip{\tilde p}{y^+-z^+}$.
+Subtracting, and using $y^+-z^+=\tau p$,
+\BEQ\label{e-tau}
+\tau\left(\ip{p}{\tilde p}-\norm{p}^2\right)=G_p(z,y)-G_{\tilde p}(\tilde z,y)+G_{\tilde p}(\tilde z,z),
+\EEQ
+where $\tau\geq M$.
+In case (a) the three terms on the right are between $-M\epsilon$ and $M\epsilon$.
+In case (b) the first and last are at most $M\epsilon$, and the second is at least $-M\epsilon$.
+In case (c) the second is zero, and the first and last are at least $-M\epsilon$, so
+$\norm{p}^2-\ip{p}{\tilde p}\leq 2\epsilon$.
+Therefore $\norm{p}^2\leq 2\ip{p}{\tilde p}-\norm{p}^2+4\epsilon\leq\norm{\tilde p}^2+4\epsilon$.
+\end{proof}
+
+\subsection{Proof of lemma~\ref{l-turn}}
+
+Let $\delta_i=4.2025^i\delta$, $i=0,\ldots,k$.
+We refer to the join $\T_{k-i}(\delta_i)$ as main join $i$, with joint $y_i$, endpoint $z_i$, chord $p_i$, and gradient drop
+$\Delta_i$, for $i=0,\ldots,k$.
+For $i=0,\ldots,k-1$ we refer to $\Rt_{k-i}(\delta_i)$ as right join $i$, and
+to the last join in the recursive definition of the arm $\A_{l+2(k-i)-2}(0.01\delta_i)$, which is
+a join of two copies of $\Sv_0$, as side join $i$, with chord $p'_i$ and gradient drop $\Delta'_i$.
+The endpoint of a join is the endpoint of its right part, and its joint is the endpoint of its left part.
+Therefore right join $i$ and side join $i$ have the same endpoint $z_i$ as main join $i$, and the joint of right
+join $i$ is the endpoint $z_{i+1}$ of main join $i+1$.
+In table~\ref{t-joins} the numbers $\delta$ and $\tau$ for the joins that occur are at most $4.2025^k\delta$, for the main and right joins,
+and at most $1.5^{102k}4.2025^k\delta$ for the arms, and both are smaller than $10^{-5}$ for $\delta=10^{-100k}$.
+As noted in \S\ref{s-tree}, the augmented sums of the right parts are at least one.
+So lemmas~\ref{l-near-silver} and~\ref{l-one-join} apply to every join.
+
+\paragraph{Costs.}
+The silver schedules $\Sv_i$ are primitive, so their potentials are nonnegative.
+The joins in the arms have $0\leq E\leq 0.01B^2$, so by lemma~\ref{l-one-join}(b) with $F_L=F_R=0$, applied repeatedly, they
+have cost zero and the potentials of the arms are nonnegative.
+At main join $k$ we have $\alpha=\beta=0$ and $\gamma=1$, so $E<0$ and
+$|E|\leq 7\delta_kM_l^2$, and by lemma~\ref{l-one-join}(c), $\Delta_k\geq 0$ and the cost is at most
+\[
+F_k=20\,\delta_kM_l^2\Delta_k.
+\]
+We now go up the main branch, with $F_i=6^{k-i}F_k$.
+If the potential of main join $i+1$ is at least $-F_{i+1}$, then right join $i$, in which this is the
+left part, has cost $F_{i+1}$ by lemma~\ref{l-one-join}(b) and potential at least $-F_{i+1}$.
+Then main join $i$, in which this is the right part, has cost $6F_{i+1}=F_i$ and
+potential at least $-F_i$.
+So for $i=0,\ldots,k$ main join $i$ has cost (at most) $F_i$, and for $i<k$ right join $i$ has cost $F_{i+1}$.
+In particular, the potential of $\T_k(\delta)$ is at least $-F_0$.
+
+By assumption this potential is negative for some $a$, so $F_0>0$ and therefore $\Delta_k>0$.
+Lemma~\ref{l-one-join}(b) for main join $0$ also gives $\lambda E\Delta_0\leq T(a)+F_0\leq F_0$.
+Here $\lambda\geq 1$ and $E\geq 0.1\,\delta M_{l+2k}^2=0.1\,\delta\rho^{4k}M_l^2$, so if $\Delta_0\geq 0$ then
+\[
+0.1\,\delta\rho^{4k}M_l^2\Delta_0\leq F_0=20\times 6^k\times 4.2025^k\,\delta M_l^2\Delta_k,
+\]
+which implies~(\ref{e-must-grow}), since $6\times 4.2025\leq 26$.
+If $\Delta_0<0$, (\ref{e-must-grow}) holds trivially.
+
+\paragraph{Tightness.}
+Since the potential of $\T_k(\delta)$ is negative somewhere, main join $0$ is $0$-tight on the empty set.
+Let $S_i=\{y_0,z_0,\ldots,y_{i-1},z_{i-1}\}$.
+We apply lemma~\ref{l-pass} repeatedly.
+If main join $i$ is $U$-tight on $S_i$, then right join $i$ is $(U+F_i)$-tight on
+$S_{i+1}$, and its two parts, main join $i+1$ and the arm, are both $(U+F_i+F_{i+1})$-tight on $S_{i+1}$.
+Since the joins in the arm have cost zero, side join $i$ is also $(U+F_i+F_{i+1})$-tight on $S_{i+1}$.
+(We drop the points that are added within the arm.)
+The total of all the costs that are added in this way is at most
+\[
+F_0+2(F_1+\cdots+F_k)\leq F_0\left(1+2\left(\frac16+\frac1{6^2}+\cdots\right)\right)\leq 2F_0.
+\]
+So all these joins are $U$-tight, on the sets given, for a number $U$ for which $U$ plus the cost of the join is at most $2F_0$.
+The right parts of all these joins have augmented sum at least $M$.
+With
+\BEQ\label{e-eps0}
+\epsilon_0=\frac{200F_0}{M^2}
+\EEQ
+we can apply lemma~\ref{l-support}.
+We conclude that main join $i$ $\epsilon_0$-supports $S_i$, for $i=0,\ldots,k$, and that right join $i$ and
+side join $i$ $\epsilon_0$-support $S_{i+1}$, for $i=0,\ldots,k-1$.
+
+\paragraph{Side joins have small gradient drops.}
+We claim that for every $f$, starting point, and $a$, and for all the arms that occur here, the potential of $\A_i(\tau)$ is at least $0.1\,\tau 8^iM^2\Delta'$, where
+$\Delta'\geq 0$ is the gradient drop of its last join.
+For $i=0$ this is the last number in~(\ref{e-eight}), with $E\geq 0.1\,\tau M^2$ and $\lambda\geq 1$.
+For $i\geq 1$, lemma~\ref{l-one-join}(d) shows that the potential is at least $5.5$ times the lower bound for
+$\A_{i-1}(1.5\tau)$, and $5.5\times 1.5\geq 8$.
+The arm that contains side join $i$ has index at least $l$ and $\tau\geq 0.01\delta$, and its potential is at most $2F_0$ for some $a$.
+Therefore
+\BEQ\label{e-theta}
+0\leq\Delta'_i\leq\theta, \qquad \theta=\frac{2000F_0}{\delta\,8^lM^2}.
+\EEQ
+
+\paragraph{One turn.}
+Fix $i$ with $0\leq i<k$.
+We let $\bar p$ and $\bar\Delta$ denote the chord and the gradient drop of right join $i$, and
+$\omega=\norm{\nabla f(z_i)}^2$.
+The joins main $i$, right $i$, and side $i$ have the same endpoint $z_i$, so lemma~\ref{l-support}(iv) gives
+\begin{eqnarray*}
+0.19\Delta_i-\epsilon_0~\leq&\omega-\norm{p_i}^2&\leq~0.22\Delta_i+\epsilon_0,\\
+0.19\bar\Delta-\epsilon_0~\leq&\omega-\norm{\bar p}^2&\leq~0.22\bar\Delta+\epsilon_0,\\
+0.19\Delta'_i-\epsilon_0~\leq&\omega-\norm{p'_i}^2&\leq~0.22\Delta'_i+\epsilon_0,
+\end{eqnarray*}
+and since the endpoint of main join $i+1$ is the joint of right join $i$, at which the squared gradient norm is $\omega+\bar\Delta$,
+\[
+0.19\Delta_{i+1}-\epsilon_0\leq\omega+\bar\Delta-\norm{p_{i+1}}^2\leq 0.22\Delta_{i+1}+\epsilon_0.
+\]
+All the gradient drops are at least $-\epsilon_0$.
+Since $y_i,z_i\in S_{i+1}$, lemma~\ref{l-pairs}(a) applies to main join $i$ and each of the other three joins, so
+$\ip{p_i}{\bar p}$, $\ip{p_i}{p_{i+1}}$, and $\ip{p_i}{p'_i}$ are within $3\epsilon_0$ of
+$\norm{p_i}^2$.
+
+First, $\norm{\bar p}^2\geq 2\ip{p_i}{\bar p}-\norm{p_i}^2\geq\norm{p_i}^2-6\epsilon_0$, so
+\[
+0.19\bar\Delta\leq\omega-\norm{\bar p}^2+\epsilon_0\leq\omega-\norm{p_i}^2+7\epsilon_0\leq 0.22\Delta_i+8\epsilon_0,
+\]
+which implies $\bar\Delta\leq 1.2\Delta_i+50\epsilon_0$.
+Next, lemma~\ref{l-pairs}(c), for right join $i$ and main join $i+1$, gives $\norm{\bar p}^2\leq\norm{p_{i+1}}^2+4\epsilon_0$, so
+\[
+0.19\Delta_{i+1}\leq\omega+\bar\Delta-\norm{p_{i+1}}^2+\epsilon_0
+\leq\bar\Delta+\omega-\norm{\bar p}^2+5\epsilon_0\leq 1.22\bar\Delta+6\epsilon_0,
+\]
+which implies $\Delta_{i+1}\leq 6.5\bar\Delta+40\epsilon_0$.
+Combining the two,
+\BEQ\label{e-turn-a}
+\Delta_{i+1}\leq 8\Delta_i+500\epsilon_0.
+\EEQ
+For the distance between the two main chords we have
+\begin{eqnarray}
+\norm{p_{i+1}-p_i}^2&=&\norm{p_{i+1}}^2-\norm{p_i}^2-2\left(\ip{p_i}{p_{i+1}}-\norm{p_i}^2\right)\nonumber\\
+&\leq&\left(\omega+\bar\Delta+2\epsilon_0\right)-\left(\omega-0.22\Delta_i-\epsilon_0\right)+6\epsilon_0\nonumber\\
+&\leq& 2\Delta_i+100\epsilon_0.\label{e-turn-b}
+\end{eqnarray}
+Finally, $\norm{p'_i-p_i}^2$ is within $6\epsilon_0$ of
+$\norm{p'_i}^2-\norm{p_i}^2=(\omega-\norm{p_i}^2)-(\omega-\norm{p'_i}^2)$, and $0\leq\Delta_i'\leq\theta$, so
+\BEQ\label{e-turn-c}
+0.19\Delta_i-0.22\theta-10\epsilon_0\leq\norm{p'_i-p_i}^2\leq 0.22\Delta_i+10\epsilon_0.
+\EEQ
+
+\paragraph{Size of the errors.}
+From~(\ref{e-eps0}) and~(\ref{e-theta}), with $l=100k$ and $\delta=10^{-100k}$,
+\[
+\frac{\epsilon_0}{\theta}=\frac{\delta\,8^l}{10}=\frac{(0.8)^{100k}}{10}, \qquad
+\frac{\theta}{\Delta_k}=4\times 10^4\,(6\times 4.2025)^k\left(\frac{\rho^2}{8}\right)^{100k}.
+\]
+Since $(0.8)^{100}<10^{-9}$ and $(\rho^2/8)^{100}<10^{-13}$, this gives, for all $k\geq 1$,
+\BEQ\label{e-sizes}
+1000(k+1)\,\epsilon_0\leq\theta, \qquad 100\times 9^k\,\theta\leq\Delta_k.
+\EEQ
+We claim that $\Delta_i\geq 100\times 9^i\,\theta$ for $i=0,\ldots,k$.
+For $i=k$ this is the second inequality in~(\ref{e-sizes}).
+If it holds for $i+1$, then by~(\ref{e-turn-a}) and $500\epsilon_0\leq\theta$,
+$\Delta_i\geq(900\times 9^i\,\theta-\theta)/8\geq 100\times 9^i\,\theta$.
+
+So for all $i$ we have $\Delta_i\geq 100\theta\geq 10^5(k+1)\epsilon_0>0$, and $a_i=\Delta_i^{1/2}$ is well defined and positive.
+We now verify the conditions in the lemma, with $\epsilon=3\epsilon_0$.
+From~(\ref{e-turn-a}), $a_{i+1}^2\leq 9a_i^2$.
+Clearly $a_i^2\geq 100k\epsilon$.
+From~(\ref{e-turn-c}), $\frac19a_i^2\leq\norm{p'_i-p_i}^2\leq a_i^2$.
+From~(\ref{e-turn-b}), $\norm{p_{i+1}-p_i}^2\leq 4a_i^2$.
+This gives~(\ref{e-cond-size}) and~(\ref{e-cond-move}).
+For $j<i$ the points $y_j$ and $z_j$ are in $S_i$ and in $S_{i+1}$, and for $j=i$ they are in $S_{i+1}$.
+So~(\ref{e-cond-pair}) follows from lemma~\ref{l-pairs}(a), applied to main join $j$ and either main join $i$ or side join $i$.
+(For $\ip{p_i}{p_i}$ there is nothing to prove.)
+The endpoint of side join $j$ is $z_j$, so~(\ref{e-cond-side}) follows from lemma~\ref{l-pairs}(b), applied to side join $j$ and either main join $i$ or side join $i$.
+This completes the proof.
+
+\subsection{Proof of lemma~\ref{l-growth}}
+
+We say that an index $i\in\{0,\ldots,k-1\}$ is \emph{fast} if
+\[
+a_0+\cdots+a_{i-1}\leq 10a_i.
+\]
+The index $0$ is fast.
+
+\paragraph{Growth happens at the fast indices.}
+Let $\Sigma_i=a_0+\cdots+a_{i-1}$ for $1\leq i\leq k$, so $\Sigma_1=a_0$.
+For $1\leq i\leq k-1$, if $i$ is not fast then $\Sigma_{i+1}=\Sigma_i+a_i<1.1\,\Sigma_i$, and if $i$ is fast then
+$\Sigma_{i+1}\leq\Sigma_i+3a_{i-1}\leq 4\Sigma_i$.
+So if $m$ is the number of fast indices, $\Sigma_k\leq a_0(1.1)^k4^m$, and
+$a_k\leq 3a_{k-1}\leq 3\Sigma_k$ gives
+\[
+a_k\leq 3a_0(1.1)^k4^m.
+\]
+It remains to show that $m\leq 1.4\times 10^6d$.
+
+\paragraph{Directions at the fast indices.}
+Let $i_1<\cdots<i_m$ be the fast indices, and define, for $r=1,\ldots,m$,
+\[
+w_r=p'_{i_r}-p_{i_r}, \qquad v_r=p_{i_r}-p_0, \qquad b_r=a_{i_r}.
+\]
+By~(\ref{e-cond-size}), $\frac13b_r\leq\norm{w_r}\leq b_r$, and by~(\ref{e-cond-move}) and since $i_r$ is fast,
+\[
+\norm{v_r}\leq 2(a_0+\cdots+a_{i_r-1})\leq 20b_r\leq 60\norm{w_r}.
+\]
+For $q\leq r$ the conditions~(\ref{e-cond-pair}) give
+\BEQ\label{e-wv}
+\ip{w_r}{v_q}=\ip{p'_{i_r}}{p_{i_q}}-\ip{p_{i_r}}{p_{i_q}}-\ip{p'_{i_r}}{p_0}+\ip{p_{i_r}}{p_0}\leq 4\epsilon,
+\EEQ
+since each of the first two terms is within $\epsilon$ of $\norm{p_{i_q}}^2$ and each of the last two is within
+$\epsilon$ of $\norm{p_0}^2$, and similarly
+\BEQ\label{e-vv}
+\ip{v_q}{v_r}-\norm{v_q}^2=\left(\ip{p_{i_q}}{p_{i_r}}-\norm{p_{i_q}}^2\right)
+-\left(\ip{p_0}{p_{i_r}}-\norm{p_0}^2\right)+\left(\ip{p_0}{p_{i_q}}-\norm{p_0}^2\right)\leq 3\epsilon.
+\EEQ
+For $q<r$ and $x=p_{i_r}$ or $x=p'_{i_r}$, the conditions~(\ref{e-cond-pair}) and~(\ref{e-cond-side}) give
+\begin{eqnarray*}
+\ip{w_q}{x-p_0}&=&\ip{p'_{i_q}}{x}-\ip{p_{i_q}}{x}-\ip{p'_{i_q}}{p_0}+\ip{p_{i_q}}{p_0}
+\;\leq\;\norm{p'_{i_q}}^2-\norm{p_{i_q}}^2+4\epsilon\\
+&=&\norm{w_q}^2+2\left(\ip{p_{i_q}}{p'_{i_q}}-\norm{p_{i_q}}^2\right)+4\epsilon\;\leq\;\norm{w_q}^2+6\epsilon.
+\end{eqnarray*}
+With $x=p_{i_r}$ and with $x=p'_{i_r}=p_{i_r}+w_r$, respectively, this is
+\BEQ\label{e-wwv}
+\ip{w_q}{v_r}\leq\norm{w_q}^2+6\epsilon, \qquad \ip{w_q}{w_r}+\ip{w_q}{v_r}\leq\norm{w_q}^2+6\epsilon.
+\EEQ
+
+\paragraph{A bound on the number of directions.}
+We normalize, with $\tilde w_r=w_r/\norm{w_r}$ and $\tilde v_r=v_r/\norm{w_r}$, so $\norm{\tilde w_r}=1$ and
+$\norm{\tilde v_r}\leq 60$.
+Since $b_r^2\geq 100k\epsilon\geq 100m\epsilon$ for all $r$, we have
+\[
+\frac{\epsilon}{\norm{w_q}\norm{w_r}}\leq\frac{9\epsilon}{b_qb_r}\leq\frac{0.09}m, \qquad
+\frac{\norm{w_q}}{\norm{w_r}}\leq\frac{3b_q}{b_r}.
+\]
+Dividing~(\ref{e-wv})--(\ref{e-wwv}) by $\norm{w_q}\norm{w_r}$, and using $\norm{v_q}^2\leq 3600\norm{w_q}^2$, we
+obtain, with
+\[
+K_{qr}=10800\,\frac{b_q}{b_r}+\frac1m,
+\]
+that for $q<r$
+\[
+\ip{\tilde w_r}{\tilde v_q}\leq\frac1m, \qquad
+\ip{\tilde v_q}{\tilde v_r}\leq K_{qr}, \qquad
+\ip{\tilde w_q}{\tilde v_r}\leq K_{qr}, \qquad
+\ip{\tilde w_q}{\tilde w_r}+\ip{\tilde w_q}{\tilde v_r}\leq K_{qr},
+\]
+and $\ip{\tilde w_r}{\tilde v_r}\leq 1$.
+
+Consider the sum
+\[
+Q=\sum_{q,r=1}^m\left(\ip{\tilde w_q}{\tilde w_r}^2+\ip{\tilde w_q+2\tilde v_q}{\tilde w_r+2\tilde v_r}\right).
+\]
+A diagonal term is at most $1+1+4+4\times 3600\leq 14406$.
+For a term with $q<r$, let $\xi=\ip{\tilde w_q}{\tilde w_r}$, which is between $-1$ and $1$.
+The term is
+\[
+\left(\xi^2+\xi+2\ip{\tilde w_q}{\tilde v_r}\right)+2\ip{\tilde v_q}{\tilde w_r}+4\ip{\tilde v_q}{\tilde v_r}
+\leq 2K_{qr}+\frac2m+4K_{qr},
+\]
+where we use that $\xi^2+\xi$ is at most $0$ if $\xi\leq 0$ and at most $2\xi$ if $\xi\geq 0$.
+The fast index $i_r$ satisfies $b_1+\cdots+b_{r-1}\leq a_0+\cdots+a_{i_r-1}\leq 10b_r$, so
+\[
+\sum_{q=1}^{r-1}K_{qr}\leq 108000+1\leq 110000, \quad r=1,\ldots,m.
+\]
+Counting each pair twice, $Q\leq m\left(14406+2(6\times 110000+2)\right)\leq 1.4\times 10^6m$.
+
+On the other hand, the second part of $Q$ is $\norm{\sum_r(\tilde w_r+2\tilde v_r)}^2\geq 0$.
+The first part is at least $m^2/d$:
+the positive semidefinite matrix $W=\sum_r\tilde w_r\tilde w_r^T\in\reals^{d\times d}$ has trace $m$, so the sum of the squares of its
+$d$ eigenvalues, which is $\sum_{q,r}\ip{\tilde w_q}{\tilde w_r}^2$, is at least $m^2/d$.
+We conclude that $m^2/d\leq 1.4\times 10^6m$, \ie, $m\leq 1.4\times 10^6d$.

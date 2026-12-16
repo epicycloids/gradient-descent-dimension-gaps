@@ -1,0 +1,128 @@
+\section{Smooth convex functions}\label{s-prelim}
+
+In this section we review some facts about the functions in $\F_d$, and set up the notation that we use in
+the two proofs.
+
+\subsection{Gradient steps and proximal steps}
+
+A function $f\in\F_d$ satisfies
+\BEQ\label{e-coco}
+f(y)\geq f(x)+\ip{\nabla f(x)}{y-x}+\frac12\norm{\nabla f(y)-\nabla f(x)}^2, \quad x,y\in\reals^d.
+\EEQ
+(To see this, let $v=\nabla f(x)-\nabla f(y)$, and combine the lower bound
+$f(y+v)\geq f(x)+\ip{\nabla f(x)}{y+v-x}$, from convexity, with the upper bound
+$f(y+v)\leq f(y)+\ip{\nabla f(y)}{v}+\frac12\norm{v}^2$, from the Lipschitz condition.)
+It will be convenient to write this inequality in terms of the points that are reached by a gradient
+step of length one.
+For $x\in\reals^d$ we define
+\BEQ\label{e-plus}
+x^+=x-\nabla f(x), \qquad \varphi(x)=f(x)-\frac12\norm{\nabla f(x)}^2.
+\EEQ
+(We do not show the dependence of $x^+$ and $\varphi$ on $f$.)
+For $z,a\in\reals^d$, a short calculation shows that
+\[
+\varphi(a)-\varphi(z)-\ip{\nabla f(z)}{a^+-z^+}
+=f(a)-f(z)-\ip{\nabla f(z)}{a-z}-\frac12\norm{\nabla f(a)-\nabla f(z)}^2,
+\]
+so~(\ref{e-coco}) can be expressed as
+\BEQ\label{e-D}
+D(z,a)=\varphi(a)-\varphi(z)-\ip{\nabla f(z)}{a^+-z^+}\geq 0, \quad z,a\in\reals^d.
+\EEQ
+This has a simple interpretation.
+Every $f\in\F_d$ is the Moreau envelope of a (closed, possibly extended-valued) convex function $\psi$,
+\[
+f(x)=\inf_z\left(\psi(z)+\frac12\norm{x-z}^2\right),
+\]
+and then $x^+=\prox_\psi(x)$ is the minimizer, $\varphi(x)=\psi(x^+)$, and $\nabla f(x)=x-x^+$ is a
+subgradient of $\psi$ at $x^+$.
+(See, \eg, \cite{PB14,RY22}.)
+Thus~(\ref{e-D}) is the subgradient inequality for $\psi$, and $D(z,a)$ is the amount by which $\psi(a^+)$
+exceeds the affine lower bound on $\psi$ that is tight at $z^+$.
+
+\subsection{Functions from subgradients}
+
+In the lower bound we go in the other direction.
+We construct a list of subgradients of an unknown convex function $\psi$, and then define
+$f$ as a Moreau envelope.
+Let $\eta>0$.
+By a \emph{subgradient datum} we mean a quadruple $(z,g,\alpha,\beta)$, with $z,g\in\reals^d$ and
+$\alpha,\beta\in\reals$, that satisfies
+\BEQ\label{e-datum}
+\ip{g}{z}=\alpha+\beta.
+\EEQ
+Here $z$ is a point, $g$ a subgradient of $\psi$ at $z$, $\alpha$ is the value $\psi(z)$, and $\beta$ is
+the value $\psi^*(g)$ of the conjugate function; (\ref{e-datum}) is the condition for equality in the
+Fenchel--Young inequality.
+We say that a set $\D$ of data is \emph{consistent} if it contains the zero datum $(0,0,0,0)$ and
+\BEQ\label{e-consistent}
+\ip{g}{z'}\leq \beta+\alpha' \quad \mbox{for all } (z,g,\alpha,\beta),\,(z',g',\alpha',\beta')\in\D.
+\EEQ
+The point $x=z+\eta g$ is the \emph{query point} of the datum.
+
+\begin{lemma}\label{l-realize}
+Let $\D$ be a consistent set of data, let $t\geq 1/\eta$, and let $h\in\reals^N$.
+Suppose $(z_k,g_k,\alpha_k,\beta_k)\in\D$, $k=0,\ldots,N$, are data whose query points $x_k=z_k+\eta g_k$ satisfy
+\BEQ\label{e-data-path}
+x_k=x_{k-1}-\frac{h_k}{t}\,g_{k-1}, \quad k=1,\ldots,N,
+\EEQ
+and $x_0\neq 0$.
+Then $W_d(h)\geq \alpha_N/(t\norm{x_0}^2)$.
+\end{lemma}
+
+\begin{proof}
+Consider the finitely many data $(z_k,g_k,\alpha_k,\beta_k)$, $k=0,\ldots,N$, and the zero datum, and let
+\[
+\psi(z)=\max\left\{0,~\max_{0\leq k\leq N}\left(\ip{g_k}{z}-\beta_k\right)\right\}, \qquad
+\hat f(x)=\min_z\left(\psi(z)+\frac{1}{2\eta}\norm{x-z}^2\right).
+\]
+By~(\ref{e-consistent}), no term in the maximum that defines $\psi(z_k)$ exceeds $\alpha_k$, and
+by~(\ref{e-datum}) the $k$th affine function attains this value, so $\psi(z_k)=\alpha_k$ and
+$g_k\in\partial\psi(z_k)$.
+Similarly $\psi(0)=0$, since $\beta_k\geq 0$ by~(\ref{e-consistent}) with the zero datum.
+The optimality condition for the minimization over $z$, with $x=x_k$, is
+$0\in\partial\psi(z)+(z-x_k)/\eta$, which holds for $z=z_k$.
+Therefore $\nabla\hat f(x_k)=(x_k-z_k)/\eta=g_k$, and
+$\hat f(x_k)=\alpha_k+\eta\norm{g_k}^2/2\geq\alpha_k$.
+In the same way, $\hat f(0)=0$, and this is the minimum value since $\psi\geq 0$.
+The gradient of $\hat f$ is Lipschitz continuous with constant $1/\eta\leq t$.
+
+Let $\sigma=\norm{x_0}$ and define $f(x)=\hat f(\sigma x)/(t\sigma^2)$, which is in $\F_d$ and is minimized at
+$0$ with value $0$.
+We have $\nabla f(x_k/\sigma)=g_k/(t\sigma)$, so by~(\ref{e-data-path}) gradient descent with
+schedule $h$, starting from $x_0/\sigma$, generates the iterates $x_k/\sigma$.
+The starting point has norm one, and
+$f(x_N/\sigma)\geq\alpha_N/(t\sigma^2)$.
+\end{proof}
+
+Lemma~\ref{l-realize} reduces the lower bound to a bookkeeping problem: find a consistent set of data that
+contains a trajectory with the prescribed steps, a final value $\alpha_N$ that is not too small, and a
+starting point $x_0$ that is very close to the minimizer.
+
+\subsection{Quadratic functions}
+
+We will also need the following bound, which is obtained from quadratic functions.
+
+\begin{lemma}\label{l-cheb}
+Let $q$ be a polynomial of degree at most $m$ with $q(0)=1$.
+Then
+\[
+\max_{0\leq u\leq 1} u\,q(u)^2\geq \frac{1}{(2m+1)^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose the maximum is smaller than $1/(2m+1)^2$.
+Then there is a number $\kappa>(2m+1)^2$ with $\kappa u\,q(u)^2\leq 1$ for $0\leq u\leq 1$.
+The polynomial $p(y)=1-2\kappa uq(u)^2$, with $u=(1-y)/2$, has degree at most $2m+1$ and satisfies
+$|p(y)|\leq 1$ for $|y|\leq 1$.
+Its derivative at $y=1$, \ie, at $u=0$, is $\kappa q(0)^2=\kappa>(2m+1)^2$, which
+contradicts Markov's inequality for polynomials, $|p'(1)|\leq(2m+1)^2\max_{|y|\leq 1}|p(y)|$.
+\end{proof}
+
+The function $f(x)=ux^2/2$ with $0\leq u\leq 1$ is in $\F_1$, and gradient descent
+from $x_0=1$ gives $x_N=\prod_{k=1}^N(1-h_ku)$, a polynomial in $u$ of degree at most $N$ with value $1$ at
+$u=0$.
+Lemma~\ref{l-cheb} therefore shows that
+\BEQ\label{e-quad}
+W_d(h)\geq \frac{1}{2(2N+1)^2}, \quad h\in\reals^N, \quad d\geq 1.
+\EEQ

@@ -1,0 +1,487 @@
+\section{A better schedule in fixed dimension}\label{s-upper}
+
+In this section we prove the upper bound in theorem~\ref{t-main}.
+All schedules in this section are nonnegative.
+
+\subsection{Primitive schedules}
+
+For a schedule $h$ with $m\geq 0$ steps we refer to $C=1+\ones^Th$ as its \emph{augmented sum}.
+(It is the sum of the stepsizes when a final step of length one is included.)
+For $f\in\F_d$, points $u,z,a\in\reals^d$, and $C\geq 1$, we define
+\BEQ\label{e-Phi}
+\Phi_C(u,z;a)=\norm{u-a^+}^2-\norm{z-a^+}^2-(C^2-1)\norm{\nabla f(z)}^2
+-2(C-1)\left(\varphi(z)-\varphi(a)\right).
+\EEQ
+We think of $u$ as the starting point of a schedule with augmented sum $C$, $z$ as its final iterate, and
+$a$ as a point to which we compare.
+
+\begin{definition}\label{d-primitive}
+A nonnegative schedule $h$ with augmented sum $C$ is \emph{primitive in dimension $d$} if
+for every $f\in\F_d$, every starting point $x_0\in\reals^d$, and every $a\in\reals^d$, we have
+$\Phi_C(x_0,x_m;a)\geq 0$, where $x_m$ is the final iterate.
+\end{definition}
+
+The empty schedule ($m=0$) has $C=1$ and $z=u$, so it is primitive, with $\Phi_1(u,u;a)=0$.
+When $a$ is a minimizer $x^\star$ we have $a^+=x^\star$ and $\varphi(a)=f(x^\star)$, and $\Phi_C\geq 0$
+is the inequality
+\[
+\norm{x_m-x^\star}^2+(C^2-C)\norm{\nabla f(x_m)}^2+2(C-1)\left(f(x_m)-f(x^\star)\right)\leq\norm{x_0-x^\star}^2.
+\]
+This is the inequality in the definition of an $s$-composable schedule by Grimmer, Shu, and Wang \cite{GSW26}, with rate $1/C$.
+(They also require that $\prod_i(h_i-1)=1/C$, which makes the inequality tight for $f(x)=x^2/2$, and they consider only $a=x^\star$.)
+The primitive schedules of Zhang and Jiang \cite{ZJ26}, from whom we take the name, satisfy a stronger inequality,
+with an additional nonnegative term for each step.
+We require the inequality only in dimension $d$, but for an arbitrary comparison point $a$, which we need when we join schedules.
+A primitive schedule has a performance guarantee that depends only on the sum of its stepsizes.
+
+\begin{lemma}\label{l-gap}
+If $h$ is primitive in dimension $d$ then
+\[
+W_d(h)=\frac{1}{2(2\,\ones^Th+1)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $f\in\F_d$ with minimizer $x^\star=0$ (without loss of generality), $\norm{x_0}\leq 1$, $z=x_m$,
+$g=\nabla f(z)$, and $C=1+\ones^Th$.
+From $\Phi_C(x_0,z;x^\star)\geq 0$ and $\varphi(z)=f(z)-\norm{g}^2/2$ we obtain
+\[
+2(C-1)\left(f(z)-f(x^\star)\right)\leq 1-\norm{z}^2-(C^2-C)\norm{g}^2.
+\]
+The inequality~(\ref{e-coco}) with $x=z$ and $y=x^\star$ is $f(z)-f(x^\star)\leq \ip{g}{z}-\norm{g}^2/2$.
+We multiply it by $2C$ and add it to the one above, to get
+\[
+(4C-2)\left(f(z)-f(x^\star)\right)\leq 1-\norm{z}^2+2C\ip{g}{z}-C^2\norm{g}^2=1-\norm{z-Cg}^2\leq 1.
+\]
+Since $4C-2=2(2\,\ones^Th+1)$, this shows that $W_d(h)$ is at most the number in the lemma.
+The opposite inequality is~(\ref{e-huber}).
+\end{proof}
+
+By lemma~\ref{l-gap}, to find a good schedule it suffices to find a primitive schedule with a large sum.
+We will see in \S\ref{s-tree} that in fixed dimension this sum can grow faster than $N^s$.
+
+\subsection{Joining two schedules}
+
+Let $h$ and $h'$ be schedules with augmented sums $A$ and $B$, and let $b>0$.
+The \emph{join} of $h$ and $h'$ with connecting step $1+b$ is the schedule $(h,\,1+b,\,h')$.
+Its augmented sum is
+\[
+C=A+B+b.
+\]
+Suppose we run gradient descent with the joined schedule, starting from $u$.
+Let $y$ be the iterate just before the connecting step, and $z$ the final iterate.
+We refer to $y$ as the \emph{joint} and to $z$ as the \emph{endpoint} of the join.
+The connecting step takes $y$ to $y-(1+b)\nabla f(y)=y^+-b\nabla f(y)$, which is the starting
+point of $h'$.
+For the join with given $f$ and $u$, we write
+\[
+L(a)=\Phi_A(u,y;a),\qquad R(a)=\Phi_B(y^+-b\nabla f(y),z;a), \qquad T(a)=\Phi_C(u,z;a)
+\]
+for the left, right, and total potential, and
+\BEQ\label{e-rates}
+\lambda=\frac{A+b}{B-b}, \qquad E=AB-b(A+B+b), \qquad \Delta=\norm{\nabla f(y)}^2-\norm{\nabla f(z)}^2.
+\EEQ
+The weight $\lambda$, which is defined when $b\neq B$, and the \emph{defect} $E$ depend only on the three augmented sums.
+The \emph{gradient drop} $\Delta$ depends on the function.
+
+\begin{lemma}\label{l-join}
+If $0<b<B$, then for every $f\in\F_d$ and $u,a\in\reals^d$,
+\[
+T(a)=L(a)+R(a)+2(1+b)D(y,a)+\lambda\Big(R(y)+R(z)+2bD(y,z)+2D(z,y)+E\Delta\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+We write $g=\nabla f(y)$, $\gamma=\nabla f(z)$, and $v=y^+-z^+$.
+From the definitions~(\ref{e-Phi}) and~(\ref{e-D}),
+\begin{eqnarray*}
+R(z)&=&\norm{v-bg}^2-B^2\norm{\gamma}^2,\\
+R(y)&=&b^2\norm{g}^2-\norm{v-\gamma}^2-(B^2-1)\norm{\gamma}^2+2(B-1)(\varphi(y)-\varphi(z)),\\
+D(y,z)&=&\ip{g}{v}-(\varphi(y)-\varphi(z)), \qquad
+D(z,y)\;=\;\varphi(y)-\varphi(z)-\ip{\gamma}{v}.
+\end{eqnarray*}
+(In the first line we use $z-z^+=\gamma$, and in the second $y^+-z=v-\gamma$.)
+It follows that
+\begin{eqnarray}
+R(z)+2bD(y,z)&=&\norm{v}^2+b^2\norm{g}^2-B^2\norm{\gamma}^2-2b(\varphi(y)-\varphi(z)), \label{e-one}\\
+R(y)+2D(z,y)&=&-\norm{v}^2+b^2\norm{g}^2-B^2\norm{\gamma}^2+2B(\varphi(y)-\varphi(z)).\label{e-two}
+\end{eqnarray}
+Adding these, the last factor in the identity to be proved is
+\[
+(2b^2+E)\norm{g}^2-(2B^2+E)\norm{\gamma}^2+2(B-b)(\varphi(y)-\varphi(z)).
+\]
+From $E=AB-b(A+B+b)$ we have $2b^2+E=(B-b)(A-b)$ and $2B^2+E=(B-b)(C+B)$, so
+multiplying by $\lambda$ gives
+\[
+(A+b)\Big((A-b)\norm{g}^2-(C+B)\norm{\gamma}^2+2(\varphi(y)-\varphi(z))\Big).
+\]
+On the other hand, in $T(a)-L(a)-R(a)$ the terms $\norm{u-a^+}^2$ and $\norm{z-a^+}^2$ cancel, and
+\begin{eqnarray*}
+T(a)-L(a)-R(a)&=&\norm{y-a^+}^2-\norm{y^+-bg-a^+}^2+(A^2-1)\norm{g}^2-(C^2-B^2)\norm{\gamma}^2\\
+&&{}+2(A-1)(\varphi(y)-\varphi(a))-2(A+b)(\varphi(z)-\varphi(a)).
+\end{eqnarray*}
+Since $y=y^++g$, the first two terms are $2(1+b)\ip{g}{y^+-a^+}+(1-b^2)\norm{g}^2$.
+Subtracting $2(1+b)D(y,a)=2(1+b)(\varphi(a)-\varphi(y)+\ip{g}{y^+-a^+})$ removes the inner product and
+the value $\varphi(a)$, and leaves
+\[
+(A^2-b^2)\norm{g}^2-(C^2-B^2)\norm{\gamma}^2+2(A+b)(\varphi(y)-\varphi(z)).
+\]
+Since $C-B=A+b$, the two expressions are equal.
+\end{proof}
+
+The join lemma has an immediate consequence.
+If $h$ and $h'$ are primitive, then every term on the right is nonnegative, except possibly the last
+one.
+For given $A$ and $B$ there is exactly one $b>0$ for which $E=0$, the positive root of $b^2+(A+B)b=AB$.
+We call it the \emph{balanced} connecting step for the two parts.
+It satisfies $b=AB/C<B$, so the lemma applies, and the join with the balanced connecting step is also primitive.
+If the connecting step is shorter than balanced then $E>0$, and since $\Delta\geq 0$ when $h'$ is primitive
+(by the identity~(\ref{e-id-drop}) in appendix~\ref{s-app-upper}), the join is again primitive.
+If it is longer then $E<0$, and the argument fails.
+
+\subsection{The silver schedule}\label{s-silver}
+
+Suppose $h$ is primitive with augmented sum $A$, and we join it with itself, so $A=B$.
+Then $E=A^2-b(2A+b)$, so the balanced connecting step is $b=(\sqrt 2-1)A=(\rho-2)A$, which gives $C=2A+b=\rho A$.
+We refer to this as a \emph{silver join}; for a silver join $\lambda=(1+b/A)/(1-b/A)=\rho$.
+So if $h$ is primitive with $n-1$ steps and augmented sum $A$, then the silver join
+$(h,\,1+(\rho-2)A,\,h)$ is primitive with $2n-1$ steps and augmented sum $\rho A$.
+Starting from the empty schedule, with $n=1$ and $A=1$, we obtain $(\sqrt 2)$,
+$(\sqrt 2,2,\sqrt 2)$, and so on.
+This is the silver stepsize schedule.
+After $m$ silver joins it has $2^m-1$ steps and augmented sum $\rho^m$, so from lemma~\ref{l-gap}
+its worst-case gap is $1/(4\rho^m-2)$.
+
+It matters that we stop after $2^m-1$ steps.
+Kornowski and Shamir \cite[Corollary~4]{KS24} showed that no bound that converges to zero holds after every number of steps of the infinite sequence
+$\sqrt 2,2,\sqrt 2,2+\sqrt 2,\ldots$.
+We can see this from a simple calculation.
+For $f(x)=x^2/2$ and $x_0=1$, a step of length $h_k$ multiplies the iterate by $1-h_k$.
+Let $P_m$ be the iterate after the first $2^m-1$ steps.
+The next step in the sequence has length $1+(\rho-2)\rho^m=1+\rho^{m-1}$, so $|P_{m+1}|=\rho^{m-1}P_m^2$, and since $P_0=1$ it follows that $|P_m|=\rho^{-m}$.
+One step later the iterate is $\rho^{m-1}\rho^{-m}=\rho^{-1}$ in absolute value, for every $m$.
+So for the first $N=2^m$ terms of the sequence, the worst-case gap does not converge to zero as $m$ grows.
+
+Each time the number of steps (plus one) is doubled, the augmented sum is multiplied by $\rho$.
+This is the silver rate.
+To improve on it we need to gain, every now and then, a factor larger than one in the augmented sum.
+
+\subsection{What a perturbation costs}\label{s-cost}
+
+We now consider joins that are close to a silver join.
+We express the three augmented sums as
+\BEQ\label{e-perturbed-sums}
+A=X(1+\alpha\delta), \qquad B=X(1+\beta\delta), \qquad C=\rho X(1+\gamma\delta),
+\EEQ
+where $X>0$, $0<\delta\leq 10^{-5}$, and $|\alpha|,|\beta|,|\gamma|\leq 5$.
+We refer to $\alpha\delta$, $\beta\delta$, and $\gamma\delta$ as the (relative) \emph{excess} of the left
+part, the right part, and the total.
+
+\begin{lemma}\label{l-near-silver}
+If~(\ref{e-perturbed-sums}) holds and $B\geq 1$, then $0.41B\leq b\leq 0.42B$,
+$2.3\leq\lambda\leq 2.45$, and
+\[
+\left|E-(\rho+1)(\alpha+\beta-2\gamma)\delta X^2\right|\leq 0.01\,\delta X^2.
+\]
+If in addition $0.04\leq\alpha+\beta-2\gamma\leq 2$, then $0.1\,\delta X^2\leq E\leq 0.01B^2$.
+\end{lemma}
+
+\begin{proof}
+We have $b=C-A-B=X\left(\rho-2+(\rho\gamma-\alpha-\beta)\delta\right)$, where $|\rho\gamma-\alpha-\beta|\leq 23$
+and $\rho-2=0.41421\ldots$.
+Since $A$ and $B$ are within $5\times 10^{-5}X$ of $X$, the bounds on $b/B$ and $\lambda$ follow.
+Substituting~(\ref{e-perturbed-sums}) into $E=AB+(A+B)C-C^2$ and using $\rho^2=2\rho+1$, the constant
+terms cancel, and
+\[
+E=(\rho+1)(\alpha+\beta-2\gamma)\delta X^2+\left(\alpha\beta+\rho\gamma(\alpha+\beta-\rho\gamma)\right)\delta^2X^2.
+\]
+The second coefficient is at most $25+12.1\times 22.1\leq 400$ in absolute value, and $400\delta\leq 0.01$.
+For the last statement, $0.04(\rho+1)-0.01\geq 0.1$ and $\left(2(\rho+1)+0.01\right)\delta X^2\leq 0.01B^2$.
+\end{proof}
+
+The lemma shows how the defect is related to the sums.
+To first order, $E$ is proportional to the average excess of the two parts minus the excess of the total.
+If all connecting steps were balanced there would be no gain:
+for $E=0$, $C=\frac12(A+B+((A+B)^2+4AB)^{1/2})$ is an increasing function of $A$ and $B$, homogeneous of degree one, and equal to $\rho X$ for
+$A=B=X$, so the excess of the total is between the excesses of the two parts.
+With a connecting step that is shorter than balanced it is even smaller.
+To gain we must have $E<0$ in some joins.
+The next lemma shows what happens then.
+
+\begin{lemma}\label{l-one-join}
+Consider a join with $B\geq 1$, $0.41B\leq b\leq 0.42B$, and $2.3\leq\lambda\leq 2.45$, and
+suppose $F_L,F_R\geq 0$ are numbers with $L(a)\geq -F_L$ and $R(a)\geq -F_R$ for all $a$.
+\begin{enumerate}[label=(\alph*)]
+\item We have $B^2\Delta\geq -F_R$.
+\item If $0\leq E\leq 0.01B^2$, then with $F=F_L+6F_R$, for every $a$, the number $T(a)+F$ is at least as
+large as each of
+\BEQ\label{e-eight}
+0,\quad L(a),\quad R(a),\quad R(y),\quad R(z),\quad bD(y,a),\quad bD(y,z),\quad D(z,y),\quad \lambda E\Delta.
+\EEQ
+\item If $E<0$ and $F_L=F_R=0$, then for every $a$ the number $T(a)+F$, with $F=\lambda|E|\Delta\geq 0$, is at least
+as large as each of the first eight numbers in~(\ref{e-eight}).
+\item If $0\leq E\leq 0.01B^2$, $F_L=0$, and $R(a)\geq H\geq 0$ for all $a$, then $T(a)\geq 5.5H$ for all $a$.
+\end{enumerate}
+\end{lemma}
+
+The proof is in appendix~\ref{s-app-upper}.
+Parts (b) and (c) say that a join costs at most $F$: the total potential is at least $-F$, and
+$T(a)+F$ bounds all the quantities that appear in the join lemma.
+In part (b) the cost is inherited from the parts.
+In part (c), where the connecting step is longer than balanced, there is a new cost, proportional to the gradient drop.
+The last number in~(\ref{e-eight}) is what makes it possible to recover such a cost: in a join with $E>0$,
+the total potential pays for its own gradient drop.
+
+\subsection{The perturbed schedule}\label{s-tree}
+
+\begin{figure}
+\begin{center}
+\begin{tikzpicture}[
+  nd/.style={draw,rounded corners=2pt,minimum height=5.5mm,inner sep=2.5pt,font=\footnotesize},
+  hot/.style={nd,fill=black!12},
+  ar/.style={-},
+  scale=1]
+\node[hot] (T2) at (0,0) {$\T_k(\delta)$};
+\node[nd] (S1) at (-2.0,-1.0) {silver};
+\node[hot] (R2) at (2.0,-1.0) {$\Rt_k(\delta)$};
+\node[hot] (T1) at (0.2,-2.2) {$\T_{k-1}(\delta_1)$};
+\node[nd] (A2) at (4.6,-2.2) {arm};
+\node[nd] (A21) at (3.9,-3.2) {silver};
+\node[nd] (A22) at (5.7,-3.2) {arm};
+\node[font=\footnotesize] (A23) at (6.5,-4.1) {$\ddots$};
+\node[nd] (S2) at (-1.8,-3.2) {silver};
+\node[hot] (R1) at (1.5,-3.4) {$\Rt_{k-1}(\delta_1)$};
+\node[font=\footnotesize] (dots) at (0.3,-4.45) {$\vdots$};
+\node[nd] (A1) at (3.1,-4.5) {arm};
+\node[hot] (T0) at (-0.6,-5.4) {$\T_0(\delta_k)$};
+\node[nd] (S3) at (-1.6,-6.5) {silver};
+\node[nd] (S4) at (0.4,-6.5) {silver};
+\draw[ar] (T2)--(S1); \draw[ar,very thick] (T2)--(R2);
+\draw[ar,very thick] (R2)--(T1); \draw[ar] (R2)--(A2);
+\draw[ar] (A2)--(A21); \draw[ar] (A2)--(A22); \draw[ar] (A22)--(A23);
+\draw[ar] (T1)--(S2); \draw[ar,very thick] (T1)--(R1);
+\draw[ar,very thick] (R1)--(dots); \draw[ar] (R1)--(A1);
+\draw[ar,very thick] (dots)--(T0);
+\draw[ar] (T0)--(S3); \draw[ar] (T0)--(S4);
+\end{tikzpicture}
+\end{center}
+\caption{The perturbed schedule as a binary tree of joins, with $\delta_i=(2.05)^{2i}\delta$.
+The left and right branches of a node are the two parts of the join.
+The main branch, drawn with thick lines, turns right and left $k$ times.
+Only the join at its bottom, $\T_0(\delta_k)$, has a connecting step that is longer than balanced.}\label{f-tree}
+\end{figure}
+
+We start from a schedule $h$ that is primitive in dimension $d$, with $n-1$ steps and augmented sum
+$M$.
+We will construct a schedule with more steps that is also primitive in dimension $d$, and whose augmented sum is larger than the
+one obtained by silver joins.
+We let $\Sv_i$ denote the schedule obtained from $h$ by $i$ silver joins, which has augmented sum
+\[
+M_i=\rho^iM.
+\]
+The construction has three parameters, the number of turns $k\geq 1$, the bottom level $l\geq 0$, and a (tiny)
+number $\delta>0$.
+It uses three families of schedules, each defined recursively by joins.
+To describe a join it suffices to give its two parts and its augmented sum, since this determines $b$.
+
+\begin{itemize}
+\item The \emph{arm} $\A_i(\tau)$, for $i\geq 0$, has augmented sum $M_{i+1}(1-\tau)$.
+It is the join of $\Sv_0$ and $\Sv_0$ for $i=0$, and of $\Sv_i$ and $\A_{i-1}(\frac32\tau)$ for $i\geq 1$.
+\item The \emph{right part} $\Rt_i(\delta)$, for $i\geq 1$, has augmented sum $M_{l+2i}(1+2.05\,\delta)$.
+It is the join of $\T_{i-1}(4.2025\,\delta)$ and $\A_{l+2i-2}(0.01\,\delta)$.
+\item The \emph{main part} $\T_i(\delta)$, for $i\geq 0$, has augmented sum $M_{l+2i+1}(1+\delta)$.
+It is the join of $\Sv_l$ and $\Sv_l$ for $i=0$, and of $\Sv_{l+2i}$ and $\Rt_i(\delta)$ for $i\geq 1$.
+\end{itemize}
+The perturbed schedule is $\T_k(\delta)$.
+Figure~\ref{f-tree} shows its structure.
+For the parameters that we will use, the augmented sums of all the right parts are at least one, since $M\geq 1$ and the only
+ones with negative excess are $\A_i(\tau)$ with sum $M_{i+1}(1-\tau)\geq\rho(1-\tau)$, and lemma~\ref{l-near-silver} then shows that
+$0.41B\leq b\leq 0.42B$ in every join.
+So the joins are well defined, and all the stepsizes are nonnegative.
+The two parts of each join have the same number of steps, so $\T_k(\delta)$ has
+$2^{2k+l+1}n-1$ steps, the same number as the silver schedule $\Sv_{2k+l+1}$.
+Its augmented sum is larger by the factor $1+\delta$.
+
+Table~\ref{t-joins} lists the excesses in each join.
+In all these joins except the one at the bottom of the main branch we have $\alpha+\beta-2\gamma>0$, \ie, the connecting step is
+shorter than balanced for the two parts.
+This is why the factor $2.05$ is larger than two, and the factor $\frac32$ is less than two.
+In the silver joins, from which the schedules $\Sv_i$ are built, it is balanced.
+(This does not mean that it is shorter than the step at the same position of the silver schedule.
+Since the right parts on the main branch are longer, the connecting steps on the main branch
+are all longer than the corresponding silver steps, and those in the arms are shorter.)
+Along the main branch the excess is multiplied by $2.05$ with each join, from $\delta$ at the
+root to $4.2025^k\delta$ at the bottom; the silver parts and the arms, which have no positive excess, dilute
+it on the way up.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{lllrrrr}
+\toprule
+Join & $X$ & Relative to & $\alpha$ & $\beta$ & $\gamma$ & $\alpha+\beta-2\gamma$\\
+\midrule
+$\T_0(\delta)$ & $M_l$ & $\delta$ & $0$ & $0$ & $1$ & $-2$\\
+$\T_i(\delta)$, $i\geq 1$ & $M_{l+2i}$ & $\delta$ & $0$ & $2.05$ & $1$ & $0.05$\\
+$\Rt_i(\delta)$, $i\geq 1$ & $M_{l+2i-1}$ & $\delta$ & $4.2025$ & $-0.01$ & $2.05$ & $0.0925$\\
+$\A_0(\tau)$ & $M$ & $\tau$ & $0$ & $0$ & $-1$ & $2$\\
+$\A_i(\tau)$, $i\geq 1$ & $M_i$ & $\tau$ & $0$ & $-1.5$ & $-1$ & $0.5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\caption{Excesses in the joins of the perturbed schedule, in the notation of~(\ref{e-perturbed-sums}).}\label{t-joins}
+\end{table}
+
+\begin{proposition}\label{p-tree}
+Let $h$ be a schedule that is primitive in dimension $d$, with $n-1$ steps and augmented sum $M$, and let
+\BEQ\label{e-params}
+k=100\,(1.4\times 10^6d+5), \qquad l=100k, \qquad \delta=10^{-100k}.
+\EEQ
+Then $\T_k(\delta)$ is primitive in dimension $d$.
+\end{proposition}
+
+Before we prove this we note that it gives the upper bound in theorem~\ref{t-main}.
+
+\begin{proof}[Proof of the upper bound in theorem~\ref{t-main}]
+Let $k$ and $\delta$ be as in~(\ref{e-params}), and $K=102k+1$.
+By proposition~\ref{p-tree}, from a schedule that is primitive in dimension $d$ with $n-1$ steps and augmented
+sum $M$, we obtain one with $2^Kn-1$ steps and augmented sum $\rho^K(1+\delta)M$.
+Given $N$, let $j$ be the integer with $2^j\leq N+1<2^{j+1}$, and write $j=Kq+r$ with integers $q\geq 0$ and $0\leq r<K$.
+Starting with the empty schedule, we perform $r$ silver joins and then apply proposition~\ref{p-tree} $q$ times.
+This gives a schedule that is primitive in dimension $d$, with $2^j-1\leq N$ steps and augmented sum
+\[
+C=\rho^j(1+\delta)^q.
+\]
+We add zero stepsizes to obtain a schedule with $N$ steps, which has the same worst-case gap, at most $1/(2C)$ by
+lemma~\ref{l-gap}.
+
+It remains to show that $(N+1)^{s+\delta^2}\leq 4C$.
+We have $(N+1)^s\leq 2^{(j+1)s}=\rho^{j+1}$.
+Since $K\delta\leq 1/2$ and $\log(1+\delta)\geq\delta/2$, we have $K\delta^2\log 2\leq\log(1+\delta)$, and
+therefore, using $j+1\leq K(q+1)$,
+\[
+(N+1)^{\delta^2}\leq 2^{(j+1)\delta^2}\leq 2^{K(q+1)\delta^2}\leq (1+\delta)^{q+1}.
+\]
+Multiplying the two bounds gives $(N+1)^{s+\delta^2}\leq\rho(1+\delta)C\leq 4C$.
+We conclude that
+\[
+V^+(N,d)\leq\frac{1}{2C}\leq 2(N+1)^{-(s+\delta^2)}.
+\]
+Finally, $\delta^2=10^{-200k}=10^{-(2.8\times 10^{10}d+10^5)}$, which is of the form $c_2e^{-C_2d}$.
+\end{proof}
+
+\subsection{Why the perturbed schedule is primitive}\label{s-why}
+
+In this section we explain the argument, and state the two lemmas on which it is based.
+The proof of proposition~\ref{p-tree} is at the end of the section; the proofs of the lemmas, which consist mostly of keeping track of
+error terms, are in appendix~\ref{s-app-upper}.
+
+Suppose that $\T_k(\delta)$ is not primitive.
+Then there are $f\in\F_d$, a starting point, and a comparison point $a$ for which the total potential is negative.
+We follow the main branch from the root to the bottom.
+For $i=0,\ldots,k$, let $y_i$ and $z_i$ be the joint and endpoint of the join
+$\T_{k-i}(4.2025^i\delta)$, and let
+\[
+\Delta_i=\norm{\nabla f(y_i)}^2-\norm{\nabla f(z_i)}^2
+\]
+be its gradient drop.
+
+\paragraph{The gradient drops must grow.}
+The only join with $E<0$ is the one at the bottom, so by lemma~\ref{l-one-join} the only source of negative
+potential is the term $\lambda E\Delta_k$ there, and in particular $\Delta_k>0$.
+This cost is multiplied by at most $6$ when it passes through a join as part of the right potential, and by $1$
+when it passes as part of the left potential.
+At the root it is at most of order
+$6^k\times 4.2025^k\delta M_l^2\Delta_k$.
+But the root join has $E\geq 0.1\,\delta M_{l+2k}^2$, and since its total potential is negative,
+$E\Delta_0$ is at most equal to this cost.
+Since $M_{l+2k}=\rho^{2k}M_l$, we conclude that
+\BEQ\label{e-must-grow}
+\rho^{4k}\Delta_0\leq 200\times 26^k\Delta_k.
+\EEQ
+Since $\rho^4=33.97\ldots$ is larger than $26$, the gradient drop must grow on average by
+a factor close to $\rho^4/26>1.3$ with each turn of the main branch, when $k$ is large.
+
+\paragraph{The slopes are almost orthogonal.}
+When the total potential of a join is close to its smallest possible value, all the nonnegative terms in the join lemma
+must be small.
+This has a geometric meaning.
+For a join with joint $y$ and endpoint $z$, we define the \emph{chord} as the vector
+\BEQ\label{e-chord}
+p=\frac{1}{B+b}\left(y^+-z^+\right),
+\EEQ
+which we consider as a slope.
+For any slope $p$ and $z,a\in\reals^d$ we define, analogously to~(\ref{e-D}),
+\BEQ\label{e-G}
+G_p(z,a)=\varphi(a)-\varphi(z)-\ip{p}{a^+-z^+}.
+\EEQ
+When the potential is small the chord supports the function $\varphi$, in the sense that $G_p(z,a)\geq 0$ for all $a$, up
+to a small error, with near equality for $a=y$, and also at the points $a$ at which the potential and
+$D(z,a)$ are both small.
+(In terms of the convex function $\psi$ in \S\ref{s-prelim}, the chord is approximately a common
+subgradient at the two points $y^+$ and $z^+$.)
+When we go down the main branch, each right turn adds two points, $y_i$ and $z_i$, to the points for which this is the case.
+So the chords $p_j$, with $j>i$, must nearly support $\varphi$ at both $y_i$ and $z_i$.
+Subtracting the two conditions we obtain
+\[
+\ip{p_j}{y_i^+-z_i^+}\approx\varphi(y_i)-\varphi(z_i)\approx\ip{p_i}{y_i^+-z_i^+},
+\]
+and since $y_i^+-z_i^+$ is a multiple of $p_i$, this is
+\BEQ\label{e-orth}
+\ip{p_i}{p_j-p_i}\approx 0, \quad j\geq i.
+\EEQ
+The bottom joins of the arms provide a second family of chords $p'_i$, with similar (partly one-sided) properties, for which the
+distance $\norm{p'_i-p_i}$ is comparable to $\Delta_i^{1/2}$.
+
+Suppose for a moment that the errors are zero and $d=1$.
+Then~(\ref{e-orth}) says that $p_i(p_j-p_i)=0$, so the chords can change at most once as we go down the main branch,
+and there is hardly any room for growth.
+In $\reals^d$ there can be some growth, but the differences $p_i'-p_i$ for which there is
+substantial growth are nearly orthogonal to each other on average, so the number of turns at which this
+happens is at most a multiple of $d$.
+
+\begin{lemma}\label{l-turn}
+Suppose $\T_k(\delta)$ has negative potential for some $f\in\F_d$, some starting point, and some
+comparison point, where $k\geq 1$, $l=100k$, and $\delta=10^{-100k}$.
+Then $\Delta_k>0$, the inequality~(\ref{e-must-grow}) holds, and there are a number $\epsilon\geq 0$ and
+vectors $p_0,\ldots,p_{k-1}$ and $p_0',\ldots,p'_{k-1}$ in $\reals^d$ for which the numbers
+$a_i=\Delta_i^{1/2}$ are well defined and positive and satisfy the conditions
+\BEQ\label{e-cond-size}
+a_{i+1}\leq 3a_i, \quad a_i^2\geq 100k\epsilon, \quad \frac13a_i\leq\norm{p'_i-p_i}\leq a_i, \quad i=0,\ldots,k-1,
+\EEQ
+\BEQ\label{e-cond-move}
+\norm{p_{i+1}-p_i}\leq 2a_i, \quad i=0,\ldots,k-2,
+\EEQ
+\BEQ\label{e-cond-pair}
+\left|\ip{p_j}{p_i}-\norm{p_j}^2\right|\leq\epsilon, \quad \left|\ip{p_j}{p'_i}-\norm{p_j}^2\right|\leq\epsilon,
+\quad 0\leq j\leq i<k,
+\EEQ
+\BEQ\label{e-cond-side}
+\ip{p'_j}{p_i}\leq\norm{p'_j}^2+\epsilon, \quad \ip{p'_j}{p'_i}\leq\norm{p_j'}^2+\epsilon, \quad 0\leq j<i<k.
+\EEQ
+\end{lemma}
+
+\begin{lemma}\label{l-growth}
+Let $k\geq 1$, let $\epsilon\geq 0$, let $a_0,\ldots,a_k$ be positive numbers, and let
+$p_0,\ldots,p_{k-1}$ and $p'_0,\ldots,p'_{k-1}$ be vectors in $\reals^d$ that
+satisfy~(\ref{e-cond-size})--(\ref{e-cond-side}).
+Then
+\[
+a_k\leq 3a_0\,(1.1)^k\,4^{1.4\times 10^6d}.
+\]
+\end{lemma}
+
+The second lemma is the only place where the dimension enters.
+With the two lemmas the proof of proposition~\ref{p-tree} is short.
+
+\begin{proof}[Proof of proposition~\ref{p-tree}]
+Suppose $\T_k(\delta)$ is not primitive in dimension $d$.
+From lemmas~\ref{l-turn} and~\ref{l-growth} we have
+$\Delta_k\leq 9\Delta_0\,(1.21)^k\,16^{1.4\times 10^6d}$.
+Combining this with~(\ref{e-must-grow}) and dividing by $\Delta_0>0$ we obtain
+\[
+\left(\frac{\rho^4}{26\times 1.21}\right)^k\leq 1800\times 16^{1.4\times 10^6d}.
+\]
+The number in parentheses is larger than $1.05$, and $(1.05)^{100}>16$.
+With $k=100(1.4\times 10^6d+5)$, the left side is therefore larger than $16^{1.4\times 10^6d+5}$, and
+$16^5>1800$, a contradiction.
+\end{proof}

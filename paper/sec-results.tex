@@ -1,0 +1,148 @@
+\section{Problem and main results}\label{s-results}
+
+\subsection{Worst-case and minimax objective gap}
+
+The normalization in~(\ref{e-gd-L}) lets us take $L=1$ and $R=1$: if $f$ has constant $L$ and
+$\norm{x_0-x^\star}\leq R$, then $\tilde f(x)=f(Rx)/(LR^2)$ has constant $1$, its starting
+point $x_0/R$ is at distance at most one from its minimizer $x^\star/R$, the iterates of the two functions with
+the same schedule $h$ correspond, and the objective gaps differ by the factor $LR^2$.
+We do this from now on.
+
+Let $\F_d$ be the set of convex differentiable functions $f:\reals^d\to\reals$ that have a
+minimizer and satisfy $\norm{\nabla f(x)-\nabla f(y)}\leq \norm{x-y}$ for all
+$x$ and $y$.
+For a schedule $h\in\reals^N$ and $x_0\in\reals^d$ the iterates are
+\BEQ\label{e-gd}
+x_k = x_{k-1}-h_k\nabla f(x_{k-1}), \quad k=1,\ldots,N.
+\EEQ
+The \emph{worst-case objective gap} of $h$ in dimension $d$ is
+\[
+W_d(h)=\sup\left\{ f(x_N)-f(x^\star) \mid f\in\F_d,~ x^\star \mbox{ a minimizer of } f,~
+\norm{x_0-x^\star}\leq 1\right\}.
+\]
+We define the \emph{minimax objective gap} for $N$ steps in dimension $d$, over all schedules
+and over nonnegative schedules, as
+\[
+V(N,d)=\inf_{h\in\reals^N} W_d(h), \qquad
+V^+(N,d)=\inf_{h\in\reals^N,~h\geq 0} W_d(h).
+\]
+Clearly $V(N,d)\leq V^+(N,d)$.
+Both are nondecreasing in $d$, since a function in $\F_d$ can be considered as a function of the
+first $d$ of $d+1$ variables, which changes neither the iterates nor the gap.
+A schedule can be padded with zero stepsizes, so both are nonincreasing in $N$.
+
+\subsection{Main theorem}
+
+\begin{theorem}\label{t-main}
+There are absolute constants $c_1$, $C_1$, $c_2$, $C_2$, $c_3$, and $C_3$ such that for all $N\geq 1$ and $d\geq 1$,
+\[
+\frac{c_3}{\left(1+\log(N+1)\right)^{C_3}}\,(N+1)^{-\left(s+C_1e^{-c_1d}\right)} \;\leq\; V(N,d) \;\leq\; V^+(N,d) \;\leq\;
+2\,(N+1)^{-\left(s+c_2e^{-C_2d}\right)}.
+\]
+\end{theorem}
+
+The upper bound is proved in \S\ref{s-upper} and the lower bound in \S\ref{s-lower}.
+If $d$ is fixed, the power of the logarithm is smaller than any power of $N$, so the supremum of the exponents $a$ for which $V(N,d)$ is at most a constant times $N^{-a}$ is between $s+c_2e^{-C_2d}$ and $s+C_1e^{-c_1d}$.
+We now give the main consequences.
+
+\begin{corollary}\label{c-fixed}
+In each fixed dimension $d$ the silver rate is not optimal:
+$V^+(N,d)\,N^{s}\to 0$ as $N\to\infty$.
+\end{corollary}
+
+\begin{proof}
+By the upper bound in theorem~\ref{t-main},
+$V^+(N,d)(N+1)^s\leq 2(N+1)^{-c_2e^{-C_2d}}$, which converges to zero.
+\end{proof}
+
+\begin{corollary}\label{c-growing}
+Suppose the dimension $d_N$ depends on $N$, with $d_N\to\infty$ as $N\to\infty$.
+Then
+\[
+\lim_{N\to\infty}\frac{\log V(N,d_N)}{\log (N+1)} =
+\lim_{N\to\infty}\frac{\log V^+(N,d_N)}{\log (N+1)} = -s.
+\]
+\end{corollary}
+
+\begin{proof}
+By theorem~\ref{t-main}, both ratios are at most $-s+(\log 2)/\log(N+1)$, and at least
+\[
+-s-C_1e^{-c_1d_N}-\frac{C_3\log(1+\log(N+1))-\log c_3}{\log(N+1)}.
+\]
+Both bounds converge to $-s$.
+\end{proof}
+
+Corollary~\ref{c-growing} puts no condition on how fast $d_N$ grows.
+The upper and lower bounds in theorem~\ref{t-main} therefore describe two sides of one fact:
+the exponent $s$ is exactly what is left when the dimension is no longer a constraint.
+The next result says how large the dimension must be for the rate $N^{-s}$ itself, and not only its exponent, to be the best possible, up to a power of $\log N$.
+
+\begin{corollary}\label{c-threshold}
+\begin{enumerate}[label=(\alph*)]
+\item If $d\geq(1/c_1)\log(1+\log(N+1))$, then
+\[
+\frac{c_3e^{-C_1}}{\left(1+\log(N+1)\right)^{C_3}}\,(N+1)^{-s}\leq V(N,d)\leq V^+(N,d)\leq 2\,(N+1)^{-s}.
+\]
+\item If $N\geq 2$ and $d\leq(1/(2C_2))\log\log(N+1)$, then
+\[
+V(N,d)\leq V^+(N,d)\leq 2\,(N+1)^{-s}\exp\left(-c_2\left(\log(N+1)\right)^{1/2}\right).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) We have $C_1e^{-c_1d}\log(N+1)\leq C_1\log(N+1)/(1+\log(N+1))\leq C_1$, so $(N+1)^{-C_1e^{-c_1d}}\geq e^{-C_1}$.
+
+(b) We have $c_2e^{-C_2d}\log(N+1)\geq c_2(\log(N+1))^{-1/2}\log(N+1)=c_2(\log(N+1))^{1/2}$.
+\end{proof}
+
+In the second case, the improvement over the silver rate is larger than any fixed power of $\log N$ when $N$ is large.
+So if we fix a number $q>C_3$, then for all $N$ that are large enough, the smallest dimension $d$ with
+\[
+V(N,d)\geq\left(1+\log(N+1)\right)^{-q}(N+1)^{-s}
+\]
+is between two constant multiples of $\log\log N$.
+The same holds for $V^+$.
+
+\subsection{Discussion}
+
+\paragraph{Size of the constants.}
+Our proof of the upper bound gives the explicit exponent
+\BEQ\label{e-delta}
+s+10^{-\left(2.8\times 10^{10}\,d\,+\,10^5\right)}.
+\EEQ
+In the lower bound our proof gives $c_1=\log(36/35)/(5\times 10^6)$, $C_1=1000$, and $C_3=10^8$, and an extremely small $c_3$;
+see the end of \S\ref{s-lower-proof}.
+We have made no attempt to optimize these numbers.
+
+\paragraph{The sum of the stepsizes must grow faster.}
+A nonnegative schedule can have a small worst-case gap only if its stepsizes have a large sum.
+To see this, let $h\geq 0$, let $w=1/(2\,\ones^Th+1)$, and consider the function of one variable
+\[
+f(x)=\left\{\begin{array}{ll} x^2/2 & |x|\leq w\\ w|x|-w^2/2 & |x|\geq w,\end{array}\right.
+\]
+which is in $\F_1$, starting from $x_0=1$.
+As long as the iterates are at least $w$ the gradient is equal to $w$, so
+$x_k=1-w(h_1+\cdots+h_k)\geq 1-w\,\ones^Th=(1+w)/2\geq w$ for all $k$, and
+\BEQ\label{e-huber}
+W_d(h)\geq f(x_N)=\frac{w(1+w)}{2}-\frac{w^2}{2}=\frac{1}{2(2\,\ones^Th+1)}, \quad d\geq 1.
+\EEQ
+This is a worst-case function for the silver schedule, and for the schedules in \cite{GSW26,ZJ26} that are designed
+for the objective gap.
+For the silver schedule with $N=2^m-1$ steps the sum is $\ones^Th=\rho^m-1$, so $W_d(h)$ is of order $N^{-s}$
+in every dimension, including $d=1$.
+In other words, the improvement in corollary~\ref{c-fixed} does not come from a better analysis of the silver
+schedule in low dimension; it requires a different schedule, with a larger sum.
+
+\paragraph{The worst case of a single schedule.}
+Theorem~\ref{t-main} also implies that the worst-case gap of a schedule can depend on the dimension.
+Fix $d$, and choose $d'$ with $C_1e^{-c_1d'}<c_2e^{-C_2d}$.
+If $h$ is a schedule with $W_d(h)\leq 2(N+1)^{-(s+c_2e^{-C_2d})}$, then $W_{d'}(h)\geq V(N,d')>W_d(h)$ for all $N$ that are large enough.
+So the schedules that are good in a fixed dimension are worse in higher dimensions.
+
+\paragraph{What is not determined.}
+For fixed $d$, theorem~\ref{t-main} does not determine the supremum of the exponents that can be attained.
+We also do not know whether the supremum itself can be attained, or whether $\log V(N,d)/\log(N+1)$ converges as $N\to\infty$.
+The theorem shows that the limit superior and the limit inferior of this ratio lie in an interval to the left of $-s$ whose endpoints
+approach $-s$ exponentially fast as $d$ grows.
+We also do not know for which dimensions the power of $\log N$ in the lower bound is needed; for $d\geq N+1$ it is not, by the result of \cite{JH26}.

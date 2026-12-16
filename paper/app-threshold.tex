@@ -1,0 +1,266 @@
+\section{Proofs of proposition~\ref{p-count} and lemmas~\ref{l-load} and~\ref{l-decay}}\label{s-app-threshold}
+
+\subsection{Proof of lemma~\ref{l-one-cut}}
+
+We first consider $h=1$, without padding.
+Since $1/s=0.7864\ldots$ and $x\leq 1/10$, we have $0.68\leq p<1/s$ and $1.8\leq\rho^p<\rho^{1/s}=2$.
+Let
+\[
+C=\frac{\rho-1}{p\rho^p(\rho-\rho^p)}, \qquad c=\frac{Cp\rho^p-1}{\rho}, \qquad
+\Psi(u)=Cu^p-\log u-cu, \quad u>0.
+\]
+Then $C>0$, and $u\Psi'(u)=Cpu^p-1-cu$ is a strictly concave function of $u$, which vanishes at $u=\rho$ by the choice of $c$,
+and at $u=\rho^2$ by the choice of $C$, since
+\[
+Cp\rho^{2p}-1-c\rho^2=Cp\rho^{2p}-1-\rho(Cp\rho^p-1)=-Cp\rho^p(\rho-\rho^p)+\rho-1=0.
+\]
+So $\Psi$ is decreasing on $(0,\rho]$, increasing on $[\rho,\rho^2]$, and decreasing on $[\rho^2,\infty)$.
+This implies that
+\BEQ\label{e-Psi}
+\Psi(u)\geq \Psi(\rho) \mbox{ for } u\leq\rho^2, \qquad
+\Psi(u')-\Psi(u)\leq \Psi(\rho^2)-\Psi(\rho) \mbox{ for } u\leq u'.
+\EEQ
+Moreover $\Psi$ is concave on $[\rho^2,\infty)$.
+(With $w(u)=u\Psi'(u)$ we have $u^2\Psi''(u)=uw'(u)-w(u)$.
+For $u\geq\rho^2$, concavity of $w$ and $w(\rho^2)=0$ give $(u-\rho^2)w'(u)\leq w(u)$ and $w'(u)\leq 0$, so
+$uw'(u)-w(u)\leq\rho^2w'(u)\leq 0$.)
+
+We claim that for all $y,z>0$,
+\BEQ\label{e-Psi-min}
+\Psi(y)+\Psi(z)-\Psi(y+z+1)\geq 2\Psi(\rho)-\Psi(\rho^2).
+\EEQ
+If $y\leq\rho^2$, then $\Psi(y)\geq \Psi(\rho)$ and $\Psi(y+z+1)-\Psi(z)\leq \Psi(\rho^2)-\Psi(\rho)$ by~(\ref{e-Psi}), and the
+claim follows.
+The case $z\leq\rho^2$ is the same.
+If $y,z>\rho^2$, then by concavity of $\Psi$ on $[\rho^2,\infty)$ the left side does not increase when we replace $y$ by $\rho^2$, which
+reduces the claim to the first case.
+
+Since $\rho^2=2\rho+1$, the right side of~(\ref{e-Psi-min}) is $\mu+c$, with $\mu=C\rho^p(2-\rho^p)$.
+(The logarithms cancel.)
+So~(\ref{e-Psi-min}) is the inequality
+\BEQ\label{e-cut-strict}
+\mu+C\left((y+z+1)^p-y^p-z^p\right)\leq\log(y+z+1)-\log y-\log z, \quad y,z>0.
+\EEQ
+We have $C\leq 4$, since $\rho^p(\rho-\rho^p)$ is a decreasing function of $\rho^p\in[1.8,2]$ and so is at least $2(\rho-2)\geq 0.8$.
+Also
+\[
+\mu=\frac{(\rho-1)(2-\rho^p)}{p(\rho-\rho^p)}\geq 2x,
+\]
+since $2-\rho^p=\rho^p(\rho^x-1)\geq 1.8\,x\log\rho\geq 1.5x$, $p\leq 0.8$, and $\rho-\rho^p\leq 0.7$.
+
+To introduce the padding, we apply~(\ref{e-cut-strict}) to $y+\varepsilon$ and $z+\varepsilon$, with $y,z\geq 0$.
+We use $(y+\varepsilon)^p\leq y^p+\varepsilon^p$, $(y+z+1+2\varepsilon)^p\geq(y+z+1)^p$, and
+$\log(y+z+1+2\varepsilon)\leq\log(y+z+1)+2\varepsilon$, to obtain
+\[
+\mu-2C\varepsilon^p-2\varepsilon+C\left((y+z+1)^p-y^p-z^p\right)\leq\log(y+z+1)-\log(y+\varepsilon)-\log(z+\varepsilon).
+\]
+With $\varepsilon=x^4$ and $p\geq 1/2$ we have $2C\varepsilon^p+2\varepsilon\leq 8x^2+2x^4\leq x$, so the constant on the left is at least
+$x$.
+This is the lemma for $h=1$.
+For general $h>0$ we apply the result to $y/h$ and $z/h$, and multiply by $h^p$.
+\qed
+
+\subsection{Counting very long steps}
+
+\begin{lemma}\label{l-far}
+Let $x$, $p$, $\varepsilon$, and $B$ be as in proposition~\ref{p-count}, let $0<A\leq T$, and suppose that $h\in\reals^N$ satisfies the first inequality
+in~(\ref{e-small-gain}) for $A\leq t\leq T$.
+Then the number $n$ of steps with $h_i\geq 2T$ satisfies
+\[
+T^pn\leq\frac32BT^p+\frac{15}2A^p\left(1+\load_A(h)\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\hat h_i=\min\{(h_i)_+,T\}$, let $\Sigma=\sum_i\hat h_i$, and let $I$ be the set of indices with $h_i\geq A$.
+If $I$ is empty then $n=0$, so we assume that it is not.
+
+\emph{Dividing the schedule.}
+We consider the list $\hat h_1,\ldots,\hat h_N$, and divide it recursively.
+Given a sublist of consecutive entries that contains an index in $I$, we choose a largest entry $\hat h_i$, let $y_i$ and $z_i$ be the sums of the entries of the
+sublist before and after it, and set $\sigma_i=\sigma_\varepsilon(\hat h_i;y_i,z_i)$.
+We then treat the sublists before and after entry $i$ in the same way.
+We continue until no remaining sublist contains an index in $I$.
+The indices that are chosen are exactly those in $I$, and the remaining sublists are the stretches for the threshold $A$.
+Let $m$ be the number of elements of $I$, and let $\ell_0,\ldots,\ell_m$ be the lengths of these stretches; they are the sums of the remaining sublists, since
+$\hat h_i=(h_i)_+$ for $i\not\in I$.
+
+We add the inequalities in lemma~\ref{l-one-cut}, with $h=\hat h_i$, $y=y_i$, and $z=z_i$, over $i\in I$.
+The sum of the entries of a sublist is $y_i+z_i+\hat h_i$, and the sublists before and after have sums $y_i$ and $z_i$, so the terms with the coefficient
+$C$ telescope, and
+\BEQ\label{e-telescope}
+x\sum_{i\in I}\hat h_i^p+C\Sigma^p-C\sum_{\nu=0}^m\ell_\nu^p\leq\sum_{i\in I}\hat h_i^p\sigma_i.
+\EEQ
+We have $\load_A(h)=m+\sum_\nu\ell_\nu/A$.
+Since $u^p\leq 1+u$ for $u\geq 0$, and $C\leq 4$,
+\BEQ\label{e-leaves}
+C\sum_{\nu=0}^m\ell_\nu^p\leq 4A^p\sum_{\nu=0}^m\left(1+\frac{\ell_\nu}A\right)=4A^p\left(1+\load_A(h)\right).
+\EEQ
+
+\emph{Steps longer than $T$.}
+For $i\in I$ let $\sigma_i'=\sigma_i+\log(h_i/\hat h_i)$.
+The added term is nonnegative, and at least $\log 2$ if $h_i\geq 2T$, in which case $\hat h_i=T$.
+Adding $\hat h_i^p\log(h_i/\hat h_i)$ to both sides of~(\ref{e-telescope}) for all $i\in I$, dropping the term $C\Sigma^p$, and using~(\ref{e-leaves}), we obtain
+\BEQ\label{e-count-left}
+x\sum_{i\in I}\hat h_i^p+T^pn\log 2-4A^p\left(1+\load_A(h)\right)\leq\sum_{i\in I}\hat h_i^p\sigma_i'.
+\EEQ
+
+\emph{The gain.}
+For $A\leq t\leq T$ let $\beta(t)=\sum_{h_i\geq t}\sigma_i'$.
+Since $\hat h_i^p=A^p+\int_A^{\hat h_i}d(t^p)$ for $i\in I$,
+\BEQ\label{e-beta}
+\sum_{i\in I}\hat h_i^p\sigma_i'=A^p\beta(A)+\int_A^T\beta(t)\,d(t^p).
+\EEQ
+We claim that $\beta(t)$ is at most the left side of the first inequality in~(\ref{e-small-gain}).
+Fix $t$.
+Since $t\leq T$, we have $\hat h_i\geq t$ if and only if $h_i\geq t$.
+Since a largest entry is always chosen first, all the entries with $\hat h_i\geq t$ are chosen before any other entry of the same sublist.
+So these entries divide the list into the stretches for the threshold $t$, by a binary tree of divisions.
+For $\hat h_i\geq t$ we have
+\[
+\sigma_i'\leq\log h_i+\log(y_i+z_i+\hat h_i+\varepsilon t)-\log(y_i+\varepsilon t)-\log(z_i+\varepsilon t).
+\]
+When we add these inequalities the last three terms telescope, and we obtain
+\[
+\beta(t)\leq\sum_{h_i\geq t}\log h_i+\log(\Sigma+\varepsilon t)-\sum_\nu\log(\ell'_\nu+\varepsilon t)
+=\gain_{t,\varepsilon}(h)+\log\left(1+\frac{\Sigma}{\varepsilon t}\right),
+\]
+where $\ell'_\nu$ are the lengths of the stretches for the threshold $t$.
+Since $\Sigma\leq\sum_i(h_i)_+$, this proves the claim.
+So $\beta(t)\leq\frac x{10}\load_t(h)+B$ for $A\leq t\leq T$.
+
+\emph{Integration.}
+For $t\leq T$ we have $\load_t(h)=\sum_i\min\{\hat h_i/t,1\}$.
+Since $p\leq 1/s\leq 0.787$, we have $1/(1-p)\leq 5$ and $p/(1-p)\leq 4$.
+For $i\in I$,
+\[
+\int_A^T\min\left\{\frac{\hat h_i}t,1\right\}d(t^p)\leq\int_0^\infty\min\left\{\frac{\hat h_i}t,1\right\}d(t^p)=\frac{\hat h_i^p}{1-p}\leq 5\hat h_i^p,
+\]
+and for $i\not\in I$ the integral on the left is at most $\int_A^\infty(\hat h_i/t)\,d(t^p)=\frac p{1-p}\hat h_iA^{p-1}\leq 4A^p\,\hat h_i/A$.
+Adding these bounds,
+\[
+\int_A^T\load_t(h)\,d(t^p)\leq 5\sum_{i\in I}\hat h_i^p+4A^p\load_A(h).
+\]
+Therefore the right side of~(\ref{e-beta}) is at most
+\[
+A^p\left(\frac x{10}\load_A(h)+B\right)+B\left(T^p-A^p\right)+\frac x2\sum_{i\in I}\hat h_i^p+\frac{4x}{10}A^p\load_A(h)
+\leq BT^p+\frac x2\sum_{i\in I}\hat h_i^p+A^p\load_A(h).
+\]
+Combining this with~(\ref{e-count-left}) and dropping the sums over $I$, we obtain
+\[
+T^pn\log 2\leq BT^p+5A^p\left(1+\load_A(h)\right).
+\]
+The lemma follows since $1/\log 2\leq 3/2$.
+\end{proof}
+
+\subsection{Proof of proposition~\ref{p-count}}
+
+We write $n_t$ for the number of steps with $h_i\geq t$.
+Since $\min\{u,1\}\leq\frac12\min\{2u,1\}$ for $0\leq u<1/2$, and $\min\{u,1\}\leq\frac12\min\{2u,1\}+\frac12$ for $u\geq 1/2$, we have
+\BEQ\label{e-halving}
+\load_t(h)\leq\frac12\load_{t/2}(h)+\frac12n_{t/2}, \quad t>0.
+\EEQ
+Let $R$ be the maximum of $t^p\load_t(h)$ over $A\leq t\leq T$, and let $t$ be a point where it is attained.
+If $t\leq 4A$ then, since $\load_t(h)$ is nonincreasing in $t$, $R\leq(4A)^p\load_A(h)\leq 3A^p\load_A(h)$, and the result holds.
+
+Suppose that $t>4A$.
+Then $t/4$ and $t/2$ are in $[A,T]$.
+We apply lemma~\ref{l-far} with $t/4$ in place of $T$, and multiply by $4^p\leq 3$.
+Since $\load_A(h)\geq 1$, this gives
+\[
+t^pn_{t/2}\leq\frac32Bt^p+\frac{45}2A^p\left(1+\load_A(h)\right)\leq\frac3{40}t^p\load_t(h)+45A^p\load_A(h),
+\]
+where we used $20B\leq\load_t(h)$.
+With~(\ref{e-halving}), and $(t/2)^p\load_{t/2}(h)\leq R$, we obtain
+\[
+R=t^p\load_t(h)\leq 2^{p-1}R+\frac3{80}R+\frac{45}2A^p\load_A(h).
+\]
+Since $p-1\leq-0.213$, we have $2^{p-1}\leq 0.87$, and $1-0.87-3/80\geq 0.09$.
+So $R\leq 250A^p\load_A(h)$, and $T^p\load_T(h)\leq R$.
+\qed
+
+\subsection{Two functions of one variable}\label{s-app-scalar}
+
+\begin{proof}[Proof of lemma~\ref{l-load}]
+For $0\leq u\leq 1$ let $f(x)=ux^2/(2t)$, which is in $\F_1$.
+Starting from $x_0=1$ we obtain $x_N=\prod_i(1-h_iu/t)$.
+We claim that $|x_N|\geq|q(u)|$ for $0\leq u\leq 1$, for a polynomial $q$ with $q(0)=1$ and degree at most $\load_t(h)+1$.
+We keep the factors with $h_i\geq t$.
+We drop the factors with $h_i\leq 0$, which are at least one.
+The remaining factors are $1-au$ with $0<a<1$.
+We combine them using the fact that for $a,b,u\in[0,1]$,
+\[
+(1-au)(1-bu)\geq\left\{\begin{array}{ll} 1-(a+b)u & a+b\leq 1\\
+(1-u)(1-(a+b-1)u) & a+b\geq 1.\end{array}\right.
+\]
+(The first holds since $ab\geq 0$, and the second since $ab\geq a+b-1$.)
+Repeating this we obtain a number of factors $1-u$ and at most one other factor, and since the sum of the coefficients does not change,
+the number of factors $1-u$ is at most the sum of $h_i/t$ over the steps with $0<h_i<t$.
+This proves the claim, and the lemma follows from lemma~\ref{l-cheb}.
+\end{proof}
+
+To prove lemma~\ref{l-decay} we first bound the spread by the load at the same threshold.
+
+\begin{lemma}\label{l-spread}
+For $h\in\reals^N$, $d\geq 1$, and $t\geq 3$,
+\[
+W_d(h)\geq\frac{1}{6t}\exp 2\left(\spread_t(h)-9\load_t(h)\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\phi:\reals\to\reals$ be the odd function with
+\[
+\phi(u)=\max\left\{2^{\nu-1},\,u-2^\nu\right\} \quad\mbox{for } 2^\nu\leq u\leq 2^{\nu+1}, \quad \nu\in\integers,
+\]
+and $\phi(0)=0$.
+It is continuous, nondecreasing, and Lipschitz continuous with constant one, it satisfies $\phi(2u)=2\phi(u)$, and
+\BEQ\label{e-phi}
+\frac u3\leq\phi(u)\leq\frac u2, \quad u\geq 0, \qquad \phi(2^\nu)=\frac{2^\nu}{2}, \quad \phi(3\times 2^{\nu-1})=\frac{3\times 2^{\nu-1}}{3}, \quad \nu\in\integers.
+\EEQ
+The function $f(u)=(3/t)\int_0^u\phi(v)\,dv$ is in $\F_1$, with minimizer $0$ and minimum value $0$, since $3/t\leq 1$.
+A step of length $h_i$ for this function is the map
+\[
+P_i(u)=u-3\omega_i\phi(u), \qquad \omega_i=h_i/t.
+\]
+
+For $R>0$, let $E_i(R)=\max_{|u|\leq R}|P_i(u)|$.
+We claim that
+\BEQ\label{e-expand}
+E_i(R)\geq R\exp\left(\log(1+|\omega_i|)-9\min\{(\omega_i)_+,1\}\right).
+\EEQ
+If $\omega_i<0$ then $P_i(R)=R+3|\omega_i|\phi(R)\geq R(1+|\omega_i|)$.
+If $0\leq\omega_i\leq 1/3$ then $P_i(R)\geq R(1-\frac32\omega_i)$, and
+$\log(1-\frac32\omega_i)\geq-3\omega_i\geq\log(1+\omega_i)-4\omega_i$.
+If $\omega_i\geq 1/3$, we note that the interval $(R/2,R]$ contains a point of the form $2^\nu$ and a point of the form
+$3\times 2^{\nu-1}$, so by~(\ref{e-phi}),
+\[
+E_i(R)\geq\frac R2\max\left\{\left|1-\frac32\omega_i\right|,\left|1-\omega_i\right|\right\}\geq\frac R{18}(1+\omega_i).
+\]
+(The ratio of the maximum and $1+\omega_i$ is smallest for $\omega_i=4/5$, where it is $1/9$.)
+Since $\log 18\leq 3\leq 9\min\{\omega_i,1\}$, (\ref{e-expand}) holds in this case as well.
+
+Since $P_i$ is odd and continuous, by the intermediate value theorem the image of $[-R,R]$ under $P_i$ contains $[-E_i(R),E_i(R)]$.
+Applying this to the steps in order, starting with $R=1$, we see that the image of $[-1,1]$ under gradient descent with schedule $h$
+contains the point
+\[
+u_N=\exp\left(\spread_t(h)-9\load_t(h)\right).
+\]
+So there is a starting point $u_0\in[-1,1]$ for which the final iterate is $u_N$.
+Since $\phi$ is nondecreasing with Lipschitz constant one, $\int_0^u\phi(v)\,dv\geq\phi(u)^2/2\geq u^2/18$ for $u\geq 0$, so
+$f(u_N)\geq u_N^2/(6t)$.
+\end{proof}
+
+\begin{proof}[Proof of lemma~\ref{l-decay}]
+For $t\leq\tau\leq 2^jt$ we have $W_d(h)\leq 1/(6\tau)$, so by lemma~\ref{l-spread}, $\spread_\tau(h)\leq 9\load_\tau(h)$.
+For $\omega\geq 0$,
+\[
+\log(1+\omega)-\log(1+\omega/2)\geq 1-\frac{1+\omega/2}{1+\omega}=\frac{\omega/2}{1+\omega}\geq\frac14\min\{\omega,1\}.
+\]
+Taking $\omega=|h_i|/\tau$ and adding over $i$ gives
+\[
+\spread_{2\tau}(h)\leq\spread_\tau(h)-\frac14\load_\tau(h)\leq\left(1-\frac1{36}\right)\spread_\tau(h).
+\]
+We apply this for $\tau=t,2t,\ldots,2^{j-1}t$, and use $\spread_t(h)\leq 9\load_t(h)$.
+\end{proof}
+

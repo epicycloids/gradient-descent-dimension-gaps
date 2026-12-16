@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{fullpage}
+\usepackage[small,bf]{caption}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amssymb,amsthm,amsmath,amsfonts}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=magenta,urlcolor=cyan]{hyperref}
+\usepackage{url}
+\input{defs}
+
+\begin{document}
+
+\title{The Optimal Stepsize Rate of Gradient Descent\\ Depends on the Dimension}
+\author{Logan Bell}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+We consider gradient descent with stepsizes that are chosen in advance, applied
+to a convex function on $\reals^d$ whose gradient is Lipschitz continuous with
+constant one, from a starting point at distance at most one from a minimizer.
+The silver stepsize schedule attains a worst-case objective gap of order
+$N^{-s}$ after $N$ steps, with $s=\log_2(1+\sqrt 2)\approx 1.2716$, in every
+dimension, and this rate is known to be optimal when the dimension is not
+restricted.
+We show that it is not optimal in any fixed dimension: for each $d$ there is a
+$\delta>0$, and for each $N$ a schedule of $N$ nonnegative stepsizes, with
+worst-case objective gap at most $2(N+1)^{-(s+\delta)}$ over all such functions
+on $\reals^d$.
+The possible improvement in the exponent decreases exponentially with the
+dimension: the supremum of the exponents that can be attained lies between
+$s+c_2e^{-C_2d}$ and $s+C_1e^{-c_1d}$,
+where $c_1$, $C_1$, $c_2$, and $C_2$ are absolute positive constants.
+It follows that if the dimension grows with $N$, no matter how slowly, the best
+exponent is exactly $s$.
+Moreover, up to a power of $\log N$, the rate $N^{-s}$ is the best possible when $d$ is
+at least a certain multiple of $\log\log N$, but not when $d$ is less than a smaller
+multiple.
+The results hold for nonnegative stepsizes and for stepsizes of either sign.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{sec-intro}
+\input{sec-results}
+\input{sec-prelim}
+\input{sec-upper}
+\input{sec-lower}
+\input{sec-extensions}
+\input{sec-conclusion}
+\input{sec-disclosure}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\newpage
+\appendix
+\input{app-upper}
+\input{app-threshold}
+\input{app-function}
+\input{app-gradient}
+
+\end{document}
